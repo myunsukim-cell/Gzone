@@ -650,7 +650,7 @@ load();
 
 <!-- [2026-10-29 국존 승인 가] 종이 확인 시험 답안지 — 번호·내 답·얼마나 확신해요, 맨 아래 몇 개 맞을 것 같은지. 문제 본문은 화면에 싣지 않는다. gz2_sheet_submit → 정답지로 바로 채점 -->
 <section id="sheetCard" style="margin:8px 0 12px;border:1px solid #d7dce3;border-radius:14px;padding:14px 15px;background:#fff">
-  <div style="font-size:12.5px;color:#5b6472">심화평가1 확인 시험</div>
+  <div style="font-size:12.5px;color:#5b6472">답안지</div>
   <div style="font-size:17px;font-weight:700;margin:2px 0 8px;line-height:1.35">답안지예요. 답과 함께 얼마나 확신하는지도 찍어요</div>
   <div id="sheetPick" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;font-size:13px"><label for="sheetQ" style="color:#5b6472">종이 시험지 위에 적힌 이름이나 단원을 적어요</label><input id="sheetQ" type="text" placeholder="예: 춘향가, 품사" style="height:38px;border:1px solid #c9d0d9;border-radius:8px;padding:0 10px;font-family:inherit;font-size:13px"><div id="sheetList" style="display:flex;flex-direction:column;gap:4px"></div><div id="sheetChosen" style="font-size:13px;color:#1E3A2F;font-weight:500"></div></div>
   <!-- [2026-10-30 국존 승인 3판] 온라인 시험지가 없으면 직접 적기 — 어떤 시험인지는 이번 시험 범위(공지→예상→계산)에서 채우고, 학생은 문항 수와 틀린 번호만 누른다. 낸 종이 시험지는 「온라인으로 옮길 시험지」 목록(gz_paper_backlog)에 쌓인다. gz2_sheet_context · gz2_sheet_manual -->
@@ -2923,6 +2923,7 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
 @media (max-width:899px){#v13home .big{grid-template-columns:1fr}#v13home h1{font-size:19px}#v13home .bc{min-height:0}}
 @media (max-width:520px){#v16 .v13top{padding:8px 8px 10px;gap:4px}#v16 .v13top button{font-size:13px;padding:6px 2px}}
 </style>
+<script>/* 2026-12-01 채팅 286 — ②·③ 걸음 자리(오늘 수업 ①~④). 내용은 맨 아래 학생 오늘 수업 모듈이 채운다 */window.gzMkT=window.gzMkT||function(k){var id='gzT_'+k,e=document.getElementById(id);if(!e){e=document.createElement('section');e.id=id;e.className='gzt';}return e;};</script>
 <script id="v16js">
 (function(){
   var SK=(window.gzSK?gzSK():{sid:0,k:''}); if(!SK.sid||!SK.k) return;      /* 링크 없으면 기존 안내문 그대로 */
@@ -2952,8 +2953,8 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
    {i:1,o:0,a:'study',v:'해내기',n:'오늘 과제',val:'최고',why:'「강의 다음이 공부」 — 강의를 들은 뒤 예습으로 내 것을 만들어요.',app:'오늘 과제를 열면 영상·교안·확인 퀴즈가 나와요. 내면 끝, 틀린 문제는 오답노트로 가요.',me:'열고, 풀고, 제출.'},
    {i:2,o:0,a:'wrong',v:'알아내기',n:'오늘의 문제 · 오답노트',val:'열정',day:'home',why:'「우리 아이 약점의 이름」 — 틀린 문제에 유형 이름이 붙어요.',app:'틀렸던 문제 카드 5장(섞어서, 틀린 카드는 한 번 더), 같은 종류 새 문제 5개, 오답노트.',me:'하루 5장, 틀리면 「왜 틀렸나」와 「다음엔 이렇게」를 읽어요.'},
    {i:3,o:3,a:'study',v:'숨기지 않기',n:'못 한 날',val:'신뢰',day:'home',why:'「약속 대신 기록」 — 못 한 날도 기록이 되면 숨길 일이 없어요.',app:'「못 해요」를 누르면 이유가 기록되고 자기주도 학습 시간에 저절로 잡혀요.',me:'이유 고르고 한 번 보내기.'},
-   {i:4,o:0,a:'lesson',v:'정하기',n:'수업 전 · 오늘 목표',val:'재미',day:'class',why:'「시작은 시간표 하나」 — 앉자마자 시작해요.',app:'오늘 목표 하나(꼭)와 지난 과제·양·어려움·어려웠던 것·오늘 작품(선택)을 선생님께 보내요.',me:'답하고 하나 골라 보내기.'},
-   {i:5,o:1,a:'lesson',v:'확인하기',n:'오늘 수업 순서',val:'사랑',day:'class',why:'「혼자 못 채우는 자리를 수업이 개별로 채워요」',app:'오리엔테이션 · 오늘 수업 순서(과제 결과에 따라 바뀌어요) · 수업 후 다음 주 목표 3개. 보고서 초안은 저절로 만들어져요.',me:'확인하고, 실전을 풀고, 다음 주 목표를 세워요.'},
+   {i:4,o:0,a:'lesson',v:'정하기',n:'① 과제 확인',val:'재미',day:'class',why:'「시작은 시간표 하나」 — 앉자마자 시작해요.',app:'오늘 목표 하나(꼭)와 지난 과제·양·어려움·어려웠던 것·오늘 작품(선택)을 선생님께 보내요.',me:'답하고 하나 골라 보내기.'},
+   {i:5,o:1,a:'lesson',v:'확인하기',n:'④ 오늘 정리',val:'사랑',day:'class',why:'「혼자 못 채우는 자리를 수업이 개별로 채워요」',app:'오리엔테이션 · 오늘 수업 순서(과제 결과에 따라 바뀌어요) · 수업 후 다음 주 목표 3개. 보고서 초안은 저절로 만들어져요.',me:'확인하고, 실전을 풀고, 다음 주 목표를 세워요.'},
    {i:6,o:0,a:'scope',v:'채우기',n:'시험 범위 · 진도 · 자료',val:'최고',why:'「학교가 다르면 공부법이 달라요」 — 내신은 범위 본문을 완전히 내 것으로.',app:'남은 날·범위·세 단계·자료집·우리 학교 기출. 범위가 나오면 채워져요.',me:'남은 작품 하나, 자료집 한 회차.'},
    {i:7,o:1,a:'scope',v:'다지기',n:'직전 약점 5문항',val:'열정',why:'「같은 3등급, 다른 원인」 — 마지막엔 내 약한 유형만.',app:'자주 틀리는 유형으로 5문항을 골라 줘요.',me:'풀고 끝.'},
    {i:8,o:3,a:'scope',v:'돌아보기',n:'시험 복기',val:'신뢰',why:'「해설로 끝나지 않습니다 — 스스로 고치는 여섯 단계」',app:'나아진 것 1, 틀린 문항을 먼저 봐요. 점수는 버튼으로.',me:'틀린 문항을 다시 보고 「다음엔」을 한 줄 써요.'},
@@ -2966,7 +2967,10 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
    {i:15,o:2,a:'goal',v:'기록',n:'올해 시험 지도',val:'공감',why:'「1년 시험 지도」 — 3월~2월 시험과 방학이 한 장에.',app:'연간 양식 인쇄 · 달마다 목표 ☐.',me:'학기 초에 인쇄하고, 달마다 목표를 한 줄 써요.'},
    {i:16,o:0,a:'mine',v:'읽기',n:'책장 · 독서',val:'열정',why:'「읽은 책이 쌓이면 실력이 쌓여요」',app:'내 책장 · 읽은 책 · 이번 달 읽을 책.',me:'이번 달 한 권 고르기.'},
    {i:17,o:1,a:'mine',v:'묻기',n:'필요한 것 요청하기',val:'신뢰',why:'「필요한 건 말하면 학원이 채워요」',app:'자료 · 강좌 · 질문을 선생님께 보내요.',me:'한 줄로 보내기.'},
-   {i:18,o:1.5,a:'lesson',v:'묻기',n:'질문 기록지',val:'신뢰',why:'「질문은 곧 실력」 — 물어본 것을 잊지 않게 질문과 답을 남겨요.',app:'문제 사진 + 궁금한 것 → 선생님 답 → 내가 한 줄 요약. 수업 때도, 집에서도.',me:'사진 찍고 궁금한 것 적어 보내기.'}];
+   {i:18,o:1.5,a:'lesson',v:'묻기',n:'질문 기록지',val:'신뢰',why:'「질문은 곧 실력」 — 물어본 것을 잊지 않게 질문과 답을 남겨요.',app:'문제 사진 + 궁금한 것 → 선생님 답 → 내가 한 줄 요약. 수업 때도, 집에서도.',me:'사진 찍고 궁금한 것 적어 보내기.'},
+   /* [2026-12-01 채팅 286 국존 11:59 「저장 반영」] 종이 수업 기록지 ①~④ — ② · ③ 새 걸음 */
+   {i:19,o:1,a:'lesson',v:'확인하기',n:'② 복습 테스트',val:'열정',day:'class',why:'「기록으로 보는 실력」 — 지난 시간에 배운 것을 시험으로 확인해요.',app:'답안지를 내면 점수와 틀린 번호가 바로 나와요. 보완점과 보완 활동을 적어요.',me:'답안지 내고, 보완점 한 줄, 보완 활동 한 줄.'},
+   {i:20,o:1,a:'lesson',v:'깊게 하기',n:'③ 심화 테스트와 질문',val:'열정',day:'class',why:'「혼자 못 채우는 자리를 수업이 개별로 채워요」',app:'심화 테스트 답안지 · 점수 · 틀린 번호 · 보완점 · 보완 활동 · 질문 · 오늘 받은 추가 자료.',me:'답안지 내고, 모르는 것은 질문으로.'}];
 
   /* 자리 배치표 — [걸음, 찾는 법]. 같은 걸음 안에서는 이 순서대로 놓인다. 기존 카드는 아이디로 찾아 그대로 옮긴다 */
   function card(sel){var e=document.querySelector(sel);return e?(e.closest('.card')||e.closest('.newlec')||e):null;}
@@ -2979,7 +2983,8 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
    [2,q1('#gzTodayQ')],[2,q1('#v16rev')],[2,function(){return card('#gzWrongStat');}],
    [3,q1('#v16skip')],
    [4,q1('#premeta')],
-   [5,q1('#oriCard')],[5,function(){var e=$('gzQueue');return e?e.closest('.duo'):null;}],[5,q1('#postmeta')],
+   [19,function(){return window.gzMkT?gzMkT('r'):null;}],[20,function(){return window.gzMkT?gzMkT('d'):null;}],
+   [5,q1('#postmeta')],[5,function(){var e=$('gzQueue');return e?e.closest('.duo'):null;}],[5,q1('#oriCard')],
    [6,q1('#v16phase')],[6,q1('#v16exam')],[6,q1('#gzPos')],[6,function(){return studyCard('시험일까지 진도');}],[6,function(){return card('#gzMonth');}],
    [7,q1('#v16near')],
    [8,q1('#v16beyond')],[8,q1('#v16scoreBtn')],[8,function(){return card('#gzGraph');},'sc'],[8,function(){return card('#gzTestTb');},'sc'],[8,function(){return card('#gzMockTb');},'sc'],
@@ -2991,7 +2996,7 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
   function kst(){return new Date(Date.now()+9*36e5);}
   /* [채팅 63 · 11/01] 걸음 목록 = 첫 화면 4줄. 옛 6묶음(자기주도·오늘 수업·이 달의 강좌·나를 위한 자료)은 「공부 · 강좌」 한 줄 안의 소제목으로 */
   var ROWOF={goal:'goal',study:'study',lesson:'study',lec:'study',mine:'study',wrong:'wrong',scope:'scope'};
-  var RORD={goal:[0,9,15],study:[1,4,5,18,3,10,11,14,16,17,12],wrong:[2],scope:[6,7,13,8]};
+  var RORD={goal:[0,9,15],study:[1,4,19,20,5,18,3,10,11,14,16,17,12],wrong:[2],scope:[6,7,13,8]};
   var RSUB={1:'오늘',10:'계획표',14:'강좌 · 자료',12:'수업 기록'};
   function stepsOf(tab){var r=ROWOF[tab]||tab;return (RORD[r]||[]).map(function(i){return ST[i];}).filter(Boolean);}
 
@@ -4292,6 +4297,85 @@ document.addEventListener('click',function(ev){var b;
 },true);
 })();
 </script>
+<script>
+/* [seq 442 · 2026-12-01 MAP 채팅 286 · 국존 11:59 「오케이 저장 반영」] 학생 「오늘 수업」 ①~④ — 종이 수업 기록지와 같은 순서
+   ① 과제 확인(수업 전 한 줄 + 오늘 3시간 계획) · ② 복습 테스트 · ③ 심화 테스트와 질문 · ④ 오늘 정리(세 줄 자동 · 수업 태도 9줄)
+   ②·③: 답안지(gz2_sheet_submit)를 내면 점수·틀린 번호가 자동, 정답지 없는 종이 시험은 직접 옮겨 적음 → gz2_lesson_student_save */
+(function(){var sk=(typeof gzSK==='function')?gzSK():{};if(!sk.sid)return;
+  var B='https://qcnsadcpsonuxnjyrlez.supabase.co/rest/v1/rpc/',K='sb_publishable_stx8spRryf_4OWMFsW29Rw_XiDNfyb0',H={apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'};
+  var ACT=['','복습테스트','메타인지','강의','문풀','첨삭','테스트','정리'];
+  var ATT=[['focus','집중도'],['book','교재'],['pen','필기구'],['hw','과제'],['start','수업 시작 시각'],['break','쉬는 시간'],['phone','핸드폰 제출'],['posture','자세'],['video','영상 딴짓']];
+  var AV=['잘함','보통','고칠 것'];
+  var S={},ACTIVE='r';
+  function $(i){return document.getElementById(i);}
+  function E(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  var _f=window.fetch.bind(window);
+  function post(fn,b){return _f(B+fn,{method:'POST',headers:H,body:JSON.stringify(b)}).then(function(r){return r.json();});}
+  var CSS='<style id="gzT2css">.gzt{margin:10px 12px;padding:12px 14px;border:1.5px solid #1E4D3B;border-radius:10px;background:#fff;font-size:13.5px;color:#1D2420}.gzt h3{font-size:17px;margin:0 0 4px}.gzt .mu{font-size:12.5px;color:#5B625E}.gzt label{display:block;font-size:12.5px;color:#5B625E;margin:10px 0 4px}.gzt input{width:100%;box-sizing:border-box;min-height:44px;border:1px solid #CFD5D1;border-radius:8px;padding:0 10px;font:inherit;font-size:15px}.gzt .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gzt .sc{display:flex;gap:6px;align-items:center}.gzt .sc input{width:80px}.gzt .btn{min-height:44px;border:1px solid #1E4D3B;border-radius:10px;background:#fff;color:#1E4D3B;font:inherit;font-weight:700;padding:0 14px;cursor:pointer}.gzt .pri{background:#1E4D3B;color:#fff;width:100%;margin-top:10px}.gzt .res{background:#EDF3EF;border-radius:8px;padding:10px;margin-top:10px}.gzt .seg{display:flex;gap:4px;flex-wrap:wrap}.gzt .seg button{min-height:40px;padding:0 12px;border:1px solid #CFD5D1;border-radius:8px;background:#fff;font:inherit;cursor:pointer}.gzt .seg button.on{background:#1E4D3B;color:#fff;border-color:#1E4D3B;font-weight:700}.gzt table{width:100%;border-collapse:collapse}.gzt td{border-bottom:1px solid #E6E9E7;padding:5px 4px}</style>';
+  function startH(){var m=(document.body.innerText||'').match(/오늘 수업\s*(\d{1,2}):\d{2}/);return m?+m[1]:null;}
+  window.gzMkT=function(k){var id='gzT_'+k,e=$(id);if(!e){e=document.createElement('section');e.id=id;e.className='gzt';}return e;};
+  function testBox(k){var e=window.gzMkT(k),s=S['test_'+k+'_s']||{},t=S['test_'+k+'_t']||{};var auto=s.src==='답안지';
+    var ttl=k==='r'?'② 복습 테스트':'③ 심화 테스트와 질문',sub=k==='r'?'지난 시간에 배운 것을 확인해요. 답과 함께 얼마나 확신하는지도 찍어요.':'오늘 배운 것을 깊게 확인해요. 모르는 것은 질문으로 남겨요.';
+    e.innerHTML='<div class="mu">'+sub+'</div>'
+      +'<label>시험지 이름</label><input data-t="name" value="'+E(s.name||'')+'" placeholder="종이 시험지 위에 적힌 이름">'
+      +'<button type="button" class="btn" data-sheet="'+k+'" style="margin-top:8px">답안지로 내기 — 내면 바로 채점돼요 ▾</button><div data-sheethere="'+k+'"></div>'
+      +'<div class="res"><div class="row"><div><label>점수'+(auto?' (답안지 자동)':'')+'</label><div class="sc"><input data-t="score" value="'+E(s.score==null?'':s.score)+'"'+(auto?' readonly':'')+' inputmode="numeric"> / <input data-t="total" value="'+E(s.total==null?'':s.total)+'"'+(auto?' readonly':'')+' inputmode="numeric"></div></div>'
+      +'<div><label>틀린 번호'+(auto?' (자동)':'')+'</label><input data-t="wrong" value="'+E(s.wrong||'')+'"'+(auto?' readonly':'')+' placeholder="예: 3, 7, 12"></div></div>'
+      +(s.sure_wrong?'<div class="mu" style="color:#A33B2A;margin-top:6px">확실했는데 틀린 번호: '+E(s.sure_wrong)+'</div>':'')
+      +'<label>보완점 — 무엇이 부족했나</label><input data-t="gap" value="'+E(s.gap||'')+'" placeholder="예: 화자의 태도를 시어 하나로만 판단함">'
+      +'<label>보완 활동 — 그래서 무엇을 하나</label><input data-t="act" value="'+E(s.act||'')+'" placeholder="예: 7번 지문 다시 읽고 근거 문장 2개 표시">'
+      +((t.score||t.gap)?'<div class="mu" style="margin-top:8px">선생님이 적은 것: '+E([t.score?t.score+(t.total?'/'+t.total:'')+'점':'',t.wrong?'틀린 번호 '+t.wrong:'',t.gap||''].filter(Boolean).join(' · '))+'</div>':'')
+      +'</div><button type="button" class="btn pri" data-tsave="'+k+'">저장</button><div class="mu" data-tmsg="'+k+'" style="margin-top:6px"></div>'
+      +(k==='d'?'<label style="margin-top:14px;font-weight:700;color:#1D2420">질문</label><button type="button" class="btn" data-goq="1">질문 기록지 열기 — 사진 찍고 궁금한 것 보내기</button>'
+        +'<label style="font-weight:700;color:#1D2420">오늘 개별적으로 받은 추가 자료</label><div class="mu" id="gzTmat">'+mats()+'</div>':'');}
+  function mats(){var m=(S.materials||[]).filter(function(x){return x&&x.name;});return m.length?m.map(function(x){return E([x.exam||x.kind,x.name,x.page?x.page+'쪽':''].filter(Boolean).join(' · '));}).join('<br>'):'선생님이 적으면 여기에 보여요';}
+  function attBox(){var p=$('postmeta');if(!p||$('gzTatt'))return;var a=S.att_s||{};
+    var h='<div id="gzTatt" style="margin-top:14px"><b style="font-size:14px">수업 태도</b> <span class="mu" style="font-size:12.5px;color:#5B625E">내가 먼저 체크해요 · 선생님도 체크해요</span><table style="width:100%;border-collapse:collapse;margin-top:6px">'
+      +ATT.map(function(x){return '<tr><td style="padding:5px 4px;border-bottom:1px solid #E6E9E7;width:110px">'+x[1]+'</td><td style="padding:5px 4px;border-bottom:1px solid #E6E9E7"><div class="seg" data-att="'+x[0]+'" style="display:flex;gap:4px;flex-wrap:wrap">'+AV.map(function(v){return '<button type="button" style="min-height:40px;padding:0 12px;border:1px solid '+(a[x[0]]===v?'#1E4D3B':'#CFD5D1')+';border-radius:8px;background:'+(a[x[0]]===v?'#1E4D3B':'#fff')+';color:'+(a[x[0]]===v?'#fff':'#1D2420')+';font:inherit;cursor:pointer" data-v="'+v+'">'+v+'</button>';}).join('')+'</div></td></tr>';}).join('')
+      +'</table><div class="mu" style="font-size:12.5px;color:#5B625E;margin-top:8px">다음 과제는 선생님이 보내면 「오늘 과제」 칸에 들어가요.</div></div>';
+    p.insertAdjacentHTML('beforeend',h);}
+  function paintAtt(){var a=S.att_s||{};document.querySelectorAll('#gzTatt [data-att]').forEach(function(w){w.querySelectorAll('button').forEach(function(b){var on=a[w.dataset.att]===b.dataset.v;b.style.background=on?'#1E4D3B':'#fff';b.style.color=on?'#fff':'#1D2420';b.style.borderColor=on?'#1E4D3B':'#CFD5D1';});});}
+  function load(){return post('gz2_lesson_student_get',{p_sid:sk.sid,p_k:sk.k}).then(function(r){if(r&&r.ok)S=r.data||{};}).catch(function(){});}
+  function render(){if(!$('gzT2css'))document.head.insertAdjacentHTML('beforeend',CSS);var keep=$('sheetCard');var host=keep&&keep.parentNode&&keep.parentNode.dataset?keep.parentNode.dataset.sheethere:null;
+    testBox('r');testBox('d');if(host){var h=document.querySelector('[data-sheethere="'+host+'"]');if(h&&keep)h.appendChild(keep);}attBox();paintAtt();
+    var pb=document.querySelector('#postmeta > b');if(pb&&/③ 수업 끝/.test(pb.textContent))pb.textContent='④ 오늘 정리 — 세 줄로 정리해요';}
+  function vals(k){var o={};document.querySelectorAll('#gzT_'+k+' [data-t]').forEach(function(i){if(!i.readOnly||i.dataset.t==='name')o[i.dataset.t]=i.value.trim();});return o;}
+  document.addEventListener('click',function(ev){var t=ev.target;if(!t.closest)return;
+    var sv=t.closest('[data-tsave]');if(sv){var k=sv.dataset.tsave,m=document.querySelector('[data-tmsg="'+k+'"]'),p={};p['test_'+k+'_s']=vals(k);sv.disabled=true;
+      post('gz2_lesson_student_save',{p_sid:sk.sid,p_k:sk.k,p:p}).then(function(r){if(r&&r.ok){Object.assign(S,r.data||{});if(m)m.textContent='저장했어요 '+new Date().toTimeString().slice(0,5);}else if(m)m.textContent=(r&&r.reason)||'저장하지 못했어요';}).catch(function(e){if(m)m.textContent='저장하지 못했어요';}).then(function(){sv.disabled=false;});return;}
+    var sh=t.closest('[data-sheet]');if(sh){var c=$('sheetCard'),h=document.querySelector('[data-sheethere="'+sh.dataset.sheet+'"]');if(c&&h){ACTIVE=sh.dataset.sheet;if(c.parentNode===h&&c.style.display!=='none'){c.style.display='none';}else{h.appendChild(c);c.style.display='';}}return;}
+    if(t.closest('[data-goq]')){if(window.v16go)v16go(18);return;}
+    var ab=t.closest('#gzTatt [data-att] button');if(ab){var w=ab.parentNode,key=w.dataset.att,v=(S.att_s||{})[key]===ab.dataset.v?'':ab.dataset.v;S.att_s=S.att_s||{};S.att_s[key]=v;paintAtt();var o={};o[key]=v;
+      post('gz2_lesson_student_save',{p_sid:sk.sid,p_k:sk.k,p:{att_s:o}}).catch(function(){});return;}
+  },true);
+  /* 답안지를 내면 그 답안지로 점수·틀린 번호를 채운다 */
+  window.fetch=function(u,o){var p=_f(u,o);try{if(String(u).indexOf('/rpc/gz2_sheet_submit')>=0){p.then(function(r){return r.clone().json();}).then(function(j){if(j&&j.ok&&j.id){var k=ACTIVE,q={};q['test_'+k+'_s']=Object.assign(vals(k),{sheet_id:j.id});
+      return post('gz2_lesson_student_save',{p_sid:sk.sid,p_k:sk.k,p:q}).then(function(r){if(r&&r.ok){Object.assign(S,r.data||{});render();}});}}).catch(function(){});}}catch(e){}return p;};
+  /* ① 오늘 3시간 계획 */
+  var pm=$('pmBtn');
+  if(pm&&!$('gzPlan')){var h0=startH(),h='<div id="gzPlan" style="margin:10px 0;border:1px solid #c9d0d9;border-radius:10px;padding:10px;background:#fff"><b style="font-size:14px">오늘 3시간 계획</b> <span style="font-size:12px;color:#5b6472">· 10분 칸마다 할 활동을 골라요</span>';
+    for(var r=0;r<3;r++){h+='<div style="display:grid;grid-template-columns:44px repeat(6,minmax(0,1fr));gap:3px;margin-top:6px;align-items:center"><span style="font-size:12px;color:#5b6472">'+(h0!=null?(h0+r)+':00':(r+1)+'시간')+'</span>';
+      for(var c=0;c<6;c++){h+='<select data-pi="'+(r*6+c)+'" aria-label="'+(r+1)+'시간 '+(c*10)+'분" style="width:100%;min-width:0;min-height:40px;border:1px solid #c9d0d9;border-radius:6px;font-size:11.5px;padding:0 2px;background:#fff">'+ACT.map(function(a){return '<option value="'+a+'">'+(a||'—')+'</option>';}).join('')+'</select>';}
+      h+='</div>';}
+    h+='<div style="font-size:12px;color:#5b6472;margin-top:6px">선생님 카드의 시간표 「계획」 칸으로 그대로 가요. 수업하면서 선생님이 「실제」를 적어요.</div></div>';
+    pm.insertAdjacentHTML('beforebegin',h);
+    pm.addEventListener('click',function(){var a=[];document.querySelectorAll('#gzPlan select').forEach(function(s){a[+s.dataset.pi]=s.value;});if(!a.some(Boolean))return;
+      post('gz2_lesson_student_save',{p_sid:sk.sid,p_k:sk.k,p:{plan:a}}).catch(function(){});},true);}
+  /* ④ 세 줄 자동 (11/30판 그대로) */
+  var w1=$('wr1'),w2=$('wr2'),w3=$('wr3'),wb=$('wrBtn');
+  if(w1&&w2&&w3&&wb&&!$('gzWrapFix')){
+    var lab=function(el,t){var s=el.parentNode.querySelector('span');if(s)s.innerHTML=t+' <span style="font-size:11px;color:#1E4D3B;background:#e3efe8;border-radius:8px;padding:1px 6px">자동</span>';};
+    lab(w1,'오늘 배운 것');lab(w2,'오늘 맞힌 것');lab(w3,'아직 모르는 것');
+    wb.insertAdjacentHTML('afterend','<button id="gzWrapFix" type="button" style="height:42px;border:1px solid #1E3A2F;border-radius:10px;background:#fff;color:#1E3A2F;font-size:14px;font-family:inherit">고칠래요</button>');
+    var lock=function(on){[w1,w2,w3].forEach(function(x){if(x.value){x.readOnly=on;x.style.background=on?'#f4f7f5':'#fff';}});};
+    $('gzWrapFix').onclick=function(){lock(false);w1.focus();};
+    post('gz2_lesson_wrap_auto',{p_sid:sk.sid,p_k:sk.k,p_date:null}).then(function(r){if(!r||!r.ok)return;
+      if(r.learned&&!w1.value)w1.value=r.learned; if(r.got&&!w2.value)w2.value=r.got; if(r.unknown&&!w3.value)w3.value=r.unknown;
+      if(w1.value||w2.value||w3.value){wb.textContent='맞아요';lock(true);}}).catch(function(){});}
+  load().then(render);
+})();
+</script>
+
 </body>
 
 </html>
