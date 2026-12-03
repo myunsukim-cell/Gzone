@@ -2795,6 +2795,7 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
 #v13trend .jy-wk .t{font-weight:800;color:#fff;background:#1E7A5A}
 #v13home .band{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-radius:12px;padding:10px 14px;background:#fff;border:1px solid #E2DED4}
 #v13home .band.ex{background:#ECE8F8;border-color:#CFC6EE}
+#v13home .band.gl13{width:100%;box-sizing:border-box;text-align:left;font:inherit;color:inherit;cursor:pointer;margin-top:8px;border:2px solid #B8892E;min-height:56px;flex-wrap:nowrap}#v13home .band.gl13 .chip{background:#8A5A00;white-space:nowrap;flex:none}#v13home .band.gl13 .gtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}#v13home .band.gl13 .gtx b{font-size:15.5px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#v13home .band.gl13 .go13{flex:none;font-weight:800;font-size:14px;color:#8A5A00;white-space:nowrap}
 #v13home .band .chip{font-size:13px;font-weight:800;border-radius:999px;padding:3px 10px;background:#2E7D4F;color:#fff}
 #v13home .band.ex .chip{background:#4B3F8F}
 #v13home .band b{font-size:16px}
@@ -3070,6 +3071,7 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
   function goTab(tab){V.home=false;V.trend=false;V.rep=false;V.tab=tab;var L=stepsOf(tab);var pick=V.user?L[0]:(L.filter(function(x){return x.i===V.now;})[0]||L[0]);/* [seq 365] 탭을 누르면 그 기간 기록부터 */V.sel=pick?pick.i:null;render();if(V.sel!=null)visit(V.sel);window.scrollTo(0,0);}
   function go(i){if(i===-14&&window.gzOpenCourses){gzOpenCourses();return;}if(i<=-100&&window.gzOpenHist){gzOpenHist({'-100':'goal','-102':'wrong','-108':'exam'}[String(i)]);return;}var x=ST[i];if(!x)return;V.home=false;V.trend=false;V.rep=false;if(x.day&&x.day!==V.day){/* 그날 걸음이 아니면 같은 탭 첫 걸음 */}V.tab=x.a;V.sel=i;render();window.scrollTo(0,0);}
   window.v16go=go;
+  window.gzGoalOpen=function(){V.user=true;go(0);var n=0,t=setInterval(function(){var e=document.getElementById('v16mc');if(e||++n>20){clearInterval(t);if(e)e.scrollIntoView({behavior:'smooth',block:'start'});}},300);};
   /* [seq 335] 학생 열람 기록 — 파일럿 지표(주 활성일·복귀 간격). 관문 안(iframe)·수업 카드 미리보기(v=staff)는 기록하지 않는다 */
   var STAFFV=(window.top!==window)||/[?&]v=staff\b/.test(location.search||''), VSEEN={};
   function visit(step){ if(STAFFV)return; if(step!=null){ if(VSEEN[step])return; VSEEN[step]=1; }
@@ -3199,7 +3201,16 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
     var dl=V13.done?'<span>이번 주 '+(V13.done.goal?'<em>'+V13.done.goal+'개 중 '+V13.done.w+'개</em>':'<em>'+V13.done.w+'개</em>')+' 끝 · 어제 '+V13.done.y+'개</span>':'';
     var big=NUM.map(function(p,i){var x=C[p[0]][p[1]],s=st13(p[0],p[1]);if(!s&&x[3]&&nx)s=[nx+'부터','l'];
       return '<button type="button" class="bc" data-go13="'+x[2]+'"><span class="hd"><span class="num">'+(i+1)+'</span><span class="wh">'+['이번 달','집에서','학원에서'][p[1]]+'</span></span><span class="t">'+esc(x[0])+'</span><span class="s">'+esc(x[1])+'</span><span class="ft">'+(s?'<span class="st '+s[1]+'">'+esc(s[0])+'</span>':'<span></span>')+'<span class="go'+(i?' ol':'')+'">시작</span></span></button>';}).join('');
-    var h=band+'<div class="todo"><b>오늘 이것만 하면 돼요</b>'+dl+'</div><div class="big">'+big+'</div>'+'<div id="stuNews">'+(window.stuNewsHtml?window.stuNewsHtml():'')+'</div>'
+    /* [2026-12-04 채팅 299 · 국존 00:46 「진행」] 「🎯 N월 목표」 한 줄 — 학생이 월 목표 카드를 「오늘」 화면에서 한 번에 찾게 한다 */
+    var gl13=(function(){var G=V.goal||{};if(!G.ok)return '';var c=(G.target||{}).card||{},K=kst(),mon=K.getUTCMonth()+1,CUR=K.getUTCFullYear()+'-'+('0'+mon).slice(-2),SP=c.steps||{};
+      var set=G.has_goal&&G.title&&!/^(자동 초안|학생 제안)/.test(G.set_by||''),wrote=!!(c.then_me||SP[CUR]),tx,go;
+      if(!wrote&&!set){tx='<b>월 목표 카드를 적어요</b><span class="s">그때 내 모습과 이번 달에 할 것</span>';go='적기';}
+      else if(!wrote){tx='<b>「'+esc(G.title)+'」</b><span class="s">선생님이 '+mon+'월 목표를 적었어요 · 내 방법을 적어요</span>';go='적기';}
+      else if(!set){tx='<b>'+esc(SP[CUR]||c.then_me)+'</b><span class="s">내가 적은 '+mon+'월에 할 것 · 선생님 목표를 기다려요</span>';go='보기';}
+      else if(!c.ok_student_at){tx='<b>「'+esc(G.title)+'」</b><span class="s">선생님이 적은 '+mon+'월 목표예요 · 확인해 주세요</span>';go='확인하기';}
+      else{tx='<b>「'+esc(G.title)+'」</b>'+(SP[CUR]?'<span class="s">'+mon+'월에 할 것 · '+esc(SP[CUR])+'</span>':'');go='보기';}
+      return '<button type="button" class="band gl13" onclick="gzGoalOpen()"><span class="chip">🎯 '+mon+'월 목표</span><span class="gtx">'+tx+'</span><span class="go13">'+go+' ›</span></button>';})();
+    var h=band+gl13+'<div class="todo"><b>오늘 이것만 하면 돼요</b>'+dl+'</div><div class="big">'+big+'</div>'+'<div id="stuNews">'+(window.stuNewsHtml?window.stuNewsHtml():'')+'</div>'
       +'<button type="button" class="tog" data-tog13="1" aria-expanded="'+(V13.open?'true':'false')+'">'+(V13.open?'공부 지도 접기 ▲':'공부 지도 전체 보기 ▼')+'</button>';
     if(V13.open){
       h+='<h1>국어 점수는 자기주도력에서 옵니다. 국존은 그 힘을 훈련합니다.</h1><div class="lg"><b class="d">✓ 끝</b> · <b class="p">하는 중</b> · <b>아직</b></div>';
@@ -3608,7 +3619,7 @@ $('jyBox').addEventListener('click',function(e){var b=e.target.closest('[data-jy
     rd("SELECT coalesce(teacher_note,'') AS ttl, to_char(due_date,'MM/DD') AS due, coalesce(status,'') AS st, to_char(assigned_date,'MM/DD') AS asg FROM assignments WHERE student_id="+S+" AND (status NOT IN ('pending','in_progress') OR due_date >= current_date-7) ORDER BY assigned_date DESC LIMIT 8")
   ]).then(function(R){
     var sch=R[0]||[], ph=((R[1]||[])[0]||{}).phase||'평상', ctx=R[2]||{}, goal=R[3]||{}, asg=R[4]||[];
-    V.ctx=ctx; V.goal=goal; V.phase=ph; V.exam=ctx.exam||null;
+    V.ctx=ctx; V.goal=goal; try{if(window.v13paint)setTimeout(window.v13paint,0);}catch(_){} V.phase=ph; V.exam=ctx.exam||null;
     var reg=sch.filter(function(x){return x.st==='정규';}); var all=reg.length?reg:sch;
     var d=kst(), dw=d.getUTCDay()===0?7:d.getUTCDay(), hm=('0'+d.getUTCHours()).slice(-2)+':'+('0'+d.getUTCMinutes()).slice(-2);
     var td=all.filter(function(x){return +x.dw===dw;})[0]; V.todayCls=!!td; (function(){var m=$('v16map'); if(m&&!m.hidden)m.innerHTML=mapHtml();})();
