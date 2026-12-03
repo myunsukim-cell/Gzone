@@ -43,7 +43,7 @@ app.innerHTML=html;
  var W=p.week||[],Hb=p.habits||[],td=p.day,pass=0,tot=0;Hb.forEach(function(hb){W.forEach(function(w){if(w.day<=td){tot++;if(hb.checks&&hb.checks[w.day])pass++;}});});
  var u=p.up||{},nd=W.filter(function(w){return w.see;}).length;
  var c=document.createElement('div');c.className='card';c.setAttribute('data-t','w');c.innerHTML='<h2><span class="sn">11·10단계</span>이번 주 아이 기록 <span class="tag">아이가 손으로 쓴 기록</span></h2>'
-  +'<div class="row">목표 '+esc(u.goal||'선생님과 정하는 중')+(u.milestone?' → 중간 목표 '+esc(u.milestone):'')+'</div>'
+  +'<div class="row">목표 '+esc((!u.goal_draft&&u.goal)||'선생님과 정하는 중')+(!u.goal_draft&&u.milestone?' → 중간 목표 '+esc(u.milestone):'')+'</div>'
   +(function(){/* [seq 365 ③] 종이 플래너 사진 집계 */var P=p.paper||{},w=P.week,m=P.month,DWN=['','월','화','수','목','금','토','일'];
      var r='<div class="row">이번 주 기록 '+(w&&w.photos?(w.summary?'<b>'+esc(w.summary)+'</b>':'사진 '+w.photos+'장 · 집계 못 함(다시 찍기)')+' <span class="d">'+String(w.uploaded_at||'').slice(5,10).replace('-','/')+' 올림</span>':'<span class="d">이번 주 기록 사진은 일요일 밤에 아이가 올립니다</span>')+'</div>';
      if(w&&w.days)r+='<div class="row">'+w.days.map(function(x){return '<span style="display:inline-block;min-width:44px;text-align:center"><span class="d">'+DWN[x.dw]+'</span><br>'+(x.written?x.todo+'/'+x.written:'—')+'</span>';}).join('')+'</div>';
