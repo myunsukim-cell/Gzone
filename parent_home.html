@@ -78,26 +78,36 @@ var ib=document.getElementById('inqB');if(ib)ib.onclick=async function(){var t=d
   if(res)res.textContent=r&&r.ok?(r.status==='승인'?'승인되었습니다. 바뀐 시간으로 수업합니다.':'거절되었습니다. 원래 시간에 수업합니다.'):((r&&r.reason)||'처리하지 못했습니다');setTimeout(draw,1200);});
  draw();})();
 </script><script>
-/* [2026-12-03 채팅 285 · 국존 12:17 「승인」 · 계획 446] 자기주도력 다섯 가지 힘 — 지난달 리포트. 기록이 있는 힘만 카드로, 빈 힘은 「기록을 모으고 있는 힘」 한 묶음으로(목업 ②). 함수 gz2_power5_month(학생 링크 열쇠). 다시 맞힘은 2주 뒤 기준 */
+/* [2026-12-03 MAP 채팅 299 · 국존 18:46 「확정. 진행」 · 19:11 「시공」 · 결정 노트 36684 · 사양 spec_rpt_full_6_growth_m]
+   첫 카드 = 성장 지도 매달판 2장 「자기주도 여섯 단계」 요약. 아이 화면 「이번 달 리포트」와 같은 함수(gz2_growth_month) · 같은 숫자.
+   종전 다섯 가지 힘 카드(채팅 285, gz2_power5_month)를 대신한다. 기록 없는 단계는 쌓이는 방법 한 줄 · 0점 · 「줄었다」를 쓰지 않는다 */
 (function(){var Q=new URLSearchParams(window.__EMBED_QS||location.search),sid=+Q.get('sid'),k=Q.get('k')||'';if(!sid||!k)return;
  function E(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
- var now=new Date(Date.now()+9*3600e3),pm=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-1,1)),pms=pm.toISOString().slice(0,10);
- var UNIT={method:'개',steady:'시간',honest:'문제'};function L(t){return String(t||'').replace(/^이번 달 /,'');}
- function draw(r){var app=document.getElementById('app'),tb=app&&app.querySelector('.ptab');if(!tb){setTimeout(function(){draw(r);},150);return;}
-  var P=(r.powers||[]),has=P.filter(function(p){return (p.items||[]).some(function(i){return i.value!=null;});}),none=P.filter(function(p){return has.indexOf(p)<0;});
+ function svg(vals,base,unit,bar,lab){var ok=vals.filter(function(v){return v!=null;});if(!ok.length)return '';
+  var W=300,H=80,pl=14,pr=base!=null?50:10,pt=16,pb=18,iw=W-pl-pr,ih=H-pt-pb,n=vals.length,mx=Math.max.apply(null,ok.concat(base!=null?[base]:[]))*1.18||1;
+  var X=function(i){return pl+iw*(i+.5)/n;},Y=function(v){return pt+ih*(1-v/mx);},g='<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="overflow:visible;display:block;max-width:420px;margin:4px 0 2px">';
+  g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+(pt+ih)+'" y2="'+(pt+ih)+'" stroke="#CFD5D1"/>';
+  if(base!=null)g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(base)+'" y2="'+Y(base)+'" stroke="#B8892E" stroke-dasharray="4 3" stroke-width="1.5"/><text x="'+(W-pr+5)+'" y="'+(Y(base)+4)+'" font-size="10.5" fill="#B8892E">'+(unit==='점'?'목표 ':'기준 ')+base+unit+'</text>';
+  if(bar){var bw=iw/n*.5;vals.forEach(function(v,i){if(v==null)return;g+='<rect x="'+(X(i)-bw/2)+'" y="'+Y(v)+'" width="'+bw+'" height="'+(pt+ih-Y(v))+'" rx="3" fill="#1E4D3B"/><text x="'+X(i)+'" y="'+(Y(v)-4)+'" text-anchor="middle" font-size="10.5" fill="#1D2420">'+v+'</text>';});}
+  else{var P=[];vals.forEach(function(v,i){if(v!=null)P.push([X(i),Y(v),v]);});g+='<polyline fill="none" stroke="#1E4D3B" stroke-width="2" points="'+P.map(function(p){return p[0]+','+p[1];}).join(' ')+'"/>';P.forEach(function(p){g+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="#fff" stroke="#1E4D3B" stroke-width="2"/><text x="'+p[0]+'" y="'+(p[1]-8)+'" text-anchor="middle" font-size="10.5" fill="#1D2420">'+p[2]+unit+'</text>';});}
+  vals.forEach(function(v,i){g+='<text x="'+X(i)+'" y="'+(H-3)+'" text-anchor="middle" font-size="10" fill="#5B625E">'+(lab?lab[i]:(i+1)+'주')+'</text>';});return g+'</svg>';}
+ function draw(d){var app=document.getElementById('app'),tb=app&&app.querySelector('.ptab');if(!tb){setTimeout(function(){draw(d);},150);return;}
+  var W=d.weeks||[],S=d.month_sum||{},G=(d.stage1||{}).goal||{},t=G.target||{},mo=(d.stage1||{}).monthly||[],mm=+(String(d.month||'').slice(5,7))||'',B=d.base||{};
+  var col=function(k2){return W.map(function(w){return w[k2]==null?null:w[k2];});},any=function(k2){return W.some(function(w){return w[k2]!=null&&w[k2]!==0&&w[k2]!==false;});};
+  var hrs=W.length?Math.round(W.reduce(function(a,w){return a+(+w.hours||0);},0)/W.length*10)/10:0,pd=W.reduce(function(a,w){return a+(+w.plan_days||0);},0),pa=W.reduce(function(a,w){return a+(+w.plan_days_all||0);},0),kept=W.filter(function(w){return w.kept;}).length,asks=W.reduce(function(a,w){return a+(+w.asks||0);},0);
+  var R=[
+   [1,'목표','선생님과 함께 정한 목표와 지금 상황',G.has_goal?(t.value!=null?'지금 '+(t.from!=null?t.from:'—')+' → 목표 '+t.value+(t.metric==='등급'?'등급':'점'):E(G.title||'정함')):'',mo.length?svg(mo.map(function(x){return x.score;}),t.value!=null?+t.value:null,'점',false,mo.map(function(x){return x.month;})):'','선생님과 목표를 함께 정하면 보여 드립니다.'],
+   [2,'계획과 시간','이번 주 국어 공부 시간 · 정한 분량을 한 날',any('hours')?'주 평균 '+hrs+'시간 / 기준 '+(B.hours||7)+'시간'+(pa?' · 정한 날 '+pa+'일 중 '+pd+'일':''):'',svg(col('hours'),B.hours||7,'시간',true),'수업에 오고 정한 분량을 해내면 쌓입니다.'],
+   [3,'실행과 집중','학습평가 · 심화 평가 · 오답문제 풀이',(any('learn_score')||S.wrong_solved)?(any('learn_score')?'학습평가 주별 점수(10점 만점)':'')+(S.wrong_solved?' · 오답문제 '+S.wrong_solved+'문제':''):'',svg(col('learn_score'),null,'점'),'1교시 확인 시험 답안지가 쌓이면 보여 드립니다.'],
+   [4,'점검 — 메타인지','「확실히 안다」고 한 문제가 맞은 비율',any('sure_rate')?'「확실」이 맞은 비율'+(S.last_expected!=null?' · 지난 시험 '+S.last_expected+'개 예상 → '+S.last_correct+'개 맞음':''):'',svg(col('sure_rate'),null,'%'),'답안지에 확신 정도를 찍으면 쌓입니다.'],
+   [5,'피드백과 보완','틀린 문제를 2주 뒤 다시 맞힌 수 · 수업 중 피드백 5~6회',(S.recheck_n||any('fb_per_lesson'))?(S.recheck_n?S.recheck_n+'문제 중 '+S.recheck_ok+'문제 다시 맞힘':'')+(any('fb_per_lesson')?' · 수업당 피드백':''):'',svg(col('fb_per_lesson'),B.fb_per_lesson||5,'회',true),'틀린 문제를 2주 뒤 다시 맞히면 쌓입니다.'],
+   [6,'묻기와 꾸준함','먼저 물은 횟수 · 과제 · 확인 시험 · 출석을 지킨 주',(asks||kept)?'먼저 물은 횟수 '+asks+'번 · 지킨 주 '+W.length+'주 중 '+kept+'주':'',svg(col('asks'),null,'',true),'수업 전 한 줄이나 질문을 올리면 쌓입니다.']];
   var c=document.createElement('div');c.className='card p5';c.setAttribute('data-t','w');
-  var h='<h2>자기주도력 다섯 가지 힘<span class="tag">'+E(r.month_label)+' 기록</span></h2><div class="lead">점수를 매기지 않습니다. 한 달 동안 아이가 학원에서 실제로 한 일을 셉니다.</div>';
-  var g=r.grew&&P.filter(function(p){return p.key===r.grew;})[0];
-  if(g){var gi=g.items[0];h+='<div class="grew"><b>가장 늘어난 힘 · '+E(g.name)+'</b><span>'+E(L(gi.label))+'이 '+E(r.prev_label)+'에는 '+E(gi.prev_n)+E(UNIT[g.key]||'')+'였는데 '+E(r.month_label)+'에는 '+E(gi.n)+E(UNIT[g.key]||'')+'입니다.</span></div>';}
-  has.forEach(function(p){var it=p.items.filter(function(i){return i.value!=null;}),m=it[0];
-   h+='<div class="pw"><div class="pn">'+E(p.name)+'</div><div class="pwh">'+E(p.what)+'</div><div><span class="big">'+E(m.value)+'</span><span class="lb">'+E(L(m.label))+'</span></div>';
-   if(m.trend==='up'||m.trend==='same')h+='<div class="cmp">'+E(r.prev_label)+' '+E(m.prev_n)+E(UNIT[p.key]||'')+' · '+(m.trend==='up'?'늘었습니다':'같습니다')+'</div>';
-   if(p.weeks&&p.weeks.length&&p.weeks.some(function(w){return w.n>0;}))h+='<div class="wk">'+p.weeks.map(function(w,i){return '<div>'+(i+1)+'주<b>'+E(w.n)+'</b></div>';}).join('')+'</div>';
-   if(it.length>1)h+='<div class="sub">'+it.slice(1).map(function(i){return E(L(i.label))+' '+E(i.value);}).join(' · ')+'</div>';
-   h+='</div>';});
-  if(none.length){var W={method:'오답 노트에 남긴 문제, 먼저 한 질문, 2주 뒤 다시 맞힌 문제를 셉니다.',steady:'학원에서 공부한 시간과 날을 셉니다.',higher:'아이가 목표를 스스로 올린 횟수를 셉니다.',accept:'선생님이 짚어 준 함정에 다시 걸리지 않은 문제를 셉니다.',honest:'「확실해요」라고 한 문제가 실제로 맞았는지 셉니다.'};
-   h+='<div class="wait"><div class="t">기록을 모으고 있는 힘 '+['','한','두','세','네','다섯'][none.length]+' 가지</div><div class="pwh">아래 힘은 수업에서 기록이 쌓이는 대로 이 자리에 숫자로 보여 드립니다.</div>'+none.map(function(p){return '<div class="r"><b>'+E(p.name)+'</b>'+E(W[p.key]||p.what)+'</div>';}).join('')+'</div>';}
-  c.innerHTML=h;tb.parentNode.insertBefore(c,tb.nextSibling);}
- fetch(U+'gz2_power5_month',{method:'POST',headers:H,body:JSON.stringify({p_sid:sid,p_k:k,p_month:pms})}).then(function(x){return x.json();}).then(function(r){if(r&&r.ok)draw(r);}).catch(function(){});
+  var h='<h2>'+mm+'월 성장 지도<span class="tag">매달 말</span></h2><div class="lead">점수를 매기지 않습니다. 한 달 동안 아이가 한 일을 자기주도 여섯 단계로 셉니다. 아이 화면 「이번 달 리포트」와 같은 숫자입니다.</div>';
+  R.forEach(function(r){h+='<div class="pw"><div class="pn">'+r[0]+' '+E(r[1])+'</div><div class="pwh">'+E(r[2])+'</div>'+(r[3]?'<div style="font-size:14px;font-weight:700;margin-top:4px">'+r[3]+'</div><div class="gm" hidden>'+r[4]+'</div>':'<div class="pwh" style="color:#7A7F7B">아직 센 기록이 없습니다. '+E(r[5])+'</div>')+'</div>';});
+  if(R.some(function(r){return r[3];}))h+='<button type="button" class="gmb" style="width:100%;min-height:44px;margin-top:8px;border:0;border-radius:9px;background:#1E4D3B;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer">성장 지도 전체 보기 ›</button>';
+  c.innerHTML=h;tb.parentNode.insertBefore(c,tb.nextSibling);
+  if(c.querySelector('.gmb'))c.querySelector('.gmb').addEventListener('click',function(){var open=this.dataset.o!=='1';this.dataset.o=open?'1':'0';c.querySelectorAll('.gm').forEach(function(x){x.hidden=!open;});this.textContent=open?'그래프 접기 ▲':'성장 지도 전체 보기 ›';});}
+ fetch(U+'gz2_growth_month',{method:'POST',headers:H,body:JSON.stringify({p_sid:sid,p_k:k})}).then(function(x){return x.json();}).then(function(r){if(r&&r.ok)draw(r);}).catch(function(){});
 })();
 </script></body></html>
