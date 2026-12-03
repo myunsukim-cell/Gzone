@@ -103,7 +103,7 @@ var ib=document.getElementById('inqB');if(ib)ib.onclick=async function(){var t=d
    [5,'피드백과 보완','틀린 문제를 2주 뒤 다시 맞힌 수 · 수업 중 피드백 5~6회',(S.recheck_n||any('fb_per_lesson'))?(S.recheck_n?S.recheck_n+'문제 중 '+S.recheck_ok+'문제 다시 맞힘':'')+(any('fb_per_lesson')?' · 수업당 피드백':''):'',svg(col('fb_per_lesson'),B.fb_per_lesson||5,'회',true),'틀린 문제를 2주 뒤 다시 맞히면 쌓입니다.'],
    [6,'묻기와 꾸준함','먼저 물은 횟수 · 과제 · 확인 시험 · 출석을 지킨 주',(asks||kept)?'먼저 물은 횟수 '+asks+'번 · 지킨 주 '+W.length+'주 중 '+kept+'주':'',svg(col('asks'),null,'',true),'수업 전 한 줄이나 질문을 올리면 쌓입니다.']];
   var c=document.createElement('div');c.className='card p5';c.setAttribute('data-t','w');
-  var h='<h2>'+mm+'월 성장 지도<span class="tag">매달 말</span></h2><div class="lead">점수를 매기지 않습니다. 한 달 동안 아이가 한 일을 자기주도 여섯 단계로 셉니다. 아이 화면 「이번 달 리포트」와 같은 숫자입니다.</div>';
+  var h='<h2>'+mm+'월 성장 지도<span class="tag">이번 달 지금까지</span></h2><div class="lead">점수를 매기지 않습니다. 한 달 동안 아이가 한 일을 자기주도 여섯 단계로 셉니다. 아이 화면 「이번 달 리포트」와 같은 숫자입니다.</div>';
   R.forEach(function(r){h+='<div class="pw"><div class="pn">'+r[0]+' '+E(r[1])+'</div><div class="pwh">'+E(r[2])+'</div>'+(r[3]?'<div style="font-size:14px;font-weight:700;margin-top:4px">'+r[3]+'</div><div class="gm" hidden>'+r[4]+'</div>':'<div class="pwh" style="color:#7A7F7B">아직 센 기록이 없습니다. '+E(r[5])+'</div>')+'</div>';});
   if(R.some(function(r){return r[3];}))h+='<button type="button" class="gmb" style="width:100%;min-height:44px;margin-top:8px;border:0;border-radius:9px;background:#1E4D3B;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer">성장 지도 전체 보기 ›</button>';
   c.innerHTML=h;tb.parentNode.insertBefore(c,tb.nextSibling);
