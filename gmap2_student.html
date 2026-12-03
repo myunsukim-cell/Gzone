@@ -3204,7 +3204,9 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
     /* [2026-12-04 채팅 299 · 국존 00:46 「진행」] 「🎯 N월 목표」 한 줄 — 학생이 월 목표 카드를 「오늘」 화면에서 한 번에 찾게 한다 */
     var gl13=(function(){var G=V.goal||{};if(!G.ok)return '';var c=(G.target||{}).card||{},K=kst(),mon=K.getUTCMonth()+1,CUR=K.getUTCFullYear()+'-'+('0'+mon).slice(-2),SP=c.steps||{};
       var set=G.has_goal&&G.title&&!/^(자동 초안|학생 제안)/.test(G.set_by||''),wrote=!!(c.then_me||SP[CUR]),tx,go;
-      if(!wrote&&!set){tx='<b>월 목표 카드를 적어요</b><span class="s">그때 내 모습과 이번 달에 할 것</span>';go='적기';}
+      var LG=(!G.has_goal&&G.last&&G.last.month===CUR)?G.last:null;
+      if(LG){tx='<b>「'+esc(LG.title||'')+'」'+(LG.result?' → '+esc(LG.result):'')+'</b><span class="s">'+mon+'월 목표를 마쳤어요 · 다음 달에 할 것을 적어 둬요</span>';go='보기';}
+      else if(!wrote&&!set){tx='<b>월 목표 카드를 적어요</b><span class="s">그때 내 모습과 이번 달에 할 것</span>';go='적기';}
       else if(!wrote){tx='<b>「'+esc(G.title)+'」</b><span class="s">선생님이 '+mon+'월 목표를 적었어요 · 내 방법을 적어요</span>';go='적기';}
       else if(!set){tx='<b>'+esc(SP[CUR]||c.then_me)+'</b><span class="s">내가 적은 '+mon+'월에 할 것 · 선생님 목표를 기다려요</span>';go='보기';}
       else if(!c.ok_student_at){tx='<b>「'+esc(G.title)+'」</b><span class="s">선생님이 적은 '+mon+'월 목표예요 · 확인해 주세요</span>';go='확인하기';}
