@@ -3921,7 +3921,9 @@ $('jyBox').addEventListener('click',function(e){var b=e.target.closest('[data-jy
     h+='<div class="mc-sc mc-t"><div class="mc-sh"><span class="mc-no">2</span><span class="mc-st">'+mon+'월 목표</span><span class="mc-who">선생님이 적어요</span></div>';
     if(set){var fr=+t.from,vl=+t.value,pc=(t.value!=null&&t.from!=null&&vl>0)?Math.max(4,Math.min(100,Math.round(fr/vl*100))):0;
       h+='<div class="mc-gb"><div class="mc-q">나는 '+mon+'월에</div><div class="mc-s">'+esc(g.title)+'</div>'+(t.value!=null?'<div class="mc-bar"><i style="width:'+pc+'%"></i></div><div class="mc-n"><span>지금 '+esc(t.from!=null?t.from:'—')+'</span><span>'+mon+'월 말 '+esc(t.value)+(t.metric==='등급'?'등급':t.metric==='글'?'편':t.metric==='책'?'권':'점')+'</span></div>':'')+'</div>'
-       +'<div style="margin-top:10px">'+[['지난달 결과',c.last_result],['새로 배울 것',c.learn],['중간에 확인할 날',c.check_day],['오늘 바로 할 일',c.today_do]].filter(function(x){return x[1];}).map(function(x){return '<div class="mc-kv"><span>'+x[0]+'</span><b>'+esc(x[1])+'</b></div>';}).join('')+'</div>';}
+       +'<div style="margin-top:10px">'+[['지난달 결과',c.last_result],['새로 배울 것',c.learn],['중간에 확인할 날',c.check_day],['오늘 바로 할 일',c.today_do]].filter(function(x){return x[1];}).map(function(x){return '<div class="mc-kv"><span>'+x[0]+'</span><b>'+esc(x[1])+'</b></div>';}).join('')+'</div>'
+       +(c.ok_student_at?'<div style="margin-top:12px;font-size:14px;font-weight:700;color:#1E4D3B">✓ 내가 확인했어요 · '+md(c.ok_student_at)+'</div>'
+         :'<button type="button" data-ok2="1" style="font:inherit;width:100%;min-height:50px;margin-top:14px;border:0;border-radius:12px;background:#1E4D3B;color:#fff;font-size:16px;font-weight:800;cursor:pointer">이 목표를 확인했어요</button><div class="mc-msg2" data-ok2msg="1"></div>');}
     else h+='<div class="mc-wait">다음 수업에서 선생님이 '+mon+'월 목표를 적으면 여기에 나와요.</div>';
     h+='</div>';
     /* 3 */
@@ -3930,7 +3932,7 @@ $('jyBox').addEventListener('click',function(e){var b=e.target.closest('[data-jy
        +'<label>얼마나 어렵게 느껴져요?</label><div class="mc-lv">'+HV.map(function(x,i){return '<button type="button" data-hard="'+(i+1)+'" class="'+(String(c.hard||'')===String(i+1)?'mc-on':'')+'" aria-label="'+x+'">'+(i+1)+'</button>';}).join('')+'</div><div class="mc-lvt" id="v16lvt">'+(c.hard?HV[c.hard-1]:'1 너무 쉽다 ~ 5 엄두가 안 난다')+'</div><button type="button" class="mc-sv" data-save="3">저장</button><div class="mc-msg2" data-msg="3"></div>';}
     else h+=(d3?'<div style="margin-top:10px">'+[['매일 · 매주 할 일',c.daily],['도와줄 사람',c.helper],['안 될 때',c.plan_b],['이룬 날의 모습',c.scene],['왜 지금',c.why_now],['어렵게 느끼는 정도',c.hard?c.hard+' · '+HV[c.hard-1]:'']].filter(function(x){return x[1];}).map(function(x){return '<div class="mc-kv"><span>'+x[0]+'</span><b>'+esc(x[1])+'</b></div>';}).join('')+'</div>':'<div class="mc-sm mc-e">매일 · 매주 무엇을 할지 내 말로 적어요.</div>');
     h+='</div>';
-    h+='<div class="mc-ok"><div>선생님 확인<b>'+(c.ok_teacher_at?'✓ '+md(c.ok_teacher_at):'아직')+'</b></div><div>내 확인'+(c.ok_student_at?'<b>✓ '+md(c.ok_student_at)+'</b>':(set?'<button type="button" id="v16mcOk">확인했어요</button>':'<b>아직</b>'))+'</div></div><div class="mc-msg2" id="v16mcMsg"></div>';
+    h+='<div class="mc-ok"><div>선생님 확인<b>'+(c.ok_teacher_at?'✓ '+md(c.ok_teacher_at):'아직')+'</b></div><div>내 확인'+(c.ok_student_at?'<b>✓ '+md(c.ok_student_at)+'</b>':'<b>아직</b>')+'</div></div><div class="mc-msg2" id="v16mcMsg"></div>';
     d.innerHTML=h;box.appendChild(d);var hard=c.hard||'';
     d.addEventListener('click',function(e){var b=e.target.closest('[data-hard]');if(b){hard=b.dataset.hard;d.querySelectorAll('[data-hard]').forEach(function(x){x.classList.toggle('mc-on',x===b);});$('v16lvt').textContent=HV[b.dataset.hard-1];return;}
       var o=e.target.closest('[data-open]');if(o){MC.open=+o.dataset.open;mcDraw();return;}
@@ -3943,6 +3945,7 @@ $('jyBox').addEventListener('click',function(e){var b=e.target.closest('[data-jy
       var steps={};d.querySelectorAll('[data-step]').forEach(function(i){steps[i.dataset.step]=i.value.trim();});
       pre.then(function(){return rpc('gz2_goal_student_write',tok({p:n==='1'?{card:card,steps:steps}:{card:card}}));}).then(function(r){if(r&&r.ok){V.goal=r.readback||V.goal;MC.open=(n==='1'&&!d3)?3:0;drawGoal();var m2=$('v16mcMsg');if(m2)m2.textContent='저장했어요 ✓';}else{s.disabled=false;m.className='mc-msg2 mc-e';m.textContent=(r&&r.reason)||'저장하지 못했어요. 한 번 더 눌러 주세요';}})
        .catch(function(er){s.disabled=false;m.className='mc-msg2 mc-e';m.textContent=er.message||'저장하지 못했어요. 한 번 더 눌러 주세요';});});
+    var ok2=d.querySelector('[data-ok2]');if(ok2)ok2.onclick=function(){var b=this,m=d.querySelector('[data-ok2msg]');b.disabled=true;rpc('gz2_goal_student_write',tok({p:{confirm:true}})).then(function(r){if(r&&r.ok){V.goal=r.readback||V.goal;drawGoal();}else{b.disabled=false;if(m){m.className='mc-msg2 mc-e';m.textContent=(r&&r.reason)||'확인하지 못했어요. 한 번 더 눌러 주세요';}}}).catch(function(){b.disabled=false;if(m){m.className='mc-msg2 mc-e';m.textContent='확인하지 못했어요. 한 번 더 눌러 주세요';}});};
     var ok=$('v16mcOk');if(ok)ok.onclick=function(){var b=this,m=$('v16mcMsg');b.disabled=true;rpc('gz2_goal_student_write',tok({p:{confirm:true}})).then(function(r){if(r&&r.ok){V.goal=r.readback||V.goal;drawGoal();}else{b.disabled=false;m.className='mc-msg2 mc-e';m.textContent=(r&&r.reason)||'확인하지 못했어요. 한 번 더 눌러 주세요';}});};
   }
   var _drawGoal0=drawGoal;
