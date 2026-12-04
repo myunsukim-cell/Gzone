@@ -4192,7 +4192,7 @@ a.textContent='✏️ 내 글이 맞게 읽혔는지 확인해 주세요 — 헷
   }
   function paint(){var b=document.querySelector('#gzC8 .c8box');if(b)b.innerHTML=body();}
   function load(){rpc('gz2_agree_my',{p_sid:SID,p_k:K}).then(function(r){S.a=(r&&r.ok&&r.agree)||null;S.mode='view';S.msg='';paint();
-    var old=document.getElementById('gzHwCard');old=old&&old.closest('.card');if(old)old.style.display=S.a?'none':'';var me=document.getElementById('gzC8');if(me)me.style.display=S.a?'':'none';});} /* 합의가 없으면 이 카드는 숨기고 옛 표를 그대로 둔다 */
+    var old=document.getElementById('gzHwCard');old=old&&old.closest('.card');if(old)old.style.display=S.a?'none':'';var me=document.getElementById('gzC8');if(me)me.style.display=S.a?'':'none';try{if(window.gzHwFit)window.gzHwFit();}catch(_e){}});} /* 합의가 없으면 이 카드는 숨기고 옛 표를 그대로 둔다 */
   function act(e){
     var t=e.target.closest('[data-c8],[data-day],[data-dayid],[data-c8m],[data-c8g]');if(!t)return;var a=S.a;if(t.dataset.dayid){S.sel=+t.dataset.dayid;S.min=null;S.grade=null;S.msg='';paint();return;}
     if(t.dataset.c8m){S.min=(S.min===+t.dataset.c8m)?null:+t.dataset.c8m;paint();return;} if(t.dataset.c8g){S.grade=(S.grade===t.dataset.c8g)?null:t.dataset.c8g;paint();return;}
@@ -4224,6 +4224,8 @@ a.textContent='✏️ 내 글이 맞게 읽혔는지 확인해 주세요 — 헷
    +'#gzAL .info{background:#f6f5f1;border:1px solid #e3dfd3;color:#55606b;padding:8px 14px}#gzAL .info b{font-size:14px}';
   function ilist(L){return (L||[]).map(function(x){return esc(x.label)+(x.step?' '+esc(x.step)+'단계':'')+' '+Number(x.min)+'분';}).join(' · ');}
   function goCard(dayId){
+    /* [2026-12-04 채팅 299] 「자기주도 학습」 탭이 없어진 뒤로 이 단추가 아무 일도 하지 않았다 → 「오늘 과제」(걸음 1)로 바로 간다 */
+    if(typeof window.v16go==='function'){window.v16go(1);setTimeout(function(){if(dayId){S.sel=dayId;S.msg='';paint();}var el=document.getElementById('gzC8');if(el)el.scrollIntoView({behavior:'smooth',block:dayId?'end':'start'});},400);return;}
     var tb=[].slice.call(document.querySelectorAll('#v16 button')).filter(function(b){return b.innerText.trim().indexOf('자기주도 학습')===0&&b.offsetParent;})[0];if(tb)tb.click();
     setTimeout(function(){var c=[].slice.call(document.querySelectorAll('#v16 .sch[data-i="1"], #v16 .stp[data-i="1"]')).filter(function(e){return e.offsetParent;})[0];if(c)c.click();
       setTimeout(function(){if(dayId){S.sel=dayId;S.msg='';paint();}var el=document.getElementById(dayId?'gzC8':'gzC8');if(el)el.scrollIntoView({behavior:'smooth',block:dayId?'end':'start'});},400);},300);}
@@ -4280,7 +4282,11 @@ a.textContent='✏️ 내 글이 맞게 읽혔는지 확인해 주세요 — 헷
     if(document.getElementById('gzC8'))return;
     var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
     var d=document.createElement('div');d.id='gzC8';d.innerHTML='<div class="c8box"><div class="note">이번 주 할 양 불러오는 중…</div></div>';
-    card.parentNode.insertBefore(d,card); d.addEventListener('click',act);
+    /* [2026-12-04 채팅 299 · 국존 18:34 「진행」] 이 카드가 옛 틀(보이지 않는 곳)의 옛 과제표 앞에 남아 학생이 선생님 제안에 답할 수 없었다 → 새 화면 「오늘 과제」 칸 맨 위(#v16hw 앞)에 둔다 */
+    var hw1=document.getElementById('v16hw'); if(hw1&&hw1.parentNode)hw1.parentNode.insertBefore(d,hw1); else card.parentNode.insertBefore(d,card); d.addEventListener('click',act);
+    /* 선생님 제안 · 합의가 있으면 그 아래의 「이번 주 할 양 아직」 안내는 감춘다 */
+    window.gzHwFit=function(){var hw0=document.getElementById('v16hw');if(!hw0)return;var v=(S.a&&/이번 주 할 양 아직/.test(hw0.textContent||''))?'none':'';if(hw0.style.display!==v)hw0.style.display=v;};
+    if(hw1){try{new MutationObserver(function(){window.gzHwFit();}).observe(hw1,{childList:true,subtree:true});}catch(_e){}}
     window.gzC8reload=load; load(); loadAlerts();
   }
   mount();
