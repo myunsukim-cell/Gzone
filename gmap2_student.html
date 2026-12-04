@@ -3235,7 +3235,7 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
 
   /* [채팅 63 · 11/01 19:22 국존 「진행」 · 인계 20568 2번] 진학 조회도 새 창 대신 화면 안 겹창(이번 달 강좌 겹창과 같은 모양) */
   window.gzOpenGpath=function(){var L=$('v13gp');if(!L){L=document.createElement('div');L.id='v13gp';L.className='v13lay';L.innerHTML='<div class="sgbar"><button type="button" id="v13gpx">← 오늘로</button></div><div class="sgload" id="v13gpl">불러오는 중…</div><iframe id="v13gpf" title="진학 조회"></iframe>';document.body.appendChild(L);
-      $('v13gpx').onclick=function(){L.hidden=true;document.body.style.overflow='';};}
+      $('v13gpx').onclick=function(){L.hidden=true;document.body.style.overflow='';if(window.gzWishRefresh)window.gzWishRefresh();};}
     L.hidden=false;document.body.style.overflow='hidden';var f=$('v13gpf');if(f.dataset.ok)return;
     var q=String(location.search||'');var dq=String(window.__DESK_Q||'');if(dq&&q.indexOf('sid=')<0)q=(q?q+'&':'?')+dq.replace(/^[?&]/,'');
     f.onload=function(){var l=$('v13gpl');if(l)l.hidden=true;};f.src=new URL('gpath.html'+q,location.href).href;f.dataset.ok='1';};
@@ -3964,6 +3964,8 @@ $('jyBox').addEventListener('click',function(e){var b=e.target.closest('[data-jy
       else if(n.state==='학과 없음')o.push(nm+'학과를 적으면 필요 평균이 나와요');});
     return o.length?'<div class="mc-need">'+o.map(function(x){return '<div>'+x+'</div>';}).join('')+'</div>':'';}
   drawGoal=function(){_drawGoal0();mcDraw();if(!MC.w)rpc('gz2_wish_get',tok()).then(function(r){if(r&&r.ok){MC.w=r;mcDraw();}});};
+  /* [2026-12-04 15:42 「진행」] 진학 조회에서 성적을 넣고 돌아오면 필요 평균을 다시 읽는다 */
+  window.gzWishRefresh=function(){rpc('gz2_wish_get',tok()).then(function(r){if(r&&r.ok){MC.w=r;if($('v16mc'))mcDraw();}});};
 
   /* ── 1 오늘 과제 머리 카드 ── */
   function drawHw(){
