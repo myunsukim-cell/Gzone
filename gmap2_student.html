@@ -4451,7 +4451,7 @@ document.addEventListener('click',function(ev){var b;
       +'</table><div class="mu" style="font-size:12.5px;color:#5B625E;margin-top:8px">다음 과제는 선생님이 보내면 「오늘 과제」 칸에 들어가요.</div></div>';
     p.insertAdjacentHTML('beforeend',h);}
   function paintAtt(){var a=S.att_s||{};document.querySelectorAll('#gzTatt [data-att]').forEach(function(w){w.querySelectorAll('button').forEach(function(b){var on=a[w.dataset.att]===b.dataset.v;b.style.background=on?'#1E4D3B':'#fff';b.style.color=on?'#fff':'#1D2420';b.style.borderColor=on?'#1E4D3B':'#CFD5D1';});});}
-  function load(){return post('gz2_lesson_student_get',{p_sid:sk.sid,p_k:sk.k}).then(function(r){if(r&&r.ok)S=r.data||{};}).catch(function(){});}
+  function load(){return post('gz2_lesson_student_get',{p_sid:sk.sid,p_k:sk.k}).then(function(r){if(r&&r.ok){S=r.data||{};window.gzSlot=r.slot||null;try{if(window.gzPlanFit)window.gzPlanFit();}catch(_e){}}}).catch(function(){});}
   function render(){if(!$('gzT2css'))document.head.insertAdjacentHTML('beforeend',CSS);var keep=$('sheetCard');var host=keep&&keep.parentNode&&keep.parentNode.dataset?keep.parentNode.dataset.sheethere:null;
     testBox('r');testBox('d');if(host){var h=document.querySelector('[data-sheethere="'+host+'"]');if(h&&keep)h.appendChild(keep);}attBox();paintAtt();
     var pb=document.querySelector('#postmeta > b');if(pb&&/③ 수업 끝/.test(pb.textContent))pb.textContent='④ 오늘 정리 — 세 줄로 정리해요';}
@@ -4469,12 +4469,17 @@ document.addEventListener('click',function(ev){var b;
       return post('gz2_lesson_student_save',{p_sid:sk.sid,p_k:sk.k,p:q}).then(function(r){if(r&&r.ok){Object.assign(S,r.data||{});render();}});}}).catch(function(){});}}catch(e){}return p;};
   /* ① 오늘 3시간 계획 */
   var pm=$('pmBtn');
-  if(pm&&!$('gzPlan')){var h0=startH(),h='<div id="gzPlan" style="margin:10px 0;border:1px solid #c9d0d9;border-radius:10px;padding:10px;background:#fff"><b style="font-size:14px">오늘 3시간 계획</b> <span style="font-size:12px;color:#5b6472">· 10분 칸마다 할 활동을 골라요</span>';
-    for(var r=0;r<3;r++){h+='<div style="display:grid;grid-template-columns:44px repeat(6,minmax(0,1fr));gap:3px;margin-top:6px;align-items:center"><span style="font-size:12px;color:#5b6472">'+(h0!=null?(h0+r)+':00':(r+1)+'시간')+'</span>';
+  if(pm&&!$('gzPlan')){var h0=startH(),h='<div id="gzPlan" style="margin:10px 0;border:1px solid #c9d0d9;border-radius:10px;padding:10px;background:#fff"><b style="font-size:14px">오늘 <span id="gzPlanLen">3시간</span> 계획</b> <span style="font-size:12px;color:#5b6472">· 10분 칸마다 할 활동을 골라요</span>';
+    for(var r=0;r<3;r++){h+='<div data-pr="'+r+'" style="display:grid;grid-template-columns:44px repeat(6,minmax(0,1fr));gap:3px;margin-top:6px;align-items:center"><span data-ph="'+r+'" style="font-size:12px;color:#5b6472">'+(h0!=null?(h0+r)+':00':(r+1)+'시간')+'</span>';
       for(var c=0;c<6;c++){h+='<select data-pi="'+(r*6+c)+'" aria-label="'+(r+1)+'시간 '+(c*10)+'분" style="width:100%;min-width:0;min-height:40px;border:1px solid #c9d0d9;border-radius:6px;font-size:11.5px;padding:0 2px;background:#fff">'+ACT.map(function(a){return '<option value="'+a+'">'+(a||'—')+'</option>';}).join('')+'</select>';}
       h+='</div>';}
     h+='<div style="font-size:12px;color:#5b6472;margin-top:6px">선생님 카드의 시간표 「계획」 칸으로 그대로 가요. 수업하면서 선생님이 「실제」를 적어요.</div></div>';
     pm.insertAdjacentHTML('beforebegin',h);
+    /* [2026-12-04 채팅 299 · 국존 18:17 「진행」] 계획 칸 수는 오늘 수업 길이(10분에 한 칸, 많아야 18칸). 길이를 모르면 3시간 */
+    window.gzPlanFit=function(){var sl=window.gzSlot,m=sl&&+sl.mins>=30?Math.min(180,+sl.mins):180,nc=Math.max(3,Math.round(m/10));var hh=Math.floor(m/60),mm=m%60,L=$('gzPlanLen');if(L)L.textContent=(hh?hh+'시간':'')+(mm?(hh?' ':'')+mm+'분':'');
+      var sh=sl&&sl.start?+String(sl.start).slice(0,2):null;document.querySelectorAll('#gzPlan [data-pr]').forEach(function(d){var r=+d.dataset.pr;d.style.display=r*6<nc?'grid':'none';var lb=d.querySelector('[data-ph]');if(lb&&sh!=null)lb.textContent=(sh+r)+':00';});
+      document.querySelectorAll('#gzPlan select').forEach(function(x){var on=+x.dataset.pi<nc;x.style.visibility=on?'':'hidden';if(!on)x.value='';});};
+    try{window.gzPlanFit();}catch(_e){}
     pm.addEventListener('click',function(){var a=[];document.querySelectorAll('#gzPlan select').forEach(function(s){a[+s.dataset.pi]=s.value;});if(!a.some(Boolean))return;
       post('gz2_lesson_student_save',{p_sid:sk.sid,p_k:sk.k,p:{plan:a}}).catch(function(){});},true);}
   /* ④ 세 줄 자동 (11/30판 그대로) */
