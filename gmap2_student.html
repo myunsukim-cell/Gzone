@@ -626,7 +626,7 @@ paintPh();
 $('gzQgo').onclick=function(){var t=$('gzQtext').value.trim();if(!S.photos.length){msg('문제 사진을 한 장 찍어 주세요','e');return;}if(t.length<10){msg('궁금한 것을 10자 이상 적어 주세요 — 지문 · 선지를 짚어서','e');return;}
  this.disabled=true;var me=this;rpc('gz2_q_add',{p_sid:SID,p_k:K,p:{place:S.place,photos:S.photos.map(function(p){return p.path;}),q:t,item:$('gzQitem').value.trim(),choice:S.choice}}).then(function(r){me.disabled=false;
   if(!r||!r.ok){msg((r&&r.reason)||'올리지 못했어요','e');return;}msg(S.place==='수업'?'올렸어요. 선생님이 돌 때 와요.':'올렸어요. 선생님이 글로 답해요.','ok');S.photos=[];S.choice='';$('gzQtext').value='';$('gzQitem').value='';paintPh();
-  [].forEach.call($('gzQch').querySelectorAll('[data-c]'),function(x){x.setAttribute('aria-pressed','false');});load();}).catch(function(){me.disabled=false;msg('올리지 못했어요','e');});};
+  [].forEach.call($('gzQch').querySelectorAll('[data-c]'),function(x){x.setAttribute('aria-pressed','false');});load();if(window.gzCellRefresh)window.gzCellRefresh();/* [2026-12-04 채팅 299] 「오늘」 둘째 카드 질문 수 바로 갱신 */}).catch(function(){me.disabled=false;msg('올리지 못했어요','e');});};
 var COL={'대기':'#6B706C','답함':'#1D5C57','해결':'#1E7A5A','아직':'#B8892E','다시':'#A4472F'},LBL={'대기':'답 대기','답함':'답 왔어요','해결':'해결','아직':'아직','다시':'다시 물을 것'};
 function load(){rpc('gz2_q_mine',{p_sid:SID,p_k:K}).then(function(r){if(!r||!r.ok){$('gzQlist').innerHTML='<div class="msg e">불러오지 못했어요</div>';return;}
  $('gzQcount').innerHTML='이번 달 질문 <b>'+r.month_n+'개</b>'+(r.prev_n!=null?' · 지난달 '+r.prev_n+'개':'')+(r.open_n?' · 아직·다시 물을 것 <b>'+r.open_n+'개</b>':'');
@@ -3608,7 +3608,9 @@ $('jyBox').addEventListener('click',function(e){var b=e.target.closest('[data-jy
   window.addEventListener('resize',function(){if(JY.d&&V.trend)jyPaint();});
   /* [2026-10-31 국존 「오케이」 · 남은 할 일 2번] 칸 상태는 기록에서 — gz2_cell_state */
   rpc('gz2_my_courses',tok()).then(function(j){if(j&&j.ok){var n=(j.courses||[]).filter(function(c){return c.linked;}).length;V13.my=n;if(!V13.st['1-0'])V13.st['1-0']=['내 강좌 '+n+'개','n'];v13paint();}});
-  rpc('gz2_cell_state',tok()).then(function(j){if(j&&j.ok){if(V13.my!=null&&!j.st['1-0'])j.st['1-0']=['내 강좌 '+V13.my+'개','n'];V13.st=j.st||{};V13.done=j.done||null;if(!V13.user13){var t=kst().toISOString().slice(0,10);V13.open=(!j.first_day||j.first_day===t);}v13paint();}else if(j&&j.ok===false){V13.blocked=true;root.classList.add('v13blk');v13paint();}});
+  /* [2026-12-04 채팅 299] 칸 상태 다시 읽기 — 질문 올리기 뒤에도 「오늘」 카드가 바로 바뀌도록 밖에서 부를 수 있게 둔다(인계 37203 남은 일 3) */
+  function v13cell(){rpc('gz2_cell_state',tok()).then(function(j){if(j&&j.ok){if(V13.my!=null&&!j.st['1-0'])j.st['1-0']=['내 강좌 '+V13.my+'개','n'];V13.st=j.st||{};V13.done=j.done||null;if(!V13.user13){var t=kst().toISOString().slice(0,10);V13.open=(!j.first_day||j.first_day===t);}v13paint();}else if(j&&j.ok===false){V13.blocked=true;root.classList.add('v13blk');v13paint();}});}
+  window.gzCellRefresh=v13cell; v13cell();
 
   /* ── 기록 읽기 → 시기·지금 걸음 ── */
   var today=(function(){var d=kst();return d.toISOString().slice(0,10);})();
