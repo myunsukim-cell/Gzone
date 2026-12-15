@@ -4402,7 +4402,9 @@ function paint(){
   var cur=now.filter(function(c){return (CV.prog[c.id]||0)<7;}),fin=now.filter(function(c){return (CV.prog[c.id]||0)>=7;});
   var mN=D.mine.filter(function(l){return !own[l.id];}),sN=D.sun.filter(function(l){return !own[l.id];});
   if(!D.reqAsked){D.reqAsked=1;A.rpc('gz_stu_req_list',{p_sid:A.SK.sid,p_k:A.SK.k}).then(function(r){D.req=(r&&r.ok&&r.rows)||[];paint();}).catch(function(){D.req=[];paint();});}
-  function row(c){var k=CV.prog[c.id]||0;return '<button type="button" class="cvrow" data-cvlec="'+c.id+'"><span class="cvt"><b>'+e(A.cvTitle(c))+'</b><small>'+e(c.path||'')+'</small></span><span class="cvp"><small>7단계 중 '+k+'개 끝</small><i><em style="width:'+Math.round(k/7*100)+'%"></em></i></span><span class="cvgo">›</span></button>';}
+  /* [2026-12-15 MAP 채팅 540 · 국존 11:55 「일단 담게 하고, 총괄 관리자인 나에게 강의 업로드 메시지가 오게」 · 11:59 「진행」] 강의가 아직 준비 중인 강좌(gz2_wait_mine)는 누르는 줄이 아니라 「강의 준비 중」 줄로 보인다 */
+  if(!D.waitAsked){D.waitAsked=1;A.rpc('gz2_wait_mine',{p_sid:A.SK.sid,p_k:A.SK.k}).then(function(r){var w={},n=0;((r&&r.ok&&r.ids)||[]).forEach(function(i){w[i]=1;n++;});D.wait=w;if(n)paint();}).catch(function(){});}
+  function row(c){var k=CV.prog[c.id]||0;if(D.wait&&D.wait[c.id])return '<div class="cvrow cvdim"><span class="cvt"><b>'+e(A.cvTitle(c))+'</b><small>강의 준비 중 · 강의가 올라오면 선생님이 알려 줘요</small></span><span class="sg2have">준비 중</span></div>';return '<button type="button" class="cvrow" data-cvlec="'+c.id+'"><span class="cvt"><b>'+e(A.cvTitle(c))+'</b><small>'+e(c.path||'')+'</small></span><span class="cvp"><small>7단계 중 '+k+'개 끝</small><i><em style="width:'+Math.round(k/7*100)+'%"></em></i></span><span class="cvgo">›</span></button>';}
   function md(d){if(!d)return '';var x=new Date(d);return (x.getMonth()+1)+'/'+x.getDate();}
   var h=A.bar('← 오늘로','close')+'<div class="cvhd"><div class="cvk">이번 달 강좌 · 수강신청</div><h2>'+e(D.school+' '+D.grade)+' · 내 강좌와 수강 신청</h2>'
    +'<p class="sg2plain">지금 듣는 강좌 '+now.length+'개 · 내 학교 강좌 '+D.mine.length+'개 · 수능·공부법 강좌 '+D.sun.length+'개</p></div>'
