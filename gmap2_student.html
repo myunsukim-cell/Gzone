@@ -3512,8 +3512,10 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
         if(ob.textContent!==tx)ob.textContent=tx;}
       else{if(ob)ob.remove();hm.classList.remove('hide13');if(!wide&&!hm.dataset.nf){hm.dataset.nf='1';hm.classList.add('fold13');}}}
     var vis=(al&&al.style.display!=='none'&&al.innerHTML)||(hm&&hm.style.display!=='none'&&!hm.classList.contains('hide13')&&hm.innerHTML);sl.style.display=vis?'':'none';}
-  window.v13dock=v13dock;(function(){var n=0,t=setInterval(function(){v13dock();if(++n>40)clearInterval(t);},1000);})();
-  function v13paint(){var b=$('v13home'); if(b&&V.home){v13park();b.innerHTML=v13html();v13dock();}}
+  window.v13dock=function(){try{v13dock();}catch(e){if(window.console)console.warn('v13dock',e);}};
+  /* 처음 40초는 1초마다, 그 뒤로는 4초마다 자리를 다시 맞춘다(상자가 늦게 생기거나 다시 그려져도 칸 안 표시가 따라오게) */
+  (function(){var n=0;(function tick(){window.v13dock();setTimeout(tick,++n>40?4000:1000);})();})();
+  function v13paint(){var b=$('v13home'); if(b&&V.home){v13park();b.innerHTML=v13html();window.v13dock();}}
   window.v13paint=v13paint; window.v13state=function(o){if(o&&o.st)V13.st=o.st; if(o&&o.done)V13.done=o.done; v13paint();};
   function goToday(){V.home=true;render();v13paint();window.scrollTo(0,0);visit(null);}
   function v13top(k){
@@ -4304,7 +4306,7 @@ a.textContent='✏️ 내 글이 맞게 읽혔는지 확인해 주세요 — 헷
     var ids=L.filter(function(a){return !a.seen&&a.id;}).map(function(a){return a.id;});
     if(ids.length)rpc('gz2_agree_alert_seen',{p_sid:SID,p_k:K,p_ids:ids});
   }
-  function loadAlerts(){rpc('gz2_agree_alerts_my',{p_sid:SID,p_k:K}).then(function(r){AL.list=(r&&r.ok&&r.alerts)||[];AL.stage=r&&r.stage;AL.kinds=r&&r.kinds;paintAlerts();loadHM();});}
+  function loadAlerts(){rpc('gz2_agree_alerts_my',{p_sid:SID,p_k:K}).then(function(r){AL.list=(r&&r.ok&&r.alerts)||[];AL.stage=r&&r.stage;AL.kinds=r&&r.kinds;paintAlerts();if(window.v13dock)window.v13dock();loadHM();});}
   window.gzALreload=loadAlerts;
 
   /* ④ 자기주도 학습 시간 — 미이행이면(또는 예약이 있으면) 알림 띠 아래 칸. 시간 칩 = 바로 예약(gz2_hm_book_my), 예약 취소(gz2_hm_cancel_my) */
@@ -4317,8 +4319,9 @@ a.textContent='✏️ 내 글이 맞게 읽혔는지 확인해 주세요 — 헷
   function hmItems(L){return (L||[]).map(function(x){return esc(x.label)+(x.step?' '+esc(x.step)+'단계':'')+' '+Number(x.min)+'분'+(x.date<today()?' — '+md(x.date)+' 몫':'');}).join(' · ')||'선생님과 정해요';}
   function paintHM(){
     var box=document.getElementById('gzHM');var d=HM.d;
-    if(!box){var al=document.getElementById('gzAL');if(!al)return;var st=document.createElement('style');st.textContent=hcss;document.head.appendChild(st);
-      box=document.createElement('div');box.id='gzHM';al.parentNode.insertBefore(box,al.nextSibling);box.addEventListener('click',hmAct);}
+    if(!box){var al=document.getElementById('gzAL'),tb=document.getElementById('v16tabs');if(!al&&!tb)return;var st=document.createElement('style');st.textContent=hcss;document.head.appendChild(st);
+      /* [2026-12-16 MAP 채팅 540] 알림 상자(gzAL)가 아직 없어도 상자를 만든다 — 전에는 그때 그냥 돌아가서 상자가 끝내 생기지 않았다 */
+      box=document.createElement('div');box.id='gzHM';if(al)al.parentNode.insertBefore(box,al.nextSibling);else tb.parentNode.insertBefore(box,tb);box.addEventListener('click',hmAct);}
     var bk=((d||{}).bookings||[]).filter(function(b){return b.status==='예약';});
     if(!d||!(d.need&&d.need.need)&&!bk.length){box.innerHTML='';box.style.display='none';return;}box.style.display='';
     var n=d.need||{},days=[],seen={};(d.slots||[]).forEach(function(x){if(!seen[x.date]){seen[x.date]=1;days.push(x.date);}});
@@ -4335,7 +4338,8 @@ a.textContent='✏️ 내 글이 맞게 읽혔는지 확인해 주세요 — 헷
     if(t.dataset.hmd){HM.day=t.dataset.hmd;paintHM();return;}
     if(t.dataset.hmb){var p=t.dataset.hmb.split('|');t.disabled=true;rpc('gz2_hm_book_my',{p_sid:SID,p_k:K,p_date:p[0],p_start:p[1]}).then(function(r){HM.msg=r&&r.ok?'':((r&&(r.reason||r.message))||'예약하지 못했어요. 다시 눌러 주세요.');if(r&&r.hm)HM.d=r.hm;paintHM();});return;}
     if(t.dataset.hmx){t.disabled=true;rpc('gz2_hm_cancel_my',{p_sid:SID,p_k:K,p_id:+t.dataset.hmx}).then(function(r){HM.msg=r&&r.ok?'':((r&&(r.reason||r.message))||'취소하지 못했어요');if(r&&r.hm)HM.d=r.hm;paintHM();});}}
-  function loadHM(){rpc('gz2_hm_my',{p_sid:SID,p_k:K}).then(function(r){HM.d=(r&&r.ok)?r:null;paintHM();});}
+  /* [2026-12-16 MAP 채팅 540 · 국존 20:12 「이것 해결」] 읽기에 실패하면 두 번까지 다시 읽고(2초·5초 뒤), 그린 뒤 곧바로 공부 지도 안 자리로 옮긴다(v13dock) */
+  function loadHM(n){rpc('gz2_hm_my',{p_sid:SID,p_k:K}).then(function(r){HM.d=(r&&r.ok)?r:null;paintHM();if(window.v13dock)window.v13dock();if(!r&&(n||0)<2)setTimeout(function(){loadHM((n||0)+1);},(n?5000:2000));},function(){if((n||0)<2)setTimeout(function(){loadHM((n||0)+1);},(n?5000:2000));});}
   function mount(){
     var hw=document.getElementById('gzHwCard'); var card=hw&&hw.closest('.card');
     if(!card||!document.getElementById('v16')){setTimeout(mount,500);return;}
