@@ -3239,7 +3239,7 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
     var h13rest=gl13+(V13.open?'':'<div class="todo"><b>오늘 이것만 하면 돼요</b>'+dl+'</div><div class="big">'+big+'</div>')+'<div id="stuNews">'+(window.stuNewsHtml?window.stuNewsHtml():'')+'</div>';
     var h='<button type="button" class="tog" data-tog13="1" aria-expanded="'+(V13.open?'true':'false')+'">'+(V13.open?'공부 지도 접기 ▲':'공부 지도 전체 보기 ▼')+'</button>';
     if(V13.open){
-      h+='<h1>국어 점수는 자기주도력에서 옵니다. 국존은 그 힘을 훈련합니다.</h1><div class="lg"><b class="d">✓ 끝</b> · <b class="p">하는 중</b> · <b>아직</b>'+(dl?' · 번호 1 · 2 · 3이 오늘 할 일 '+dl:'')+'</div>';
+      h+='<h1>국어 점수는 자기주도력에서 옵니다. 국존은 그 힘을 훈련합니다.</h1>'+band+'<div id="v13slot"></div><div class="lg"><b class="d">✓ 끝</b> · <b class="p">하는 중</b> · <b>아직</b>'+(dl?' · 번호 1 · 2 · 3이 오늘 할 일 '+dl:'')+'</div>';
       var wide=window.innerWidth>=700;
       function cell(r,c,x){var n=numOf(r,c),lk=!!x[3],s=st13(r,c);if(!s&&lk&&nx)s=[nx+'부터','l'];var show=s&&(s[1]==='d'||c===nowCol||c===0||n); /* [채팅 63 결정 1] 이번 달 시작 칸은 미완이어도 보임 */return {n:n,lk:lk,s:show?s:null};}
       if(wide){
@@ -3254,7 +3254,7 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
       }
       if(V13.help!=null){var w=ST[V13.help]; if(w)h+='<div class="why" id="v13why"><b>'+esc(w.n)+'</b>왜 하나요 — '+w.why+'<br>국존이 해 주는 것 — '+w.app+'<br>내가 하는 것 — '+w.me+'<br><button type="button" class="go2" data-go13="'+w.i+'">이 화면으로 가기</button></div>';}
     }
-    return top13?(band+h+h13rest):(band+h13rest+h);}
+    return top13?((V13.open?'':band)+h+h13rest):(band+h13rest+h);}
   /* [채팅 63 19:49] 이번 달 강좌 = 수강신청 Storage 최신판 학생 얼굴(내 강좌 · 강좌 찾기 · 수강 신청)을 학생 페이지 안 겹창으로 — 새 창 없이, 「← 오늘로」로 돌아옴 */
 
   /* [채팅 63 · 11/01 19:22 국존 「진행」 · 인계 20568 2번] 진학 조회도 새 창 대신 화면 안 겹창(이번 달 강좌 겹창과 같은 모양) */
@@ -3480,7 +3480,16 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
   document.addEventListener('input',function(e){var t=e.target;if(t&&t.dataset&&t.dataset.s4q&&S4.items){S4.ans[t.dataset.s4q]=t.value;s4Save();var w=S4.items.filter(function(q){return String(S4.ans[q.q_no]||'').trim();}).length,b=$('s4sub');if(b){b.disabled=!w;b.textContent='답안 제출하기 ('+w+'/'+S4.items.length+')';}}});
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-s4]');if(!b)return;if(b.dataset.s4==='sub')s4Submit();else if(b.dataset.s4==='re'){S4.view='sheet';cvStep();}});
 
-  function v13paint(){var b=$('v13home'); if(b&&V.home)b.innerHTML=v13html();}
+  /* [2026-12-16 MAP 채팅 540 · 국존 16:56 「이것도 오거나이저 안에 넣으면?」] 알림 띠(gzAL)와 자기주도 학습 시간 상자(gzHM)를 공부 지도 안 자리(v13slot)로 옮긴다.
+     지도를 다시 그리기 전에 두 상자를 밖으로 빼 두고(v13park), 그린 뒤 다시 넣는다(v13dock). 지도가 접혀 있으면 원래 자리(탭 위)에 둔다. 자기주도 학습 시간 상자는 지도 안에서 한 줄로 접혀 있고, 그 줄을 누르면 펼쳐진다. */
+  function v13park(){var t=$('v16tabs');if(!t)return;['gzAL','gzHM'].forEach(function(id){var x=document.getElementById(id);if(x&&x.parentNode!==t.parentNode)t.parentNode.insertBefore(x,t);});}
+  function v13dock(){var al=document.getElementById('gzAL'),hm=document.getElementById('gzHM'),sl=document.getElementById('v13slot');
+    if(!document.getElementById('v13dockcss')){var st=document.createElement('style');st.id='v13dockcss';st.textContent='#v13slot #gzAL,#v13slot #gzHM{max-width:none;margin:8px 0 0;padding:0}#v13slot #gzAL .al:last-child{margin-bottom:0}#v13slot #gzHM .hh{cursor:pointer}#v13slot #gzHM .hh::after{content:"접기 ▴";margin-left:10px;font-size:13.5px;font-weight:800;white-space:nowrap}#v13slot #gzHM.fold13 .hh::after{content:"시간 고르기 ▾"}#v13slot #gzHM.fold13 .hb>*:not(.hh):not(.bk){display:none}';document.head.appendChild(st);}
+    if(hm&&!hm.dataset.f13){hm.dataset.f13='1';hm.classList.add('fold13');hm.addEventListener('click',function(e){if(hm.parentNode&&hm.parentNode.id==='v13slot'&&e.target.closest('.hh'))hm.classList.toggle('fold13');});}
+    if(sl){if((al&&al.parentNode!==sl)||(hm&&hm.parentNode!==sl)){if(al)sl.appendChild(al);if(hm)sl.appendChild(hm);}}
+    else v13park();}
+  window.v13dock=v13dock;(function(){var n=0,t=setInterval(function(){v13dock();if(++n>40)clearInterval(t);},1000);})();
+  function v13paint(){var b=$('v13home'); if(b&&V.home){v13park();b.innerHTML=v13html();v13dock();}}
   window.v13paint=v13paint; window.v13state=function(o){if(o&&o.st)V13.st=o.st; if(o&&o.done)V13.done=o.done; v13paint();};
   function goToday(){V.home=true;render();v13paint();window.scrollTo(0,0);visit(null);}
   function v13top(k){
