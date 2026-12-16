@@ -3269,7 +3269,7 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
   /* [2026-12-16 MAP 채팅 540 · 국존 22:53 「휴대폰에서 볼 화면의 uiux 부터 만들어야 하지 않나?」 · 23:06 「상태가 더 필요함. 아직 안본 것. 등등 / 있는 것 진하게/ 없는 것 흐리게. 없는 것 담을 수 있게. 그러면 나에게 신청한 자료로 넘어오게」 · 23:27 「진행」]
      「강좌 찾기 · 새 강좌 신청」 안의 모의고사 목록 — 휴대폰 폭이 기준. 지문 하나가 두 줄(영역 · 작품 · 상태 / 번호 · 난이도 점 · 영상 교안 SPARK CLEAR), 줄을 누르면 펼쳐지고 「담기」가 나온다.
      자료는 gz2_stu_mock(교사 수강신청 「모의고사」 탭과 같은 자료), 담기는 gz2_stu_take(본점 수강 신청 + 없는 콘텐츠 신청). 시험판: 테스트 학생 646만. */
-  window.gzMkOn=(Number(SK.sid)===646);
+  window.gzMkOn=true; /* 2026-12-17 국존 00:16 「일단 여기까지는 학생 페이지 반영」 — 테스트 학생 646만 → 모든 학생 */
   var MK={d:null,ex:null,xp:null,v:'',busy:false,msg:''};
   var MKC={'화작':['#7A4E00','#FBEBC8'],'문법':['#4B2E83','#E9E0F8'],'독서':['#134A86','#DCEBFB'],'문학':['#1B5E3A','#DDF2E3'],'고전':['#0E5A5F','#D6F0EF'],'':['#555','#eee']};
   var MKH=['영상','교안','SPARK','CLEAR'],MKS={no:'안 본 것',ing:'수강 중',seen:'본 것',rq:'신청함','new':'열림'},MKV=[['','전체'],['no','안 본 것'],['ing','수강 중'],['seen','본 것'],['rq','신청함'],['new','열림']];
@@ -4523,7 +4523,7 @@ function paint(){
       return '<div class="cvrow"><span class="cvt"><b>'+e(r.title||'')+'</b><small>'+e(md(r.at)+' 담음 · ')+(r.kind==='강좌'?'강좌를 신청했어요':HK.map(function(k,i){return '<span style="'+(hv[i]?'font-weight:800;color:#111':'color:#bbb')+'">'+k+'</span>';}).join(' '))+'</small></span><span class="sg2have">'+(r.mine?'내 강좌':'담아 둠')+'</span></div>';}).join(''):'<div class="cvempty">아직 담아 둔 것이 없어요. 아래 「모의고사 기출에서 찾기」에서 담아요.</div>'))+'</div>';}
   /* ③ */
   var L=D.mine.slice().sort(function(a,b){return (own[a.id]?1:0)-(own[b.id]?1:0);});
-  h+='<div class="cvsec">강좌 찾기 · 새 강좌 신청</div><p class="cvnote">「수강 신청」을 누르면 선생님이 확인하고 내 강좌에 넣어 줘요.</p>'+(window.gzMkOn?'<button type="button" class="sg2mk" data-cv="mock">모의고사 기출에서 찾기 ›</button>':'')
+  h+='<div class="cvsec">강좌 찾기 · 새 강좌 신청</div><p class="cvnote">「수강 신청」을 누르면 선생님이 확인하고 내 강좌에 넣어 줘요.</p>'+((window.gzMkOn&&/고\s*[123]/.test(String(D.grade||'')))?'<button type="button" class="sg2mk" data-cv="mock">모의고사 기출에서 찾기 ›</button>':'')
     +'<div class="cvsec" style="font-size:15px;margin-top:10px">'+e(D.school+' '+D.grade)+' 교과서 강좌 '+D.mine.length+'개 · 안 들은 것 '+mN.length+'개</div><div class="cvlist">'+(L.length?L.map(function(l){return rowAsk(l,own[l.id]);}).join(''):'<div class="cvempty">내 학교 · 학년 강좌가 아직 없어요. 아래 「필요한 것 요청하기」에 적어 주세요.</div>')+'</div>';
   var G={},O=[];D.sun.forEach(function(l){var k=l.l1+' › '+l.l2;if(!G[k]){G[k]=[];O.push(k);}G[k].push(l);});
   O.sort(function(a,b){var fa=(a.indexOf(D.grade)>=0)?0:1,fb=(b.indexOf(D.grade)>=0)?0:1;return (fa-fb)||(SUN.indexOf(a.split(' › ')[0])-SUN.indexOf(b.split(' › ')[0]));});
