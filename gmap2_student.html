@@ -3239,17 +3239,17 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
     var h13rest=gl13+(V13.open?'':'<div class="todo"><b>오늘 이것만 하면 돼요</b>'+dl+'</div><div class="big">'+big+'</div>')+'<div id="stuNews">'+(window.stuNewsHtml?window.stuNewsHtml():'')+'</div>';
     var h='<button type="button" class="tog" data-tog13="1" aria-expanded="'+(V13.open?'true':'false')+'">'+(V13.open?'공부 지도 접기 ▲':'공부 지도 전체 보기 ▼')+'</button>';
     if(V13.open){
-      h+='<h1>국어 점수는 자기주도력에서 옵니다. 국존은 그 힘을 훈련합니다.</h1>'+band+'<div id="v13slot"></div><div class="lg"><b class="d">✓ 끝</b> · <b class="p">하는 중</b> · <b>아직</b>'+(dl?' · 번호 1 · 2 · 3이 오늘 할 일 '+dl:'')+'</div>';
+      h+='<h1>국어 점수는 자기주도력에서 옵니다. 국존은 그 힘을 훈련합니다.</h1>'+band+'<div class="lg"><b class="d">✓ 끝</b> · <b class="p">하는 중</b> · <b>아직</b>'+(dl?' · 번호 1 · 2 · 3이 오늘 할 일 '+dl:'')+'</div>';
       var wide=window.innerWidth>=700;
       function cell(r,c,x){var n=numOf(r,c),lk=!!x[3],s=st13(r,c);if(!s&&lk&&nx)s=[nx+'부터','l'];var show=s&&(s[1]==='d'||c===nowCol||c===0||n); /* [채팅 63 결정 1] 이번 달 시작 칸은 미완이어도 보임 */return {n:n,lk:lk,s:show?s:null};}
       if(wide){
-        h+='<div class="grid"><div></div>'+C13.map(function(c,ci){return '<div class="ch'+(ci===nowCol?' now':'')+'"><b>'+c[0]+(ci===nowCol?'<span class="nw">지금</span>':'')+'</b><small>'+c[1]+'</small></div>';}).join('');
+        h+='<div class="grid"><div></div>'+C13.map(function(c,ci){return '<div class="ch'+(ci===nowCol?' now':'')+'"><b>'+c[0]+(ci===nowCol?'<span class="nw">지금</span>':'')+'</b><small>'+c[1]+'</small></div>';}).join('')+'<div id="v13slot" style="grid-column:1/-1;display:none"></div>';
         R13.forEach(function(r,ri){h+='<div class="rh" style="background:'+r[2]+'"><b>'+r[0]+'</b><i>'+r[1]+'</i></div>';
           C[ri].forEach(function(x,ci){var q=cell(ri,ci,x);
             h+='<div role="button" tabindex="0" class="c'+(q.lk?' lock':q.n?' pick':ci===nowCol?' cur':'')+'" data-go13="'+x[2]+'"><span class="r1">'+(q.n?'<span class="sn">'+q.n+'</span>':'')+'<b>'+esc(x[0])+'</b><button type="button" class="q" data-why13="'+(x[2]<=-100?-x[2]-100:Math.abs(x[2]))+'" aria-label="왜 하나">?</button></span><small>'+esc(x[1])+'</small>'+(q.s?'<span class="st '+q.s[1]+'">'+esc(q.s[0])+'</span>':'')+'</div>';});});
         h+='</div>';
       } else {
-        h+='<div class="plist">'+R13.map(function(r,ri){return '<div class="pb"><div class="ph" style="background:'+r[2]+'"><b>'+r[0]+'</b><span>'+r[1]+'</span></div>'+C[ri].map(function(x,ci){var q=cell(ri,ci,x);
+        h+='<div id="v13slot"></div><div class="plist">'+R13.map(function(r,ri){return '<div class="pb"><div class="ph" style="background:'+r[2]+'"><b>'+r[0]+'</b><span>'+r[1]+'</span></div>'+C[ri].map(function(x,ci){var q=cell(ri,ci,x);
           return '<div role="button" tabindex="0" class="pr'+(q.n?' pick':'')+(q.lk?' lock':'')+'" data-go13="'+x[2]+'"><span class="cl">'+['이번 달','자기주도','보완 수업'][ci]+(ci===nowCol?'<span class="nw2">지금</span>':'')+'</span><span class="bd"><span class="r1">'+(q.n?'<span class="sn">'+q.n+'</span>':'')+'<b>'+esc(x[0])+'</b></span>'+(q.s?'<span class="st '+q.s[1]+'">'+esc(q.s[0])+'</span>':'')+'</span><button type="button" class="q" data-why13="'+(x[2]<=-100?-x[2]-100:Math.abs(x[2]))+'" aria-label="왜 하나">?</button></div>';}).join('')+'</div>';}).join('')+'</div>';
       }
       if(V13.help!=null){var w=ST[V13.help]; if(w)h+='<div class="why" id="v13why"><b>'+esc(w.n)+'</b>왜 하나요 — '+w.why+'<br>국존이 해 주는 것 — '+w.app+'<br>내가 하는 것 — '+w.me+'<br><button type="button" class="go2" data-go13="'+w.i+'">이 화면으로 가기</button></div>';}
@@ -3483,11 +3483,35 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
   /* [2026-12-16 MAP 채팅 540 · 국존 16:56 「이것도 오거나이저 안에 넣으면?」] 알림 띠(gzAL)와 자기주도 학습 시간 상자(gzHM)를 공부 지도 안 자리(v13slot)로 옮긴다.
      지도를 다시 그리기 전에 두 상자를 밖으로 빼 두고(v13park), 그린 뒤 다시 넣는다(v13dock). 지도가 접혀 있으면 원래 자리(탭 위)에 둔다. 자기주도 학습 시간 상자는 지도 안에서 한 줄로 접혀 있고, 그 줄을 누르면 펼쳐진다. */
   function v13park(){var t=$('v16tabs');if(!t)return;['gzAL','gzHM'].forEach(function(id){var x=document.getElementById(id);if(x&&x.parentNode!==t.parentNode)t.parentNode.insertBefore(x,t);});}
-  function v13dock(){var al=document.getElementById('gzAL'),hm=document.getElementById('gzHM'),sl=document.getElementById('v13slot');
-    if(!document.getElementById('v13dockcss')){var st=document.createElement('style');st.id='v13dockcss';st.textContent='#v13slot #gzAL,#v13slot #gzHM{max-width:none;margin:8px 0 0;padding:0}#v13slot #gzAL .al:last-child{margin-bottom:0}#v13slot #gzHM .hh{cursor:pointer}#v13slot #gzHM .hh::after{content:"접기 ▴";margin-left:10px;font-size:13.5px;font-weight:800;white-space:nowrap}#v13slot #gzHM.fold13 .hh::after{content:"시간 고르기 ▾"}#v13slot #gzHM.fold13 .hb>*:not(.hh):not(.bk){display:none}';document.head.appendChild(st);}
-    if(hm&&!hm.dataset.f13){hm.dataset.f13='1';hm.classList.add('fold13');hm.addEventListener('click',function(e){if(hm.parentNode&&hm.parentNode.id==='v13slot'&&e.target.closest('.hh'))hm.classList.toggle('fold13');});}
-    if(sl){if((al&&al.parentNode!==sl)||(hm&&hm.parentNode!==sl)){if(al)sl.appendChild(al);if(hm)sl.appendChild(hm);}}
-    else v13park();}
+  /* [2026-12-16 MAP 채팅 540 · 국존 17:26 「이것조차도 오거나이저 박스 안에서 표현하자는 것임」] 두 상자를 띠로 두지 않고 공부 지도의 칸 안에서 보인다.
+     알림(gzAL의 줄마다) → 「오늘 과제」 칸 안의 표시. 누르면 그 알림의 단추를 누른 것과 같다.
+     자기주도 학습 시간(gzHM) → 넓은 화면에서는 「자기주도 학습 시간」 머리 칸 안의 한 줄. 누르면 머리 줄 바로 아래에 날짜·시간 고르기가 펼쳐진다. 좁은 화면에는 머리 칸이 없어 표 위 한 줄로 둔다.
+     원래 상자는 지우지 않고 v13slot 안에 숨겨 둔다(기능은 원래 상자가 한다). */
+  function v13dock(){var al=document.getElementById('gzAL'),hm=document.getElementById('gzHM'),sl=document.getElementById('v13slot'),home=$('v13home');
+    if(!document.getElementById('v13dockcss')){var st=document.createElement('style');st.id='v13dockcss';st.textContent='#v13slot #gzAL,#v13slot #gzHM{max-width:none;margin:0 0 6px;padding:0}#v13slot #gzHM .hh{cursor:pointer}#v13slot #gzHM .hh::after{content:"접기 ▴";margin-left:10px;font-size:13.5px;font-weight:800;white-space:nowrap}#v13slot #gzHM.fold13 .hh::after{content:"시간 고르기 ▾"}#v13slot #gzHM.fold13 .hb>*:not(.hh):not(.bk){display:none}#v13slot #gzHM.hide13{display:none!important}'
+      +'#v13home .al13w{display:block;margin-top:6px}#v13home .al13{display:block;background:#FFF1D6;border:1.5px solid #B8892E;color:#5a4108;border-radius:9px;padding:5px 9px;font-size:13.5px;font-weight:700;line-height:1.35;cursor:pointer;margin-top:4px}#v13home .al13.miss{background:#FBEAE4;border-color:#A4472F;color:#7a2a17}#v13home .al13 em{font-style:normal;font-weight:800;white-space:nowrap;text-decoration:underline}'
+      +'#v13home .ch .hm13{display:block;width:100%;margin-top:6px;font:inherit;font-size:13.5px;font-weight:800;background:#fff;color:#5a4108;border:0;border-radius:8px;padding:5px 8px;cursor:pointer}';document.head.appendChild(st);}
+    [al,hm].forEach(function(x){if(x&&!x._mo13){x._mo13=new MutationObserver(function(){clearTimeout(V13._dk);V13._dk=setTimeout(v13dock,60);});x._mo13.observe(x,{childList:true,subtree:true});}});
+    if(hm&&!hm.dataset.f13){hm.dataset.f13='1';hm.addEventListener('click',function(e){if(!(hm.parentNode&&hm.parentNode.id==='v13slot'&&e.target.closest('.hh')))return;if($('v13home').querySelector('.hm13')){V13.hmOpen=false;v13dock();}else hm.classList.toggle('fold13');});}
+    if(!sl||!home){v13park();if(al)al.style.display='';if(hm)hm.classList.remove('hide13','fold13');return;}
+    if((al&&al.parentNode!==sl)||(hm&&hm.parentNode!==sl)){if(al)sl.appendChild(al);if(hm)sl.appendChild(hm);}
+    var grid=home.querySelector('.grid'),wide=!!grid,cell=null;
+    [].forEach.call(home.querySelectorAll('.grid .c,.plist .pr'),function(c){var b=c.querySelector('.r1 b');if(b&&b.textContent.trim()==='오늘 과제')cell=c;});
+    var old=home.querySelector('.al13w'),items=al?[].slice.call(al.querySelectorAll('.al')):[];
+    if(cell&&items.length){var sig=items.map(function(i){return i.className+i.textContent;}).join('|');
+      if(!old||old.dataset.sig!==sig||!cell.contains(old)){if(old)old.remove();var w=document.createElement('span');w.className='al13w';w.dataset.sig=sig;
+        items.forEach(function(it){var b=it.querySelector('b'),bt=it.querySelector('button[data-go]'),x=document.createElement('span');x.className='al13'+(/\bmiss\b/.test(it.className)?' miss':'');x.textContent=(b?b.textContent:it.textContent).trim();
+          if(bt){var e=document.createElement('em');e.textContent=bt.textContent.trim()+' ›';x.appendChild(document.createTextNode(' '));x.appendChild(e);x.addEventListener('click',function(ev){ev.stopPropagation();bt.click();});}w.appendChild(x);});
+        (cell.querySelector('.bd')||cell).appendChild(w);}
+      al.style.display='none';}
+    else{if(old)old.remove();if(al)al.style.display='';}
+    if(hm){var has=hm.style.display!=='none'&&!!hm.querySelector('.hb'),ch=wide?grid.querySelectorAll('.ch')[1]:null,ob=home.querySelector('.hm13');
+      if(wide&&has&&ch){hm.classList.remove('fold13');hm.classList.toggle('hide13',!V13.hmOpen);var sp=hm.querySelectorAll('.hh span'),nb=hm.querySelectorAll('.bk').length;
+        var tx=(sp.length?sp[sp.length-1].textContent.trim():'')+(nb?' · 예약 '+nb+'건':'')+(V13.hmOpen?' · 접기 ▴':' · 시간 고르기 ▾');
+        if(!ob||ob.parentNode!==ch){if(ob)ob.remove();ob=document.createElement('button');ob.type='button';ob.className='hm13';ob.addEventListener('click',function(ev){ev.stopPropagation();V13.hmOpen=!V13.hmOpen;v13dock();});ch.appendChild(ob);}
+        if(ob.textContent!==tx)ob.textContent=tx;}
+      else{if(ob)ob.remove();hm.classList.remove('hide13');if(!wide&&!hm.dataset.nf){hm.dataset.nf='1';hm.classList.add('fold13');}}}
+    var vis=(al&&al.style.display!=='none'&&al.innerHTML)||(hm&&hm.style.display!=='none'&&!hm.classList.contains('hide13')&&hm.innerHTML);sl.style.display=vis?'':'none';}
   window.v13dock=v13dock;(function(){var n=0,t=setInterval(function(){v13dock();if(++n>40)clearInterval(t);},1000);})();
   function v13paint(){var b=$('v13home'); if(b&&V.home){v13park();b.innerHTML=v13html();v13dock();}}
   window.v13paint=v13paint; window.v13state=function(o){if(o&&o.st)V13.st=o.st; if(o&&o.done)V13.done=o.done; v13paint();};
