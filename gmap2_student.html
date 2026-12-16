@@ -4529,7 +4529,7 @@ function paint(){
   h+='<div class="cvsec">그동안 신청한 강좌</div><div class="cvlist">'+(RQ==null?'<div class="cvempty">불러오는 중…</div>':(RQ.length?RQ.map(function(r){return '<div class="cvrow"><span class="cvt"><b>'+e(String(r.title||'').replace(/^수강 신청:\s*/,''))+'</b><small>'+e(md(r.created_at)+' 신청'+(r.due?' · '+md(r.due)+'까지':''))+'</small></span><span class="sg2have">'+e(r.lecture_id?'강좌 열림':(r.stage||'접수'))+'</span></div>';}).join(''):'<div class="cvempty">아직 신청한 강좌가 없어요. 아래에서 「수강 신청」을 누르면 여기에 쌓여요.</div>'))+'</div>';
   /* [2026-12-17 MAP 채팅 540 · 국존 00:08 「담아 두면, 다음 커리큘럼에 쌓이게 할 것. 그게 맞지 않나?」] 담아 둔 것 = gz2_stu_next. 시험판: 테스트 학생 646만. */
   if(window.gzMkOn){if(!D.nextAsked){D.nextAsked=1;A.rpc('gz2_stu_next',{p_sid:A.SK.sid,p_k:A.SK.k}).then(function(r){D.next=(r&&r.ok&&r.rows)||[];paint();}).catch(function(){D.next=[];paint();});}
-    var NX=D.next,HK=['영상','교안','SPARK','CLEAR'];
+    var NX=D.next&&D.next.filter(function(r){return !r.mine;}),HK=['영상','교안','SPARK','CLEAR']; /* 2026-12-17 국존 02:00 「승인」 — 내 강좌가 된 줄은 다음 커리큘럼에서 뺀다 */
     h+='<div class="cvsec">다음 커리큘럼'+(NX&&NX.length?' '+NX.length+'개':'')+'</div><p class="cvnote">담아 둔 것이 여기에 쌓여요. 공부할 순서는 선생님과 정해요.</p><div class="cvlist">'+(NX==null?'<div class="cvempty">불러오는 중…</div>':(NX.length?NX.map(function(r){var hv=r.hv||[0,0,0,0];
       return '<div class="cvrow"><span class="cvt"><b>'+e(r.title||'')+'</b><small>'+e(md(r.at)+' 담음 · ')+(r.kind==='강좌'?'강좌를 신청했어요':HK.map(function(k,i){return '<span style="'+(hv[i]?'font-weight:800;color:#111':'color:#bbb')+'">'+k+'</span>';}).join(' '))+'</small></span><span class="sg2have">'+(r.mine?'내 강좌':'담아 둠')+'</span></div>';}).join(''):'<div class="cvempty">아직 담아 둔 것이 없어요. 아래 「모의고사 기출에서 찾기」에서 담아요.</div>'))+'</div>';}
   /* ③ */
