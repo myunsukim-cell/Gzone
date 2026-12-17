@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2 학부모</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}body{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#f7f6f2;display:flex;flex-direction:column;font-size:13px}
+.bar{display:flex;gap:8px;align-items:center;padding:8px 14px;background:#fff;border-bottom:2px solid #1f2a24}.sw{border:1.5px solid #1E4D3B;border-radius:16px;overflow:hidden;display:flex}.sw button{border:0;background:#fff;color:#1E4D3B;padding:6px 14px;font-weight:800;cursor:pointer;font-family:inherit}.sw button.on{background:#1E4D3B;color:#fff}
+.bar select{padding:4px 6px;border:1px solid #d8d4c8;border-radius:4px;font-family:inherit}.m{font-size:11.5px;color:#8a8577}iframe{flex:1;border:0;width:100%;background:#f7f6f2}
+</style></head><body>
+<div class="bar"><div class="sw"><button id="bA" class="on" onclick="mode('admin')">전송 관리</button><button id="bP" onclick="mode('parent')">학부모가 보는 화면</button><button id="bN" onclick="mode('notify')">알림함</button></div>
+<span id="pick" style="display:none">학생 <select id="sel"></select> <span class="m">— 학부모가 링크로 여는 화면 그대로(토큰 진입) · 실제 링크는 🔗 링크 발급</span></span><span class="m" id="desc" style="margin-left:auto">전송 관리 = 리포트 목록·본문 생성·확정·발송·열람 이력</span></div>
+<iframe id="fr" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups"></iframe>
+<script>
+const B='https://myunsukim-cell.github.io/Gzone/dev/';const U='https://hbsbrhgmofxvzgrvkkpg.supabase.co/rest/v1/rpc/',K='sb_publishable_t34zB9x3B7wkm4SqVGpJng_VJfZ3BdH',H={apikey:K,get Authorization(){return 'Bearer '+(gzJwt()||K);},'Content-Type':'application/json'};function gzJwt(){var w=window;for(var i=0;i<6;i++){try{if(w.__GZ_JWT)return w.__GZ_JWT;var s=JSON.parse(w.sessionStorage.getItem('gz_session')||'null');if(s&&s.jwt)return s.jwt;}catch(_){}if(!w.parent||w.parent===w)break;w=w.parent;}return null;} /* [2026-10-02] 관문 로그인 토큰 전달 — 9/30 anon 회수 후 401 해소(journey_live와 같은 방식) */let LT=[];
+async function load(f,qs){const t=await (await fetch(B+f+'?v='+Date.now(),{cache:'no-store'})).text();document.getElementById('fr').srcdoc=t.replace(/<head[^>]*>/i,m=>m+'<base href="'+B+'"><script>window.__EMBED_QS='+JSON.stringify(qs||'')+';<\/script>');}
+async function mode(m){document.getElementById('bA').classList.toggle('on',m==='admin');document.getElementById('bP').classList.toggle('on',m==='parent');document.getElementById('bN').classList.toggle('on',m==='notify');if(m==='notify'){document.getElementById('pick').style.display='none';document.getElementById('desc').textContent='알림함 = 출·결 자동 알림·리포트·회의 발송 큐 (복사→카톡, 발송 처리)';load('notify_box.html');return;}document.getElementById('pick').style.display=m==='parent'?'':'none';
+ if(m==='admin'){document.getElementById('desc').textContent='전송 관리 = 리포트 목록·본문 생성·확정·발송·열람 이력';load('parent_admin.html');return;}
+ document.getElementById('desc').textContent='학부모 화면 = 자녀 현황·리포트·시험·수업 시간·약점 (parent_home)';
+ if(!LT.length){LT=await (await fetch(U+'gz2_link_table',{method:'POST',headers:H,body:'{}'})).json();const s=document.getElementById('sel');s.innerHTML=LT.map(x=>'<option value="'+x.sid+'|'+x.stu_k+'">'+x.name+' '+(x.grade||'')+' · '+(x.teacher||'')+'</option>').join('');s.onchange=()=>{const [sid,k]=s.value.split('|');load('parent_home.html','?sid='+sid+'&k='+k);};}
+ const [sid,k]=document.getElementById('sel').value.split('|');load('parent_home.html','?sid='+sid+'&k='+k);}
+mode('admin');
+</script></body></html>

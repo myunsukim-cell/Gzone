@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>교사 주간 시험</title>
+<style>
+body{margin:0;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;background:#f5f7f9;color:#14213D;font-size:16px}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0 4px}.sub{color:#4a5160;font-size:14px;margin-bottom:12px}
+.card{background:#fff;border:1px solid #e3e6eb;border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.weeks{display:flex;flex-wrap:wrap;gap:6px}
+.wk{min-height:44px;padding:6px 10px;border:1px solid #cfd5de;border-radius:10px;background:#fff;font-size:14px;cursor:pointer}
+.wk.cur{border-color:#E8480C;color:#B33A0B;font-weight:700}.wk.done{background:#eef7ee;border-color:#9cc79c}.wk.on{outline:3px solid #14213D}
+.miss{color:#B33A0B;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{background:#14213D;color:#fff;font-weight:700;padding:8px;text-align:left}
+td{border-bottom:1px solid #eceef2;padding:6px 8px;vertical-align:middle}
+td.q{width:48px;font-weight:700;text-align:center}
+select,input[type=text],input[type=number]{font-size:16px;min-height:44px;border:1px solid #cfd5de;border-radius:8px;padding:0 8px;box-sizing:border-box}
+select{width:72px}input.cause{width:100%}
+button.go{min-height:48px;padding:0 22px;font-size:17px;font-weight:700;border:0;border-radius:10px;background:#E8480C;color:#fff;cursor:pointer}
+button.go:disabled{opacity:.5}
+.res{font-size:18px;font-weight:800;color:#14213D}.err{color:#B33A0B;font-weight:700}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+a.pdf{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #14213D;border-radius:10px;color:#14213D;text-decoration:none;font-weight:700}
+.board td{font-size:14px}
+</style></head><body><div class="wrap">
+<h1>교사 주간 시험</h1>
+<div class="sub">목적은 <b>학습</b>입니다 — 점수로 불이익은 없습니다. 매주 학교 기출 1회분을 풀고(수업 전 권고) 문항마다 「학생이 틀릴 원인」을 쓰고, 틀린 문항은 「정답 근거」로 오답 학습까지 마치면 그 주가 끝납니다. 미제출·오답 학습 안 함·성의 없는 원인 쓰기는 경고가 쌓입니다.</div>
+<div id="main"><div class="card">불러오는 중…</div></div>
+<div id="board"></div>
+</div>
+<script>
+const URL_="https://hbsbrhgmofxvzgrvkkpg.supabase.co",KEY="sb_publishable_t34zB9x3B7wkm4SqVGpJng_VJfZ3BdH";
+let JWT=(typeof window.__GZ_JWT!=="undefined"&&window.__GZ_JWT)||null;
+try{if(!JWT&&window.parent&&window.parent!==window){const pj=JSON.parse(window.parent.sessionStorage.getItem('gz_session')||'null');if(pj&&pj.jwt)JWT=pj.jwt;}}catch(_){}
+const H=()=>({apikey:KEY,Authorization:"Bearer "+(JWT||KEY),"Content-Type":"application/json"});
+async function rpc(f,b){const r=await fetch(URL_+"/rest/v1/rpc/"+f,{method:"POST",headers:H(),body:JSON.stringify(b||{})});const t=await r.text();let j;try{j=t?JSON.parse(t):null}catch(e){j=t}if(!r.ok)throw new Error((j&&j.message)||t||("HTTP "+r.status));return j;}
+const $=s=>document.querySelector(s);const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let D=null,SEL=null,TRK=null,T0=Date.now();const TRACKS=['중1','중2','중3','고1','고2','고3'];
+async function load(){
+  try{D=await rpc('gz2_tt_my',TRK?{p_track:TRK}:{});TRK=D&&D.track;}catch(e){$('#main').innerHTML='<div class="card err">불러오지 못했어요. 다시 열어 주세요. 자세한 내용: '+esc(e.message)+'</div>';return;}
+  if(!D||!D.ok){$('#main').innerHTML='<div class="card err">'+esc((D&&D.error)||'로그인이 필요해요')+'</div>';return;}
+  const cur=(D.weeks||[]).find(w=>w.current)||D.weeks[0];if(!SEL||!D.weeks.find(w=>w.week===SEL))SEL=cur.week;draw();
+  try{const b=await rpc('gz2_tt_board');if(b&&b.ok)drawBoard(b.rows);}catch(_){}
+}
+function draw(){
+  const today=D.today;
+  const wk=D.weeks.find(w=>w.week===SEL);
+  const chips=D.weeks.map(w=>{const late=!w.mine&&w.to<today;return `<button class="wk ${w.current?'cur':''} ${w.mine?'done':''} ${w.week===SEL?'on':''}" data-w="${w.week}">${esc(w.label)}${w.mine?' ✓':''}${late?' <span class="miss">미제출</span>':''}</button>`}).join('');
+  let n=wk.n, mine=wk.mine, prev={};
+  if(mine&&Array.isArray(mine.answers))mine.answers.forEach(a=>prev[a.q]=a);
+  const opt=v=>['','1','2','3','4','5'].map(x=>`<option ${String(v||'')===x?'selected':''} value="${x}">${x?x+'번':'답'}</option>`).join('');
+  const rows=Array.from({length:n},(_,i)=>{const q=i+1,p=prev[q]||{};return `<tr><td class="q">${q}</td><td><select data-q="${q}" class="ans">${opt(p.a)}</select></td><td><input type="text" class="cause" data-q="${q}" placeholder="학생이 틀릴 원인 한 줄" value="${esc(p.cause||'')}"></td></tr>`}).join('');
+  const tchips=D.tracks.map(t=>`<button class="wk trk ${t.track===TRK?'on':''} ${t.assigned?'cur':''}" data-t="${t.track}">${t.track}${t.assigned?' · 내 학년':''}${t.done?' ✓'+t.done:''}${t.assigned&&t.late?' <span class="miss">미제출 '+t.late+'</span>':''}</button>`).join('');
+  const warns=(D.warnings||[]);const wb=warns.length?`<div class="card" style="border-color:#E8480C;background:#fff6f0"><b class="miss">경고 ${warns.length}건</b> — ${warns.map(w=>esc(w.track+' '+w.week+' '+w.kind+(w.left?' ('+w.left+'문항 남음)':''))).join(' · ')}</div>`:'';
+  $('#main').innerHTML=wb+`<div class="card"><div class="sub" style="margin:0 0 6px">학년 — 「내 학년」은 반드시 제출, 다른 학년도 풀어 볼 수 있어요</div><div class="weeks">${tchips}</div></div><div class="card"><div class="weeks">${chips}</div></div>
+  <div class="card"><div class="row"><div><b style="font-size:18px">${esc(wk.label)} · ${esc(wk.title)}</b><div class="sub" style="margin:2px 0 0">${esc(wk.from)} ~ ${esc(wk.to)} · ${n}문항</div></div>
+  ${wk.pdf?`<a class="pdf" href="${esc(wk.pdf.startsWith('http')?wk.pdf:URL_+'/storage/v1/object/public/'+wk.pdf)}" target="_blank" rel="noopener">시험지 열기</a>`:'<span class="sub">시험지 준비 중</span>'}
+  ${mine?`<span class="res">제출함 · ${mine.n_correct}/${mine.n_total} (${mine.score}점)</span>`:''}</div></div>
+  <div class="card"><table><thead><tr><th>번호</th><th>내 답</th><th>학생이 틀릴 원인 (한 줄)</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="row" style="margin-top:12px"><label>걸린 시간 <input type="number" id="dur" min="1" max="300" style="width:90px" value="${esc((mine&&mine.duration_min)||'')}"> 분</label>
+  <button class="go" id="go">${mine?'다시 제출':'제출'}</button><span id="msg"></span></div></div>${mine?reviewCard(mine):''}`;
+  document.querySelectorAll('.wk[data-w]').forEach(b=>b.onclick=()=>{SEL=+b.dataset.w;T0=Date.now();draw();});document.querySelectorAll('.trk').forEach(b=>b.onclick=async()=>{TRK=b.dataset.t;SEL=null;T0=Date.now();await load();});
+  $('#go').onclick=submit;
+  const rg=document.getElementById('rgo');if(rg)rg.onclick=saveReview;
+}
+function reviewCard(m){const w=m.wrong||[];if(!w.length)return '<div class="card"><b>틀린 문항이 없어요 — 이번 주 학습 끝.</b></div>';const prev={};(m.reviews||[]).forEach(r=>prev[r.q]=r.why);return `<div class="card"><b style="font-size:17px">오답 학습 ${m.reviewed_at?'<span style="color:#2e7d32">· 마침</span>':'<span class="miss">· 아직</span>'}</b><div class="sub" style="margin:2px 0 8px">틀린 문항마다 정답이 왜 정답인지 본문 근거로 한두 줄(10자 이상). 점수가 아니라 이 학습이 목적입니다.</div><table><thead><tr><th>번호</th><th>내 답 → 정답</th><th>정답 근거</th></tr></thead><tbody>${w.map(x=>`<tr><td class="q">${x.q}</td><td>${esc(x.mine||'—')} → <b>${esc(x.correct)}</b></td><td><input type="text" class="cause why" data-q="${x.q}" placeholder="정답 근거(본문 어디, 왜)" value="${esc(prev[x.q]||'')}"></td></tr>`).join('')}</tbody></table><div class="row" style="margin-top:10px"><button class="go" id="rgo">오답 학습 저장</button><span id="rmsg"></span></div></div>`;}
+async function saveReview(){const rv=[...document.querySelectorAll('input.why')].map(i=>({q:+i.dataset.q,why:(i.value||'').trim()}));const sh=rv.filter(r=>r.why.length<10).map(r=>r.q);if(sh.length){document.getElementById('rmsg').innerHTML='<span class="err">짧거나 빈 칸: '+sh.join(', ')+'번 (10자 이상)</span>';return;}try{await rpc('gz2_tt_review',{p_week:SEL,p_track:TRK,p_reviews:rv});await load();document.getElementById('rmsg')&&(document.getElementById('rmsg').innerHTML='<span class="res">오답 학습을 저장했어요</span>');}catch(e){document.getElementById('rmsg').innerHTML='<span class="err">저장하지 못했어요. 다시 눌러 주세요. 자세한 내용: '+esc(e.message)+'</span>';}}
+async function submit(){
+  const ans=[...document.querySelectorAll('select.ans')].map(s=>({q:+s.dataset.q,a:s.value,cause:(document.querySelector('input.cause[data-q="'+s.dataset.q+'"]').value||'').trim()}));
+  const empty=ans.filter(a=>!a.a||a.cause.length<5).map(a=>a.q);
+  if(empty.length){$('#msg').innerHTML='<span class="err">빈 칸이 있어요: '+empty.slice(0,10).join(', ')+'번'+(empty.length>10?' 외':'')+' (원인은 5글자 이상)</span>';return;}
+  const dur=+($('#dur').value||Math.round((Date.now()-T0)/60000))||null;
+  $('#go').disabled=true;$('#msg').textContent='저장 중…';
+  try{const r=await rpc('gz2_tt_submit',{p_week:SEL,p_answers:ans,p_duration:dur,p_track:TRK});
+    await load();$('#msg').innerHTML='<span class="res">저장했어요 · '+r.n_correct+'/'+r.n_total+' — 아래 오답 학습까지 마치면 이번 주 끝</span>';
+  }catch(e){$('#go').disabled=false;$('#msg').innerHTML='<span class="err">저장하지 못했어요. 다시 눌러 주세요. 자세한 내용: '+esc(e.message)+'</span>';}
+}
+function drawBoard(rows){
+  if(!rows||!rows.length)return;
+  $('#board').innerHTML=`<div class="card board"><b style="font-size:17px">원장 보기 — 학습 이행</b><div class="sub" style="margin:2px 0 6px">점수는 보지 않습니다. 제출·오답 학습·원인 쓰기의 성실도만 봅니다. 학년 단추로 필수 학년을 켜고 끕니다(지정이 없으면 담당 학생 학년).</div><table><thead><tr><th>교사</th><th>필수 학년</th><th>제출/배정</th><th>오답 학습 마침</th><th>경고</th></tr></thead><tbody>${rows.map(r=>{const w=r.warnings||[];return `<tr><td>${esc(r.name)}</td><td>${TRACKS.map(t=>`<button class="wk tg ${(r.tracks||[]).includes(t)?'done':''}" style="min-height:36px;padding:2px 8px;font-size:13px" data-tid="${r.teacher_id}" data-t="${t}" data-on="${(r.tracks||[]).includes(t)?1:0}">${t}</button>`).join(' ')}</td><td>${r.done}/${r.due}</td><td>${r.reviewed}/${r.done}</td><td class="${w.length?'miss':''}">${w.length?w.length+'건 — '+esc(w.slice(0,4).map(x=>x.track+' '+x.week+' '+x.kind).join(', '))+(w.length>4?' 외':''):'없음'}</td></tr>`}).join('')}</tbody></table></div>`;
+  document.querySelectorAll('.tg').forEach(b=>b.onclick=async()=>{try{await rpc('gz2_tt_track_set',{p_teacher:+b.dataset.tid,p_track:b.dataset.t,p_on:b.dataset.on!=='1'});const x=await rpc('gz2_tt_board');if(x&&x.ok)drawBoard(x.rows);}catch(e){alert('학년을 바꾸지 못했어요. 다시 눌러 주세요. 자세한 내용: '+e.message);}});
+}
+load();
+</script></body></html>

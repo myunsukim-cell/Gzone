@@ -65,8 +65,8 @@ function cpMenu(ev,sid,c){ev.stopPropagation();cpClose();const s=(window.NC||{})
  const b=m.querySelector('#cpDone');if(b)b.onclick=()=>{cpClose();cpSet(sid,c,!x.done);};}
 async function cpGo(g,sid,s){
  if(g==='coach'){try{sessionStorage.setItem('gz_open_coach',String(sid));}catch(_){}try{parent.postMessage({gz:'open_coach',sid:sid+'|'+(s.name||'')},'*');}catch(_){}return;}
- if(g==='diag'||g==='first'){window.open('https://myunsukim-cell.github.io/Gzone/rpt.html?id='+(g==='diag'?s.diag_rid:s.first_rid),'_blank');return;}
- if(g==='stu'){try{if(!LK){LK={};const r=await rpc('gz2_link_table',{});(r||[]).forEach(o=>{if(o&&o.sid)LK[o.sid]=o.stu_k;});}const k=LK[sid];if(!k){say('이 학생의 링크 열쇠가 없습니다 — 「🔗 링크 발급」에서 확인하세요');return;}window.open('https://myunsukim-cell.github.io/Gzone/gmap2_student.html?sid='+sid+'&k='+k+'&v=staff','_blank');}catch(e){say('학생 페이지 열기 실패: '+e.message);}}}
+ if(g==='diag'||g==='first'){window.open('https://myunsukim-cell.github.io/Gzone/dev/rpt.html?id='+(g==='diag'?s.diag_rid:s.first_rid),'_blank');return;}
+ if(g==='stu'){try{if(!LK){LK={};const r=await rpc('gz2_link_table',{});(r||[]).forEach(o=>{if(o&&o.sid)LK[o.sid]=o.stu_k;});}const k=LK[sid];if(!k){say('이 학생의 링크 열쇠가 없습니다 — 「🔗 링크 발급」에서 확인하세요');return;}window.open('https://myunsukim-cell.github.io/Gzone/dev/gmap2_student.html?sid='+sid+'&k='+k+'&v=staff','_blank');}catch(e){say('학생 페이지 열기 실패: '+e.message);}}}
 async function cpSet(sid,cp,done){if(!(ME&&ME.teacher_id)){say('로그인이 필요합니다');return;}let note='';if(done){const v=await ask(cp+' 완료 표시','메모(비워도 됩니다)',false);if(v===null)return;note=v;}try{const r=await rpc('gz2_newcomer_cp_set',{p:{student_id:sid,cp:cp,done:done,note:note}});if(r&&r.ok)load();else say('실패 '+((r||{}).reason||''));}catch(e){say('오류 '+e.message);}}
 load();
-</script><div id="gzDevBanner" style="position:fixed;right:8px;bottom:8px;z-index:99999;background:#b42318;color:#fff;font:12px sans-serif;padding:4px 8px;border-radius:4px;opacity:.85">개발 DB 판</div></body></html>
+</script></body></html>

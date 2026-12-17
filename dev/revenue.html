@@ -1,0 +1,148 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>국존 · 월별 매출 추이</title>
+<style>
+:root{--gj:#1E4D3B;--sw:#B8892E;--ink:#1A1D21;--sub:#6B7280;--line:#E2E5E1;--paper:#F7F8F6;--warn:#A4472F}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Pretendard',-apple-system,'Malgun Gothic',sans-serif;background:var(--paper);color:var(--ink);padding:20px}
+h1{font-size:19px;color:var(--gj)}
+.sub{font-size:12px;color:var(--sub);margin-top:3px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
+h2{font-size:14px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;background:var(--paper);color:var(--sub);border:1px solid var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--paper);border-radius:9px;padding:11px 13px}
+.kpi .l{font-size:11px;color:var(--sub)} .kpi .v{font-size:19px;font-weight:800;margin-top:2px}
+.kpi .d{font-size:11px;margin-top:2px}
+.up{color:var(--gj)} .dn{color:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:6px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right}
+th{background:var(--paper);color:var(--gj);font-weight:700;text-align:right}
+th:first-child,td:first-child{text-align:left}
+tr.sel td{background:#f0f6f2}
+.legend{display:flex;gap:14px;font-size:11.5px;color:var(--sub);margin-bottom:6px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.warn{background:#fdf0ee;border:1px solid #e8c8c2;border-radius:9px;padding:9px 12px;font-size:12px;color:#7a2e22;line-height:1.6;margin-top:10px}
+.mbtn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;color:#444}
+.mbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.bars{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+.hint{font-size:11.5px;color:var(--sub)}
+</style></head><body>
+<h1>📊 국존 · 월별 매출 추이</h1>
+<div class="sub" id="asof">불러오는 중…</div>
+
+<div class="card"><div class="kpis" id="kpis"></div><div id="warn"></div></div>
+
+<div class="card">
+  <h2>월별 매출 <span class="badge" id="rangeBadge"></span></h2>
+  <div class="legend">
+    <span><i class="dot" style="background:#1E4D3B"></i>국존(고등관)</span>
+    <span><i class="dot" style="background:#B8892E"></i>시원(초중관)</span>
+    <span><i class="dot" style="background:#c9d3cd"></i>예정(미수납)</span>
+  </div>
+  <div id="chart"></div>
+  <table id="mtab"><thead><tr><th>월</th><th>건수</th><th>국존</th><th>시원</th><th>합계</th><th>전월비</th></tr></thead><tbody></tbody></table>
+</div>
+
+<div class="card">
+  <h2>월 선택 상세</h2>
+  <div class="bars" id="mbtns"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px" id="detail"></div>
+</div>
+
+<script>
+const SUPA='https://hbsbrhgmofxvzgrvkkpg.supabase.co', AK='sb_publishable_t34zB9x3B7wkm4SqVGpJng_VJfZ3BdH';
+const won=n=>Number(n||0).toLocaleString('ko-KR');
+const man=n=>Math.round(Number(n||0)/10000).toLocaleString('ko-KR')+'만';
+let D=null, SEL=null;
+
+async function load(){
+  /* [채팅 72 · 국존 11-03 20:50 「진행」 = 「매출 권한 닫아」] 공개 키로는 매출을 받지 않음 — 원장 로그인 토큰(관문 · 경영 화면)으로만 */
+  const jwt=(function(){try{if(window.__GZ_JWT)return window.__GZ_JWT;}catch(_){}try{if(window.parent&&window.parent.__GZ_JWT)return window.parent.__GZ_JWT;}catch(_){}
+    for(const w of [window,window.parent,window.top]){try{const s=JSON.parse(w.sessionStorage.getItem('gz_session')||'null');if(s&&s.jwt)return s.jwt;}catch(_){}}return null;})();
+  const say=m=>{document.getElementById('asof').textContent=m;document.getElementById('kpis').innerHTML='<div class="kpi" style="grid-column:1/-1"><div class="v" style="font-size:18px">'+m+'</div></div>';};
+  if(!jwt){say('원장 로그인 뒤 G-MAP 경영 화면에서 여십시오');return;}
+  const r=await fetch(SUPA+'/rest/v1/rpc/gz_revenue_monthly',{method:'POST',headers:{apikey:AK,Authorization:'Bearer '+jwt,'Content-Type':'application/json'},body:'{}'});
+  D=r.ok?await r.json():null;
+  if(!D||D.ok===false||!D.months){say((D&&D.error)||'매출을 불러오지 못했습니다 — 원장 로그인으로 다시 여십시오');return;}
+  document.getElementById('asof').textContent='DB 실시간 · '+new Date().toLocaleString('ko-KR');
+  render();
+}
+function render(){
+  const M=D.months||[];
+  const NOWYM=(d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))(new Date());
+  const real=M.filter(m=>m.status==='실납'&&m.ym<=NOWYM); /* 다음 달 이후 선납 줄은 최근 실납에서 뺌 */
+  const last=real[real.length-1], prev=real[real.length-2], plan=M.find(m=>m.status==='예정');
+  document.getElementById('rangeBadge').textContent=M.length?M[0].ym+' ~ '+M[M.length-1].ym:'';
+  // KPI
+  const growth=(a,b)=>b?((a-b)/b*100):0;
+  document.getElementById('kpis').innerHTML=`
+    <div class="kpi"><div class="l">최근 실납 (${last?last.ym:'—'})</div><div class="v">${last?man(last.total):'—'}</div>
+      <div class="d ${last&&prev&&last.total>=prev.total?'up':'dn'}">${last&&prev?(last.total>=prev.total?'▲':'▼')+' '+growth(last.total,prev.total).toFixed(1)+'% vs '+prev.ym:''}</div></div>
+    <div class="kpi"><div class="l">8월 예정 청구</div><div class="v">${plan?man(plan.total):'—'}</div>
+      <div class="d">${plan?plan.n+'명 · 국존 '+man(plan.gj)+' · 시원 '+man(plan.sw):''}</div></div>
+    <div class="kpi"><div class="l">실납 최고월</div><div class="v">${real.length?man(Math.max(...real.map(m=>m.total))):'—'}</div>
+      <div class="d">${real.length?real.reduce((a,b)=>a.total>b.total?a:b).ym:''}</div></div>
+    <div class="kpi"><div class="l">실납 누계 (전 기간)</div><div class="v">${man(real.reduce((s,m)=>s+m.total,0))}</div>
+      <div class="d">${real.length}개월 · 평균 ${man(real.reduce((s,m)=>s+m.total,0)/(real.length||1))}</div></div>`;
+  // 결측 경고
+  const yms=M.map(m=>m.ym);
+  const miss=[];
+  if(yms.length){
+    let [y,mo]=yms[0].split('-').map(Number);
+    const [ey,em]=yms[yms.length-1].split('-').map(Number);
+    while(y<ey||(y===ey&&mo<=em)){ const k=y+'-'+String(mo).padStart(2,'0'); if(!yms.includes(k))miss.push(k); mo++; if(mo>12){mo=1;y++;} }
+  }
+  document.getElementById('warn').innerHTML = miss.length
+    ? `<div class="warn"><b>⚠ 수납 데이터 결측</b> — ${miss.join(', ')} 월의 수납 기록이 없습니다. 입력 누락이면 매출 추이가 실제보다 낮게 보입니다. (2026-06도 195건으로 타월 대비 적어 부분 입력 의심)</div>` : '';
+  // 차트
+  const max=Math.max(...M.map(m=>m.total),1), H=190;
+  const W=Math.max(320, M.length*84);
+  let bars='';
+  M.forEach((m,i)=>{
+    const x=i*84+18, plan=m.status==='예정';
+    const hg=Math.round(m.gj/max*H), hs=Math.round(m.sw/max*H);
+    const yg=H-hg-hs+30, ys=H-hs+30;
+    bars+=`<g>
+      <rect x="${x}" y="${ys}" width="46" height="${hs}" rx="3" fill="${plan?'#d9cfae':'#B8892E'}" ${plan?'opacity="0.75"':''}/>
+      <rect x="${x}" y="${yg}" width="46" height="${hg}" rx="3" fill="${plan?'#b9c8bf':'#1E4D3B'}" ${plan?'opacity="0.75"':''}/>
+      <text x="${x+23}" y="${yg-6}" text-anchor="middle" font-size="11" font-weight="800" fill="#1A1D21">${man(m.total)}</text>
+      <text x="${x+23}" y="${H+48}" text-anchor="middle" font-size="11" fill="#6B7280">${m.ym.slice(2)}</text>
+      ${plan?`<text x="${x+23}" y="${H+62}" text-anchor="middle" font-size="9" fill="#A4472F" font-weight="700">예정</text>`:''}
+    </g>`;
+  });
+  document.getElementById('chart').innerHTML=`<svg viewBox="0 0 ${W} ${H+72}" style="width:100%;max-width:${W}px;height:auto">${bars}</svg>`;
+  // 표
+  const tb=document.querySelector('#mtab tbody');
+  tb.innerHTML=M.map((m,i)=>{
+    const p=i>0?M[i-1]:null;
+    const g=p?((m.total-p.total)/p.total*100):null;
+    return `<tr class="${m.status==='예정'?'sel':''}"><td>${m.ym}${m.status==='예정'?' <span class="badge">예정</span>':''}</td>
+      <td>${m.n}</td><td>${won(m.gj)}</td><td>${won(m.sw)}</td><td style="font-weight:800">${won(m.total)}</td>
+      <td class="${g>=0?'up':'dn'}">${g===null?'—':(g>=0?'+':'')+g.toFixed(1)+'%'}</td></tr>`;
+  }).join('');
+  // 월 버튼
+  SEL=SEL||(M.length?M[M.length-1].ym:null);
+  document.getElementById('mbtns').innerHTML=M.map(m=>`<button class="mbtn ${SEL===m.ym?'on':''}" onclick="sel('${m.ym}')">${m.ym}</button>`).join('');
+  detail();
+}
+window.sel=function(ym){SEL=ym;render();};
+function detail(){
+  if(!SEL){document.getElementById('detail').innerHTML='';return;}
+  const T=(D.by_teacher||[]).filter(x=>x.ym===SEL).sort((a,b)=>b.amt-a.amt);
+  const G=(D.by_grade||[]).filter(x=>x.ym===SEL).sort((a,b)=>b.amt-a.amt);
+  const tot=T.reduce((s,x)=>s+x.amt,0)||1;
+  const bar=(v,c)=>`<div style="background:${c};height:7px;border-radius:4px;width:${Math.max(2,v*100)}%"></div>`;
+  document.getElementById('detail').innerHTML=`
+   <div><h2 style="font-size:12.5px">담당 강사별 <span class="badge">${SEL}</span></h2>
+     <table><thead><tr><th>강사</th><th>매출</th><th>비중</th></tr></thead><tbody>
+     ${T.map(x=>`<tr><td>${x.t}</td><td>${won(x.amt)}</td><td style="width:34%">${bar(x.amt/tot,'#1E4D3B')}</td></tr>`).join('')||'<tr><td colspan="3" class="hint">자료 없음</td></tr>'}
+     </tbody></table></div>
+   <div><h2 style="font-size:12.5px">학년별 <span class="badge">${SEL}</span></h2>
+     <table><thead><tr><th>학년</th><th>매출</th><th>비중</th></tr></thead><tbody>
+     ${G.map(x=>`<tr><td>${x.g}</td><td>${won(x.amt)}</td><td style="width:34%">${bar(x.amt/tot,'#B8892E')}</td></tr>`).join('')||'<tr><td colspan="3" class="hint">자료 없음</td></tr>'}
+     </tbody></table></div>`;
+}
+load();
+</script>
+</body></html>

@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>국존 MAP — 경험여정 v11 (통합: 여정+워크플로우+아키텍처)</title>
+<style>
+:root{
+  --bg:#ffffff; --panel:#ffffff; --panel2:#f4f6f9; --line:#dfe4ea;
+  --gold:#9a6b00; --gold-ink:#241a05;
+  --ink:#1e2733; --muted:#5c6673; --dim:#8b95a3;
+  --cell:#fafbfc; --cellh:#eef3f7; --num:#15803d; --sub:#1f7a4d;
+  --red-bg:#fdecec; --red-ink:#b42318; --red-line:#f1b3b3;
+  --chip:#eef1f5; --main:#8a5a00; --ref:#075985; --hist:#6d28d9;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:14px}
+.hero{padding:18px 22px 8px}
+.hero h1{font-size:20px;font-weight:800}
+.hero h1 b{color:var(--num)}
+.hero .sub{color:var(--muted);margin-top:4px;font-size:12.5px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:10px 22px 4px;font-size:12px;color:var(--muted)}
+.legend .k{display:inline-flex;align-items:center;gap:5px}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px}
+.gridwrap{margin:10px 22px 18px;overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:860px}
+th,td{border:1px solid var(--line);padding:0;vertical-align:top}
+th{background:var(--panel2);color:var(--muted);font-size:12px;padding:8px 6px;white-space:nowrap}
+th.lane{min-width:76px;color:var(--gold);font-weight:800;font-size:13px}
+td .zc{display:block;width:100%;min-height:58px;padding:7px 8px;background:var(--cell);border:0;color:var(--ink);text-align:left;cursor:pointer;font-family:inherit}
+td .zc:hover{background:var(--cellh)}
+td .zc.on{outline:2px solid var(--gold);outline-offset:-2px}
+td .zc .code{font-size:11px;color:var(--sub);font-weight:700}
+td .zc .nm{display:block;font-size:12.5px;font-weight:700;margin-top:2px}
+td .zc .badges{margin-top:4px;display:flex;gap:4px;flex-wrap:wrap}
+.b{font-size:10.5px;padding:1px 6px;border-radius:99px;background:var(--chip);color:var(--muted)}
+.b.main{background:#fdf3d7;color:var(--main)}
+.b.done{background:#ddf3e4;color:#14532d}
+.b.todo{background:var(--red-bg);color:var(--red-ink)}
+td.empty{background:#f3f4f6}
+/* 상세 패널 */
+.panel{margin:0 22px 30px;border:1px solid var(--line);border-radius:12px;background:var(--panel);display:none}
+.panel.on{display:block}
+.ph{display:flex;align-items:baseline;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.ph .code{color:var(--sub);font-weight:800}
+.ph h2{font-size:17px}
+.ph .st{margin-left:auto;font-size:11.5px}
+.cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}
+.col{padding:12px 14px;border-right:1px solid var(--line);min-height:110px}
+.col:last-child{border-right:0}
+.col h3{font-size:12px;color:var(--gold);margin-bottom:6px}
+.col p{font-size:12.5px;line-height:1.7;color:var(--ink);white-space:pre-wrap}
+.col p .todo-mark{color:var(--red-ink);font-weight:700}
+.col p.none{color:var(--dim)}
+.links{padding:12px 14px;border-top:1px solid var(--line)}
+.links h3{font-size:12px;color:var(--gold);margin-bottom:8px}
+.lrow{display:flex;gap:8px;align-items:center;padding:5px 0;font-size:12.5px;border-bottom:1px dashed #d8dee8}
+.lrow:last-child{border-bottom:0}
+.lrow .rt{width:52px;text-align:center;font-size:10.5px;padding:2px 0;border-radius:99px;font-weight:700}
+.rt.주작업{background:#fdf3d7;color:var(--main)}
+.rt.참고{background:#e0f2fe;color:var(--ref)}
+.rt.이력{background:#ede9fe;color:var(--hist)}
+.lrow .lt{color:var(--dim);font-size:11px;width:64px}
+.items{padding:12px 14px;border-top:1px solid var(--line)}
+.items h3{font-size:12px;color:var(--gold);margin-bottom:8px}
+.irow{font-size:12.3px;color:var(--muted);padding:3px 0;line-height:1.5}
+.irow b{color:var(--ink);font-weight:600}
+.more{margin-top:6px;font-size:12px;color:var(--sub);background:none;border:1px solid var(--sub);border-radius:6px;padding:4px 12px;cursor:pointer}
+.err{margin:20px 22px;padding:14px;border:1px solid var(--red-line);background:var(--red-bg);color:var(--red-ink);border-radius:10px;font-size:13px;display:none}
+.loading{margin:20px 22px;color:var(--muted);font-size:13px}
+@media(max-width:760px){.cols{grid-template-columns:1fr}.col{border-right:0;border-bottom:1px solid var(--line)}}
+.lvb{display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap}
+.lvp{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);white-space:nowrap}
+.lvp b{color:var(--ink);font-weight:700}
+.lvd{display:inline-block;width:10px;height:10px;border-radius:3px}
+.lvs{height:6px;border-radius:2px;flex:1;min-width:14px}
+.lvt{font-size:9px;color:var(--dim);white-space:nowrap}
+#lvlegend{font-size:11px;color:var(--dim);margin:4px 0 6px}
+/* ===== 사업계획표 (신설 2026-08-10) — 표 2개 체제 ===== */
+.bizwrap{margin:10px 22px 22px;padding:16px 0 0;border-top:3px solid #141A1F}
+.bizhead h2{font-size:19px;font-weight:800;letter-spacing:-.04em;color:#141A1F}
+.bizhead .th{margin-top:6px;font-size:12.5px;color:#5C6B76;max-width:80ch;line-height:1.55}
+.bizhead .xf{display:inline-flex;align-items:center;gap:6px;margin-top:9px;font-size:11px;font-weight:800;
+  color:#1B5E4B;border:1.5px solid #1B5E4B;border-radius:999px;padding:3px 10px}
+.bizmeta{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:10px;font-size:11.5px;color:#5C6B76;font-variant-numeric:tabular-nums}
+.bizmeta b{color:#141A1F;font-weight:700}
+.bizscroll{overflow-x:auto;margin-top:14px;padding-bottom:6px}
+.bizrail{display:grid;grid-template-columns:150px repeat(9,minmax(178px,1fr));gap:10px;align-items:end;margin-bottom:12px;min-width:1780px}
+.bizrail .rl{font-size:11px;font-weight:700;letter-spacing:.14em;color:#5C6B76}
+.bstop{display:flex;flex-direction:column;gap:1px;padding-bottom:8px;position:relative}
+.bstop::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:#141A1F}
+.bstop .n{font-size:10px;font-weight:800;color:#5C6B76;letter-spacing:.1em}
+.bstop .m{font-size:14px;font-weight:800;letter-spacing:-.03em;line-height:1.2}
+.bstop .d{font-size:10.5px;color:#5C6B76;line-height:1.35}
+.bline{display:grid;grid-template-columns:150px 1fr;gap:10px;margin-bottom:14px;align-items:start;min-width:1780px}
+.blid{padding:14px 13px;border-radius:3px;color:#fff;background:var(--bc)}
+.blid .tg{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.16em;background:rgba(255,255,255,.2);padding:2px 7px;border-radius:2px}
+.blid h3{margin:8px 0 3px;font-size:19px;font-weight:800;letter-spacing:-.04em;color:#fff}
+.blid p{font-size:11.5px;line-height:1.4;color:rgba(255,255,255,.82)}
+.bcells{display:grid;grid-template-columns:repeat(9,minmax(178px,1fr));gap:10px}
+.bcell{background:#fff;border:1px solid #E1E7EA;border-top:4px solid var(--bc);border-radius:3px;padding:11px 11px 9px;display:flex;flex-direction:column;gap:7px}
+.bcell .k{font-size:10px;font-weight:700;letter-spacing:.05em;color:#5C6B76;font-variant-numeric:tabular-nums}
+.bcell h4{font-size:14.5px;font-weight:800;letter-spacing:-.035em;line-height:1.25;color:#141A1F}
+.bcell dl{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;align-items:baseline;margin:0}
+.bcell dt{font-size:10px;font-weight:700;color:#5C6B76;white-space:nowrap}
+.bcell dd{margin:0;font-size:12px;line-height:1.45;color:#1e2733}
+.bcell dd.em{color:#9AA8B2}
+.bcell .src{padding-top:6px;border-top:1px dashed #DDE4E8;font-size:10px;color:#8496A2;line-height:1.35}
+.bcell.xfer{outline:2px solid #1B5E4B;outline-offset:2px}
+.bcell .xb{display:inline-block;font-size:10px;font-weight:800;color:#1B5E4B;border:1.5px solid #1B5E4B;border-radius:999px;padding:2px 8px}
+/* ===== 세로 탭 (2026-08-11) ===== */
+.jnlayout{display:flex;align-items:flex-start;gap:0}
+.jntabs{position:sticky;top:0;flex:0 0 152px;display:flex;flex-direction:column;gap:6px;padding:12px 10px}
+.jntabs button{display:block;width:100%;text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.jntabs button.on{background:#123324;border-color:#2e6b4f;color:#d7f5e4}
+.jntabs .sp{flex:0 0 22px;border-top:1px dashed var(--line);margin-top:8px}
+.jnpage{flex:1;min-width:0;padding:0 4px}
+.jnsec{display:none}
+.jnsec.on{display:block}
+.stattbl{width:100%;border-collapse:collapse;font-size:12px}
+.stattbl th,.stattbl td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.stattbl th{background:var(--panel)}
+.stattbl td.r{text-align:right;font-weight:700}
+
+/* 연차 가로 타임라인 (2026-08-12) */
+.tlwrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px;background:#fff;margin:6px 0 12px}
+.tltab{border-collapse:separate;border-spacing:0;width:100%;min-width:920px;font-size:11.5px}
+.tltab th{background:#f3f5f8;color:#3c4655;font-weight:800;padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.tltab th.lane{width:104px;position:sticky;left:0;background:#eef1f5;z-index:2}
+.tltab td{padding:7px 8px;border-bottom:1px solid #eef1f4;border-left:1px dashed #e6eaef;vertical-align:top;line-height:1.35}
+.tltab td.lane{position:sticky;left:0;background:#f7f9fb;font-weight:800;color:#2b3442;border-left:0;z-index:1;white-space:nowrap}
+.tltab tr:last-child td{border-bottom:0}
+.tlpill{display:inline-block;font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:8px;margin-bottom:3px}
+.s완료{background:#e4f3ea;color:#20613f}
+.s집행{background:#e4f3ea;color:#20613f}
+.s진행{background:#fdf1dc;color:#94620f}
+.s미착수{background:#fdeaea;color:#a63232}
+.s예정{background:#eef1f5;color:#5b6675}
+.s없음{background:transparent;color:#b7bfc9}
+.tlnow{outline:2px solid #c0392b;outline-offset:-2px}
+
+
+#grid .zc > :not(.nm){display:none!important}#grid .zc{min-height:34px;padding:6px 8px}#grid .zc .nm{font-size:12.5px;font-weight:700}
+#panel{position:fixed;top:0;right:0;width:58%;height:100%;overflow:auto;background:#fff;box-shadow:-6px 0 18px rgba(0,0,0,.18);z-index:300;transform:translateX(102%);transition:transform .18s;border-left:3px solid #B8892E}
+#panel.open{transform:none}
+#panel .ph{position:sticky;top:0;background:#fff;z-index:2;border-bottom:2px solid #1f2a24;display:flex;align-items:center;gap:8px;padding:10px 14px}
+#panelClose{margin-left:auto;background:#1f2a24;color:#fff;border:0;border-radius:6px;padding:5px 10px;cursor:pointer;font-family:inherit}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>경험여정 <b>v11</b> — 통합 (칸 클릭=워크플로우 · 하단=아키텍처 도감)</h1>
+  <div class="sub">정본 = gz_creed·journey_phase·journey_zone·code_registry(v_zone_code)·zone_link (수정은 행 UPDATE, 이 화면은 자동 추종) · 2026-08-09 원훈·코드 결선 반영 · 표기는 공식 구역명(약자 비표시) · 근거 노트 #2463~#2466 · #3193 요청2(국면축 전환 2026-08-06)</div>
+</div>
+<div class="legend" id="numsum" style="font-weight:600"></div>
+<div id="loading" class="loading">라이브 데이터 불러오는 중…</div>
+<div id="err" class="err"></div>
+<div class="jnlayout">
+<nav class="jntabs" id="jntabs">
+<button class="on" data-pg="pg-struct" onclick="jnTab('pg-struct',this)">G-ZONE 구조</button>
+<button data-pg="pg-journey" onclick="jnTab('pg-journey',this)">경험여정</button>
+
+<button data-pg="pg-asset" onclick="jnTab('pg-asset',this)">자산·아키텍처</button>
+<button data-pg="pg-rnd" onclick="jnTab('pg-rnd',this);renderRnd()">정부과제</button>
+<button data-pg="pg-rnd2" onclick="jnTab('pg-rnd2',this);renderRnd2()">정부과제 2</button>
+<button data-pg="pg-org" onclick="jnTab('pg-org',this);renderOrg()">오거나이저</button>
+<button data-pg="pg-bizc" onclick="jnTab('pg-bizc',this);renderJeolgi()">사업계획 B2C</button>
+<button data-pg="pg-bizb" onclick="jnTab('pg-bizb',this)">사업계획 B2B</button>
+<button data-pg="pg-notes" onclick="jnTab('pg-notes',this)">연구노트</button>
+<button data-pg="pg-axes" onclick="jnTab('pg-axes',this);renderAxes()">판독 현황</button>
+<span class="sp"></span>
+<button data-pg="pg-mock2" onclick="jnTab('pg-mock2',this);renderMock2()">목업</button>
+<button data-pg="pg-refs" onclick="jnTab('pg-refs',this);renderRefs()">📖 참고문헌</button>
+</nav>
+<div class="jnpage">
+<section id="pg-struct" class="jnsec on"><div id="zonemap" style="display:none;margin:10px 0 16px"></div>
+</section>
+<section id="pg-asset" class="jnsec"><div id="assetwrap"></div><div class="hero" style="padding:6px 0"><h1 style="font-size:15px">아키텍처 도감 — 자산의 구조화</h1><div class="sub">가치사슬 정본 카드 (구 아키텍처 탭 흡수, 2026-08-13)</div></div><div id="archCards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:8px 0"></div><div id="archView" style="margin:8px 0 30px;border:1px solid var(--line);border-radius:12px;background:var(--panel);display:none;padding:10px"></div></section>
+<section id="pg-notes" class="jnsec"><div id="notestat"></div></section>
+<section id="pg-journey" class="jnsec">
+  <div class="legend">
+  <span class="k"><span class="sw" style="background:#123324"></span>3분할채움</span>
+  <span class="k"><span class="sw" style="background:var(--cell);border:1px solid var(--line)"></span>이름확정</span>
+  <span class="k"><span class="b main">주N</span> 주작업 링크 수</span>
+  <span class="k"><span class="b todo">설계</span> 오프라인 설계 대상 포함</span>
+  <span class="k" style="flex-basis:100%;margin-top:4px;color:var(--dim)">층 칩(연구노트 편수) — <span style="background:#fdf6e3;color:#8a6d1f;border-radius:6px;padding:1px 7px;font-weight:800;margin-right:4px;white-space:nowrap">A 원훈</span><span style="background:#fdeaea;color:#a63232;border-radius:6px;padding:1px 7px;font-weight:800;margin-right:4px;white-space:nowrap">B 오프라인</span><span style="background:#e7eeff;color:#1d4ed8;border-radius:6px;padding:1px 7px;font-weight:800;margin-right:4px;white-space:nowrap">C 온라인 G-MAP</span><span style="background:#f6ebfd;color:#9333ea;border-radius:6px;padding:1px 7px;font-weight:800;margin-right:4px;white-space:nowrap">D 온라인 기타</span><span style="background:#dcfce7;color:#166534;border-radius:6px;padding:1px 7px;font-weight:800;margin-right:4px;white-space:nowrap">E 워크플로우</span><span style="background:#eef7e0;color:#4d7c0f;border-radius:6px;padding:1px 7px;font-weight:800;margin-right:4px;white-space:nowrap">F 자산</span> 같은 노트가 두 층이면 양쪽 합산 · 「노트N」=칸 전체, 층 칩 합=그중 층 기입분 · <b>칸을 클릭하면 하단 상세가 B / C·D / E 내용으로 열림</b></span>
+</div>
+<div class="gridwrap" id="gridwrap" style="display:none"><table id="grid"></table></div>
+<div class="gridwrap" id="numwrap" style="display:none;margin-top:14px"><h2 style="font-size:15px;margin:0 0 6px">번호 체계 지도 — 층 안에 사는 번호 / 층을 가로지르는 번호</h2><table id="numtable"></table></div>
+<div class="panel" id="panel">
+  <div class="ph"><span class="code" id="p-code"></span><h2 id="p-name"></h2><span class="st" id="p-st"></span><button id="panelClose" onclick="closePanel()">✕ 닫기 (ESC)</button></div>
+  <div id="p-exp" style="display:none;padding:12px 16px;border-bottom:1px solid var(--line)"><div style="border:1px solid #9fd7bd;background:#f2faf6;border-radius:9px;padding:9px 12px;margin-bottom:7px"><div style="font-size:11px;font-weight:800;color:#0f6e56;margin-bottom:3px">최고의 경험</div><p id="p-goal" style="font-size:13px;line-height:1.65;white-space:pre-wrap"></p></div><div style="border:1px solid #f0b9a4;background:#fdf3ee;border-radius:9px;padding:9px 12px;margin-bottom:7px"><div style="font-size:11px;font-weight:800;color:#993c1d;margin-bottom:3px">걸림돌 (억제압력)</div><p id="p-block" style="font-size:13px;line-height:1.65;white-space:pre-wrap"></p></div><button id="p-expbtn" class="more" onclick="pExpToggle()">수치 보기 ▾</button><div id="p-expmore" style="display:none;margin-top:7px"><div id="p-statw" style="display:none;border:1px solid #cfd8e3;background:#f5f8fb;border-radius:9px;padding:9px 12px;margin-bottom:7px"><div style="font-size:11px;font-weight:800;color:#1d4ed8;margin-bottom:3px">실측 수치</div><p id="p-stats" style="font-size:12.5px;line-height:1.65;white-space:pre-wrap"></p></div><div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:2px">촉진압력 (미는 힘)</div><p id="p-boost" style="font-size:12.5px;line-height:1.6;white-space:pre-wrap;margin-bottom:6px"></p><div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:2px">개입 (설계·장치)</div><p id="p-int" style="font-size:12.5px;line-height:1.6;white-space:pre-wrap"></p></div></div>
+  <div class="cols">
+    <div class="col"><h3 style="color:#a63232">B · 오프라인 <span style="font-weight:400;font-size:10px;color:var(--dim)">사람이 직접 하는 일</span></h3><p id="p-off"></p></div>
+    <div class="col"><h3 style="color:#1d4ed8">C·D · 온라인 <span style="font-weight:400;font-size:10px;color:var(--dim)">G-MAP+기타 (미분할)</span></h3><p id="p-on"></p></div>
+    <div class="col"><h3 style="color:#166534">E · 워크플로우 <span style="font-weight:400;font-size:10px;color:var(--dim)">절차·규칙·자동화</span></h3><p id="p-sys"></p></div>
+  </div>
+  <div class="links"><h3>배속 화면·데이터·매뉴얼 (zone_link)</h3><div id="p-links"></div>
+  <div class="ph2" style="margin-top:12px;font-size:12px;font-weight:800;color:var(--ink)">이 칸의 연구노트 <span id="p-ncnt" style="font-weight:600;color:var(--dim)"></span></div>
+  <div id="p-notes" style="margin-top:5px"></div></div>
+  <div class="links"><h3>워크플로우 (zone_wf · zone_step · zone_check)</h3><div id="p-wf"><span style="color:var(--dim);font-size:12px">칸을 선택하면 이 구역의 절차·체크가 표시됩니다</span></div></div>
+  <div class="items"><h3>구역 내 코드 (v_zone_code · 원훈·채널·층·표칼럼)</h3><div id="p-items"></div><button class="more" id="p-more" style="display:none">더 보기</button></div>
+</div>
+</section>
+<section id="pg-bizc" class="jnsec"><div class="bizwrap" id="bizc" style="display:none"></div></section>
+<section id="pg-bizb" class="jnsec"><div class="bizwrap" id="bizb" style="display:none"></div></section>
+<section id="pg-rnd" class="jnsec"><div id="rndbox"></div></section><section id="pg-rnd2" class="jnsec"><div id="rnd2box"></div></section><section id="pg-org" class="jnsec"><div id="orgbox"></div></section><section id="pg-axes" class="jnsec"><div id="axesbox"></div></section>
+<section id="pg-mock" class="jnsec"></section>
+<section id="pg-mock2" class="jnsec"><div id="mock2box"></div></section>
+<section id="pg-refs" class="jnsec"><div id="refsbox" style="padding:14px 18px"></div></section>
+</div>
+</div>
+<script>
+const GZ='https://hbsbrhgmofxvzgrvkkpg.supabase.co';
+const K='sb_publishable_t34zB9x3B7wkm4SqVGpJng_VJfZ3BdH';
+function gzJwt(){var w=window;for(var i=0;i<6;i++){try{if(w.__GZ_JWT)return w.__GZ_JWT;var s=JSON.parse(w.sessionStorage.getItem('gz_session')||'null');if(s&&s.jwt)return s.jwt;}catch(_){}if(!w.parent||w.parent===w)break;w=w.parent;}return null;}
+/* 2026-10-01 anon SELECT 회수(8374) 대응: 로그인 JWT로 조회 */
+const H={apikey:K, get Authorization(){return 'Bearer '+(gzJwt()||K);}};
+const LANE_ORDER=['S','P','N','C','D','H'];
+let ZONES=[], LINKS=[], PHASES=[], STATS=[], NUMS=[], ITEMS={}, CUR=null, SHOWN=0, LYR={};
+function statOf(zc){var s=STATS.filter(function(x){return x.zone_code===zc;})[0];return s||{codes:0,notes:0,notes_zoned:0};}
+function creedOf(pn){var p=PHASES.filter(function(x){return x.phase_no===pn;})[0];return (p&&p.creeds&&p.creeds.length)?p.creeds.join('·'):'';}
+
+async function jf(path){
+  const r=await fetch(GZ+'/rest/v1/'+path,{headers:H});
+  if(!r.ok) throw new Error(path+' HTTP '+r.status);
+  return r.json();
+}
+function lvc(n){return {1:'#E8E7E1',2:'#8FDCC6',3:'#378ADD',4:'#111111'}[n]||null;}
+function lvseg(v){var c=lvc(v);return '<span class="lvs" style="'+(c?('background:'+c+(v<=1?';box-shadow:inset 0 0 0 1px #c7c4ba':'')):'border:1px dashed #9aa4b2')+'"></span>';}
+function lvband(z){var a=z.auto_level_now,b=z.auto_level_goal;if(!a&&!b)return '';
+ var dot=function(v){var c=lvc(v);return c?'<span class="lvd" style="background:'+c+(v<=1?';box-shadow:inset 0 0 0 1px #c7c4ba':'')+'"></span>':'<span class="lvd" style="border:1px dashed #9aa4b2"></span>';};
+ return '<span class="lvb" title="목표=설계초안 · 현재=객체 실사값">'
+ +'<span class="lvp">목표레벨: '+dot(b)+'<b>'+(b||'?')+'</b></span>'
+ +'<span class="lvp">현재레벨: '+dot(a)+'<b>'+(a||'미실사')+'</b></span>'
+ +'</span>';}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+async function boot(){
+  try{
+    var _LYR;
+    [ZONES, LINKS, PHASES, STATS, NUMS, _LYR] = await Promise.all([
+      jf('journey_zone?select=zone_code,lane,lane_kr,stage_no,phase_no,phase_name,zone_name,label_kr,desc_online,desc_offline,desc_system,desc_online_etc,goal_behavior,press_block,press_boost,intervention,exp_stats,status,auto_level_now,auto_level_goal&order=lane,phase_no,stage_no'),
+      jf('zone_link?select=zone_code,link_type,target,role&order=zone_code,link_type'),
+      jf('journey_phase?select=phase_no,phase_name,creeds&order=phase_no'),
+      jf('v_zone_stat?select=zone_code,official_name,grid_no,codes,notes,notes_zoned&order=grid_no'),
+      jf('v_num_system?select=sort,grp,zone,sys,cnt,sample&order=sort'),
+      jf('research_notes?select=sub_categories,categories&or=(categories.cs.{A-ZONE},categories.cs.{B-ZONE},categories.cs.{C-ZONE},categories.cs.{D-ZONE},categories.cs.{E-ZONE},categories.cs.{F-ZONE})&limit=2000')
+    ]);
+    LYR={}; (_LYR||[]).forEach(function(n){
+      var zs=n.sub_categories||[], cs=(n.categories||[]).filter(function(c){return /^[A-F]-ZONE$/.test(c);});
+      zs.forEach(function(z){ var k=String(z); LYR[k]=LYR[k]||{};
+        cs.forEach(function(c){ var L=c.charAt(0); LYR[k][L]=(LYR[k][L]||0)+1; }); });
+    });
+    window.LYR=LYR;
+    window.STATS=STATS; window.NUMS=NUMS;
+    document.getElementById('loading').style.display='none';
+    (function(){var tc=0,tn=0,tz=0;STATS.forEach(function(s){tc+=s.codes;tn+=s.notes;tz+=s.notes_zoned;});var el=document.getElementById('numsum');if(el)el.textContent='번호 체계 — 격자 '+ZONES.length+'칸 · 코드 결선 '+tc+'쌍 · 연구노트 '+tn+'건 · 그중 ZONE 기입 '+tz+'건 '+'| A 원훈 6 · B 오프라인 · C 온라인 G-MAP · D 온라인 기타 · E 워크플로우 · F 자산';})();
+  (function(){
+  
+function nv(z,s){var r=NUMS.filter(function(x){return x.zone===z&&x.sys===s;})[0];return r?(r.cnt||0).toLocaleString():'0';}
+  function box(bg,bd,fg,tt,l1,l2){return '<div style="background:'+bg+';border:1px solid '+bd+';color:'+fg+';border-radius:10px;padding:10px 12px">'
+    +'<div style="font-weight:800;font-size:13.5px;margin-bottom:4px">'+tt+'</div>'
+    +'<div style="font-size:11.5px;line-height:1.7;opacity:.9">'+l1+'</div>'
+    +'<div style="font-size:11.5px;line-height:1.7;opacity:.92">'+l2+'</div></div>';}
+  var ar='<div style="text-align:center;font-size:16px;opacity:.5;margin:6px 0">&#8595;</div>';
+  var h='';
+  h+=box('#fdf6e3','#d4a017','#6b4c00','A-ZONE &middot; 원훈 &mdash; 왜 하는가',
+      '사랑이 뿌리 &middot; 공감이 순환 조건 &middot; 최고 재미 열정 신뢰는 사랑의 표현 &middot; 헌장 6조',
+      '평가 &mdash; ODI 기회 점수 &middot; 서비스 이익 사슬 상관(교사 만족&harr;학생 유지)');
+  h+=ar;
+  h+='<div style="background:#fafafb;border:1px solid #d7dae0;border-radius:12px;padding:12px;color:#333840">'
+   +'<div style="font-weight:800;font-size:14px">경험여정 76칸 &mdash; 언제 누가, 그릇</div>'
+   +'<div style="font-size:11.5px;opacity:.8;margin:2px 0 10px">국면 11 &times; 주체 6 &middot; 국면마다 원훈이 배정되어 그 칸의 목표값이 됨</div>'
+   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'
+   +box('#fdecec','#d98080','#8a2424','B-ZONE &middot; 오프라인','사람이 하는 활동 &middot; 매뉴얼 결선 25행','평가 &mdash; SLA 준수율 &middot; 리드타임 &middot; CES')
+   +box('#e9f1fb','#7aa8d8','#14406e','C-ZONE &middot; 온라인 G-MAP','교사&middot;운영이 쓰는 화면 &middot; 화면 층 '+nv('C-ZONE · 온라인 G-MAP','asset_key'),'평가 &mdash; 채택률 &middot; 입력 완결률 &middot; 재작업률')
+   +box('#fbeaf3','#d488b0','#7a2450','D-ZONE &middot; 온라인 기타','카톡&middot;네이버&middot;학생 페이지 &middot; 전용 번호 없음','평가 &mdash; 퍼널 전환율 &middot; 열람률 &middot; CES')
+   +box('#e7f4ec','#5f9e80','#12503a','E-ZONE &middot; 워크플로우','흐름 '+nv('E-ZONE · 워크플로우','wf_key')+' &rarr; 단계 '+nv('E-ZONE · 워크플로우','단계 step_no')+' &rarr; 체크 '+nv('E-ZONE · 워크플로우','체크 check_no')+' &middot; 데이터 결선 45행','평가 &mdash; 체크 준수율 &middot; 자동화 레벨 &middot; 결측률')
+   +'</div></div>';
+  h+=ar;
+  h+=box('#eff7e6','#8ab861','#33591a','F-ZONE &middot; 자산 &mdash; 절차가 돌면 남는 실물',
+      '뿌리 works.catalog_code '+nv('F-ZONE · 자산','catalog_code 작품')+' &middot; 교안 '+nv('F-ZONE · 자산','catalog_code 교안')+' &middot; klea_p '+nv('F-ZONE · 자산','catalog_code 문항P')+' &middot; 파일 '+nv('F-ZONE · 자산','파일 id(번호 없음)'),
+      '평가 &mdash; 재사용률 &middot; 적중률 &middot; 표준화 이득 &middot; 효과크기 d');
+  h+='<div style="font-size:12px;margin:12px 0 6px;opacity:.85">A~F 전체를 가로지르는 둘 &mdash; 층이 아님</div>'
+   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'
+   +box('#f5f5f7','#c9cdd4','#333840','코드 '+nv('활동 코드','code — 어디에 쌓일 것인가')+' &mdash; 앞으로','어디에 쌓일 것인가 &middot; 표 '+nv('활동 코드','표 지정')+' &middot; 칼럼 '+nv('활동 코드','칼럼 지정(줄표 제외)'),'')
+   +box('#f5f5f7','#c9cdd4','#333840','연구노트 '+nv('연구노트','id — 왜 그렇게 정했는가')+' &mdash; 뒤로','왜 그렇게 정했는가 &middot; 노트끼리 결선 '+nv('연구노트','노트끼리 결선')+' &middot; ZONE 기입 '+nv('연구노트','ZONE 기입'),'')
+   +'</div>'
+   +'<div style="font-size:11.5px;margin-top:8px;opacity:.75">진단 입구 2종은 층 소속이 아님 &mdash; 코호트 리텐션 곡선 &middot; 헬스 스코어</div>';
+  var el=document.getElementById('zonemap');if(el){el.innerHTML=h;el.style.display='';}
+})();
+  renderGrid();
+  renderAsset();
+  renderNoteStat();
+  (function(){var h='<tr><th>구분</th><th>층 · 축</th><th>번호 체계</th><th>개수</th><th>형식 예</th></tr>';NUMS.forEach(function(n){h+='<tr><td>'+esc(n.grp)+'</td><td><b>'+esc(n.zone)+'</b></td><td>'+esc(n.sys)+'</td><td style="text-align:right;font-weight:700">'+(n.cnt||0).toLocaleString()+'</td><td style="color:var(--dim)">'+esc(n.sample)+'</td></tr>';});var t=document.getElementById('numtable');if(t){t.innerHTML=h;document.getElementById('numwrap').style.display='';}})();
+  }catch(e){
+    document.getElementById('loading').style.display='none';
+    const el=document.getElementById('err');
+    el.style.display='block';
+    el.textContent='데이터 로드 실패: '+e.message+' — 네트워크 또는 권한 확인.';
+  }
+}
+function zlinks(zc){return LINKS.filter(l=>l.zone_code===zc);}
+function renderGrid(){
+  const maxPhase=Math.max(...ZONES.map(z=>z.phase_no||0));
+  const phName={};
+  ZONES.forEach(z=>{if(z.phase_no&&z.phase_name&&!phName[z.phase_no])phName[z.phase_no]=z.phase_name;});
+  ZONES.forEach(function(z){ var s=STATS.filter(function(x){return x.zone_code===z.zone_code;})[0]; if(s) z.official_name=s.official_name; });
+  const byLane={};
+  ZONES.forEach(z=>{
+    const l=byLane[z.lane]=byLane[z.lane]||{};
+    (l[z.phase_no]=l[z.phase_no]||[]).push(z);
+  });
+  let html='<tr><th class="lane">레인</th>';
+  for(let n=1;n<=maxPhase;n++) html+='<th id="ph-'+n+'" title="'+esc(phName[n]||'')+'">'+n+'<br><span style="font-weight:400;color:var(--dim);font-size:10px">'+esc(phName[n]||'')+'</span><br><span style="font-weight:700;color:#9a6b00;font-size:10px">'+esc(creedOf(n))+'</span></th>';
+  html+='</tr>';
+  LANE_ORDER.forEach(l=>{
+    if(!byLane[l])return;
+    const first=(Object.values(byLane[l])[0]||[])[0]||{};
+    const kr=first.lane_kr||l;
+    html+='<tr><th class="lane">'+esc(kr)+'<br><span style="color:var(--dim);font-weight:400">'+l+'</span></th>';
+    for(let n=1;n<=maxPhase;n++){
+      const zs=byLane[l][n];
+      if(!zs||!zs.length){html+='<td class="empty"></td>';continue;}
+      zs.sort((a,b)=>(a.stage_no||0)-(b.stage_no||0));
+      html+='<td>'+zs.map(z=>{
+        const ls=zlinks(z.zone_code);
+        const mains=ls.filter(x=>x.role==='주작업').length;
+        const todo=(z.desc_offline||'').includes('설계 대상');
+        const filled=z.status==='3분할채움'||z.status==='확정';
+        return '<button class="zc" data-z="'+z.zone_code+'" style="'+(filled?'background:#e7f4ec;':'')+'">'
+        +''
+        +'<span class="nm">'+esc(z.zone_name||'(이름 미정)')+'</span>'
+        +'<span class="badges">'
+        +(mains?'<span class="b main">주'+mains+'</span>':'')
+        +(ls.length?'<span class="b">링크'+ls.length+'</span>':'')
+        +(z.status==='확정'?'<span class="b done">확정</span>':(filled?'<span class="b done">3분할</span>':''))
+        +(todo?'<span class="b todo">설계</span>':'')
+        +(function(){if(!z.goal_behavior&&!z.press_block)return '';var t=function(s,n){s=String(s||'').split(String.fromCharCode(10))[0].replace(/^· /,'');return s.length>n?s.slice(0,n)+'\u2026':s;};var h='';if(z.goal_behavior)h+='<span title="'+esc(z.goal_behavior)+'" style="display:block;flex:0 0 100%;margin-top:3px;font-size:10.5px;line-height:1.45;color:#0f6e56;background:#eef9f3;border:1px solid #cdebdb;border-radius:6px;padding:2px 6px;text-align:left;white-space:normal">'+esc(t(z.goal_behavior,46))+'</span>';if(z.press_block)h+='<span title="'+esc(z.press_block)+'" style="display:block;flex:0 0 100%;margin-top:2px;font-size:10.5px;line-height:1.45;color:#993c1d;background:#fdf3ee;border:1px solid #f3d6c8;border-radius:6px;padding:2px 6px;text-align:left;white-space:normal">'+esc(t(z.press_block,42))+'</span>';return h;})()
+        +(function(){var st=statOf(z.zone_code);var s='<span class="b" style="background:#ede9fe;color:#5b21b6">코드'+st.codes+'</span>'+'<span class="b" style="background:#e0f2fe;color:#075985">노트'+st.notes+'</span>';
+          var LC={A:'#8a6d1f',B:'#a63232',C:'#1d4ed8',D:'#9333ea',E:'#166534',F:'#4d7c0f'};
+          var LB={A:'#fdf6e3',B:'#fdeaea',C:'#e7eeff',D:'#f6ebfd',E:'#dcfce7',F:'#eef7e0'};
+          var m=(LYR&&LYR[z.official_name||''])||{};var DF={B:!!z.desc_offline,C:!!z.desc_online,D:!!z.desc_online_etc,E:!!z.desc_system};['A','F'].forEach(function(L){ if(m[L]) s+='<span class="b" style="background:'+LB[L]+';color:'+LC[L]+';font-weight:800" title="'+({A:'원훈 — 왜 하는가',F:'자산 — 남는 실물'}[L])+' · 연구노트 '+m[L]+'편">'+L+m[L]+'</span>'; });s+='<span style="display:block;margin-top:3px">';['B','C','D','E'].forEach(function(L){ var n=m[L]||0, on=(n>0||DF[L]); var nm={B:'오프라인',C:'온라인 G-MAP',D:'온라인 기타',E:'워크플로우'}[L]; s+='<span class="lz" data-z="'+z.zone_code+'" data-f="'+L+'" title="'+nm+' — 연구노트 '+n+'편'+(DF[L]?' · 내용 채움':' · 내용 미채움')+' · 클릭=하단 상세" style="cursor:pointer;display:inline-block;border-radius:6px;padding:1px 6px;margin:1px 3px 0 0;font-weight:800;font-size:10.5px;'+(on?('background:'+LB[L]+';color:'+LC[L]+';border:1px '+(DF[L]?'solid':'dashed')+' '+LC[L]):'background:#f1f3f5;color:#9aa3ad;border:1px dashed #d5dae0')+'">'+L+n+'</span>';});s+='</span>';
+          return s;})()
+        +'</span>'+lvband(z)+'</button>';
+      }).join('')+'</td>';
+    }
+    html+='</tr>';
+  });
+  const g=document.getElementById('grid');
+  g.innerHTML=html;
+  document.getElementById('gridwrap').style.display='block';
+  if(!document.getElementById('lvlegend')){var lg=document.createElement('div');lg.id='lvlegend';
+   lg.innerHTML='자동화 레벨 띠: 현재→목표 · <span style="color:#b3b0a6">■1 수동</span> <span style="color:#2fae88">■2 스크립트</span> <span style="color:#378ADD">■3 자동</span> <span style="color:#111">■4 강제</span> · 점선=미실사/미설정 (현재=객체 실사값, 목표=설계 초안)';
+   document.getElementById('gridwrap').prepend(lg);}
+  g.querySelectorAll('.zc').forEach(b=>b.addEventListener('click',()=>openZone(b.dataset.z)));
+  g.querySelectorAll('.lz').forEach(c=>c.addEventListener('click',ev=>{ev.stopPropagation();openZone(c.dataset.z,c.dataset.f);}));
+}
+function markTodo(t){
+  return esc(t).replace(/미정\(설계 대상[^)]*\)/g, m=>'<span class="todo-mark">'+m+'</span>');
+}
+function closePanel(){document.getElementById('panel').classList.remove('open');document.querySelectorAll('.zc.on').forEach(b=>b.classList.remove('on'));}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel();});
+async function openZone(zc,focusF){ document.getElementById('panel').classList.add('open');
+  CUR=zc; SHOWN=8; window.__FZ=focusF||null;
+  if(focusF){ ZN_OPEN[zc]=ZN_OPEN[zc]||{}; ZN_OPEN[zc][focusF]=true; }
+  document.querySelectorAll('.zc').forEach(b=>b.classList.toggle('on',b.dataset.z===zc));
+  const z=ZONES.find(x=>x.zone_code===zc);
+  document.getElementById('p-code').textContent=(z.label_kr||((z.lane_kr||z.lane)+' '+(z.phase_no||'')+' '+(z.zone_name||'')));
+  document.getElementById('p-name').textContent=z.zone_name||'(이름 미정)';
+  document.getElementById('p-st').textContent=z.status;
+  const setP=(id,v)=>{const el=document.getElementById(id); if(v){el.innerHTML=markTodo(v);el.classList.remove('none');}else{el.textContent='(미채움 — 판독 대기)';el.classList.add('none');}};
+  setP('p-on',z.desc_online); setP('p-off',z.desc_offline); setP('p-sys',z.desc_system);
+  (function(){var ge=document.getElementById('p-exp');if(!ge)return;var has=(z.goal_behavior||z.press_block);if(!has){ge.style.display='none';return;}ge.style.display='block';document.getElementById('p-goal').textContent=z.goal_behavior||'(미기입)';document.getElementById('p-block').textContent=z.press_block||'(미기입)';document.getElementById('p-boost').textContent=z.press_boost||'(미기입)';document.getElementById('p-int').textContent=z.intervention||'(미기입)';var sw=document.getElementById('p-statw');if(sw){if(z.exp_stats){sw.style.display='block';document.getElementById('p-stats').textContent=z.exp_stats;}else{sw.style.display='none';}}var pm=document.getElementById('p-expmore');if(pm)pm.style.display='none';var pb=document.getElementById('p-expbtn');if(pb)pb.textContent='수치 보기 ▾';})();
+  (function(){var on=(z.official_name||'').indexOf('70(')===0||(z.official_name||'').indexOf('1(')===0;var old=document.getElementById('jg-link');if(old)old.remove();if(on){var pn=document.getElementById('p-notes');if(pn){var d=document.createElement('div');d.id='jg-link';d.innerHTML='<span style="cursor:pointer;color:#7B3A72;font-weight:800;font-size:11.5px" onclick="openJeolgi()">▶ 절기 모집 캘린더 (이 칸의 시간 지도)</span>';pn.parentElement.insertBefore(d,pn);}}})();
+  (function(){var mapF={B:'p-off',C:'p-on',D:'p-on',E:'p-sys'};['p-on','p-off','p-sys'].forEach(function(i){var e=document.getElementById(i);if(e&&e.parentElement)e.parentElement.style.outline='';});var t=window.__FZ&&mapF[window.__FZ];if(t){var e=document.getElementById(t);if(e&&e.parentElement){e.parentElement.style.outline='2px solid '+({B:'#a63232',C:'#1d4ed8',D:'#9333ea',E:'#166534'}[window.__FZ]);e.parentElement.style.borderRadius='8px';}}})();
+  const ls=zlinks(zc);
+  const order={'주작업':0,'참고':1,'이력':2};
+  ls.sort((a,b)=>(order[a.role]??9)-(order[b.role]??9));
+  document.getElementById('p-links').innerHTML = ls.length
+    ? ls.map(l=>'<div class="lrow"><span class="rt '+esc(l.role)+'">'+esc(l.role)+'</span><span class="lt">'+esc(l.link_type)+'</span><span>'+esc(l.target)+'</span></div>').join('')
+    : '<div class="lrow" style="color:var(--dim)">배속 링크 없음 — 판독으로 증설</div>';
+  document.getElementById('panel').classList.add('on');
+  loadWf(zc);
+  loadZoneNotes(z.official_name||'', zc);
+  if(!ITEMS[zc]){
+    try{
+      ITEMS[zc]=await jf('v_zone_code?select=code,name_kr,entity_kind,creed,channel,blueprint_layer,physical_table,physical_column,stage_name&zone_code=eq.'+encodeURIComponent(zc)+'&order=code&limit=400');
+    }catch(e){ITEMS[zc]=[{name_kr:'항목 로드 실패: '+e.message,entity_kind:'',code:''}];}
+  }
+  renderItems();
+  document.getElementById('panel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+var ZN_CACHE={}, ZN_OPEN={};
+var FLOOR_META={
+ A:{n:'A 원훈',d:'왜 하는가 — 가치·정체성을 정한 기록',c:'#8a6d1f',bg:'#fdf6e3'},
+ B:{n:'B 오프라인',d:'사람이 직접 손으로 하는 일',c:'#a63232',bg:'#fdeaea'},
+ C:{n:'C 온라인 G-MAP',d:'우리 화면에서 하는 일 — 만들고 고친 기록',c:'#1d4ed8',bg:'#e7eeff'},
+ D:{n:'D 온라인 기타',d:'카톡·네이버 등 바깥 채널에서 하는 일',c:'#9333ea',bg:'#f6ebfd'},
+ E:{n:'E 워크플로우',d:'일하는 절차와 규칙을 정하고 지키게 만든 기록',c:'#166534',bg:'#dcfce7'},
+ F:{n:'F 자산',d:'일이 끝나고 남는 실물 — 대장·번호·문서',c:'#4d7c0f',bg:'#eef7e0'}
+};
+function znToggle(zc,f){ ZN_OPEN[zc]=ZN_OPEN[zc]||{}; ZN_OPEN[zc][f]=!ZN_OPEN[zc][f]; znRender(zc); }
+window.znToggle=znToggle;
+function znRender(zc){
+  var el=document.getElementById('p-notes'), cn=document.getElementById('p-ncnt');
+  var A=ZN_CACHE[zc]||[];
+  if(cn) cn.textContent='— 전체 '+A.length+'편';
+  if(!A.length){ el.innerHTML='<div style="color:var(--dim);font-size:11.5px">이 칸에 기입된 연구노트 없음 — 판독 대기</div>'; return; }
+  var G={}, none=[];
+  A.forEach(function(x){ var f=(x.floor||'').charAt(0);
+    if(FLOOR_META[f]){ (G[f]=G[f]||[]).push(x); } else none.push(x); });
+  var order=['A','B','C','D','E','F'].filter(function(f){return G[f];});
+  var line=order.map(function(f){var M=FLOOR_META[f];return '<b style="color:'+M.c+'">'+M.n.slice(2)+' '+G[f].length+'편</b>';}).join(' · ');
+  var h='<div style="font-size:12px;line-height:1.6;background:#f7f9fb;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:7px">'+
+    '<b>이 칸 한눈에</b> — 여기에 남은 기록은 '+line+(none.length?(' · <span style="color:var(--dim)">층 미기입 '+none.length+'편</span>'):'')+'입니다.</div>';
+  order.forEach(function(f){
+    var M=FLOOR_META[f], arr=G[f], open=(ZN_OPEN[zc]&&ZN_OPEN[zc][f]);
+    var show=open?arr.length:Math.min(4,arr.length);
+    h+='<div id="flbox-'+f+'" style="border:1px solid '+M.c+'22;border-left:4px solid '+M.c+';border-radius:7px;margin-bottom:6px;overflow:hidden">'+
+       '<div style="background:'+M.bg+';padding:6px 9px">'+
+       '<span style="color:'+M.c+';font-weight:800;font-size:12px">'+M.n+' · '+arr.length+'편</span>'+
+       '<div style="font-size:11px;color:#5b6675;margin-top:1px">'+M.d+'</div></div>';
+    arr.slice(0,show).forEach(function(x){
+      h+='<div style="padding:5px 9px;border-top:1px solid #f0f3f6;font-size:11.5px;line-height:1.45">'+
+         '<span style="color:var(--dim)">'+esc((x.note_date||'').slice(2))+' #'+x.note_id+'</span>'+
+         (x.parent_note_id?(' <span style="color:#94620f">→#'+x.parent_note_id+'</span>'):'')+
+         '<br>'+esc(x.title)+'</div>';});
+    if(arr.length>4) h+='<div style="padding:5px 9px;border-top:1px solid #f0f3f6"><button onclick="znToggle(\''+zc+'\',\''+f+'\')" style="border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 9px;font-size:11px;cursor:pointer;font-family:inherit">'+(open?'접기':'나머지 '+(arr.length-4)+'편 보기')+'</button></div>';
+    h+='</div>';});
+  if(none.length) h+='<div style="font-size:11px;color:var(--dim);margin-top:3px">층 미기입 '+none.length+'편 — 격자에는 배정됐으나 6층 분류 전. 판독으로 채운다.</div>';
+  el.innerHTML=h;
+  if(window.__FZ){var fb=document.getElementById('flbox-'+window.__FZ); if(fb) setTimeout(function(){fb.scrollIntoView({behavior:'smooth',block:'center'});},200);}
+}
+async function loadZoneNotes(official, zc){
+  var el=document.getElementById('p-notes');
+  if(!el) return;
+  el.innerHTML='<div style="color:var(--dim);font-size:11.5px">불러오는 중…</div>';
+  try{
+    if(!ZN_CACHE[zc]){
+      if(!official){ ZN_CACHE[zc]=[]; }
+      else {
+        var ZQ='v_zone_notes?select=note_id,title,note_date,floor,parent_note_id,note_type,room_code&official_name=eq.'+encodeURIComponent(official)+'&order=note_date.desc,note_id.desc';
+        var acc=[], off=0, part;
+        for(var g=0; g<20; g++){
+          part = await jf(ZQ+'&limit=1000&offset='+off);
+          acc = acc.concat(part||[]);
+          if(!part || part.length<1000) break;
+          off += 1000;
+        }
+        ZN_CACHE[zc]=acc;
+      }
+    }
+    znRender(zc);
+  }catch(e){ el.innerHTML='<div style="color:#c0392b;font-size:11.5px">노트 로드 실패: '+esc(e.message)+'</div>'; }
+}
+function renderItems(){
+  const arr=ITEMS[CUR]||[];
+  const el=document.getElementById('p-items');
+  el.innerHTML=arr.slice(0,SHOWN).map(function(it){var ch={ON:'온',OFF:'오프',MIX:'믹스',ON_X:'온',ON_G:'온'}[it.channel]||'';var tbl=(it.physical_table||'')+(it.physical_column?('.'+it.physical_column):'');return '<div class="irow"><b>'+esc(it.code||'')+'</b> '+esc(it.name_kr)+'<br><span style="color:var(--dim);font-size:11px">'+(it.creed?('<b style=\'color:#9a6b00\'>'+esc(it.creed)+'</b> · '):'')+esc(it.entity_kind||'')+(ch?' · '+ch:'')+(it.blueprint_layer?' · '+esc(it.blueprint_layer):'')+(tbl?' · '+esc(tbl):'')+'</span></div>';}).join('')||'<div class="irow">항목 없음</div>';
+  const more=document.getElementById('p-more');
+  if(arr.length>SHOWN){more.style.display='inline-block';more.textContent='더 보기 ('+(arr.length-SHOWN)+')';}
+  else more.style.display='none';
+}
+document.getElementById('p-more').addEventListener('click',()=>{SHOWN+=12;renderItems();});
+
+async function loadWf(zc){
+  const el=document.getElementById('p-wf');
+  el.innerHTML='<span style="color:var(--dim);font-size:12px">불러오는 중…</span>';
+  try{
+    const [wfs,steps,checks]=await Promise.all([
+      jf('zone_wf?select=wf_key,wf_name,actor&zone_code=eq.'+zc+'&order=wf_key'),
+      jf('zone_step?select=flow_key,step_no,actor,action,channel&zone_code=eq.'+zc+'&order=flow_key,step_no'),
+      jf('zone_check?select=check_no,check_group,check_item,required&zone_code=eq.'+zc+'&order=check_no')
+    ]);
+    let h='';
+    if(wfs.length)h+=wfs.map(w=>'<div style="font-weight:700;font-size:12.5px;margin:4px 0 2px;color:var(--gold)">'+esc(w.wf_key)+' · '+esc(w.wf_name||'')+(w.actor?' <span style="color:var(--dim);font-weight:400">('+esc(w.actor)+')</span>':'')+'</div>').join('');
+    if(steps.length)h+='<div style="margin:4px 0">'+steps.map(s=>'<div class="irow"><b style="color:var(--num)">'+s.step_no+'</b> '+(s.actor?'<span style="color:var(--ref)">'+esc(s.actor)+'</span> ':'')+esc(s.action)+(s.channel?' <span class="b">'+esc(s.channel)+'</span>':'')+'</div>').join('')+'</div>';
+    if(checks.length)h+='<div style="margin-top:6px"><div style="font-size:11.5px;color:var(--gold);margin-bottom:3px">체크 '+checks.length+'항</div>'+checks.map(c=>'<div class="irow" style="font-size:11.8px">☐ '+(c.check_group?'<span class="b">'+esc(c.check_group)+'</span> ':'')+esc(c.check_item)+(c.required===false?' <span style="color:var(--dim)">(선택)</span>':'')+'</div>').join('')+'</div>';
+    el.innerHTML=h||'<span style="color:var(--dim);font-size:12px">이 구역에 등록된 워크플로우 없음 — 판독으로 증설</span>';
+  }catch(e){el.innerHTML='<span style="color:var(--red-ink)">워크플로우 로드 실패: '+esc(e.message)+'</span>';}
+}
+const ARCH_BASE='https://myunsukim-cell.github.io/Gzone/dev/';
+let ARCH=[];
+async function loadArch(){
+  try{
+    const r=await fetch(ARCH_BASE+'arch/arch_data.json');
+    if(r.ok){ARCH=await r.json();}
+  }catch(e){}
+  if(!ARCH.length){
+    ARCH=[{id:'concept',icon:'🗺',title:'KLEA 플랫폼 개념도',tag:'6층 한눈에',type:'img',url:'arch/concept.png'},{id:'final',icon:'🏛',title:'통합 아키텍처 — 최종 (v1)',tag:'v1',type:'html',url:'arch/final.html'},{id:'fullv2',icon:'🌐',title:'전체 아키텍처 v2 — 8층 가치사슬',tag:'P-PAT 편입',type:'html',url:'arch/fullv2.html'}];
+  }
+  document.getElementById('archCards').innerHTML=ARCH.map((a,i)=>'<div onclick="openArch('+i+')" style="border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px;cursor:pointer"><div style="font-size:13px;font-weight:700">'+a.icon+' '+esc(a.title)+'</div><div style="font-size:10.5px;color:var(--gold);margin-top:2px">'+esc(a.tag||'')+'</div><div style="font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5">'+esc((a.desc||'').slice(0,80))+'</div></div>').join('');
+}
+function openArch(i){
+  const a=ARCH[i];const v=document.getElementById('archView');v.style.display='block';
+  if(a.type==='img'){v.innerHTML='<div style="font-weight:700;margin-bottom:6px">'+a.icon+' '+esc(a.title)+'</div><img alt="" style="max-width:100%" src="'+ARCH_BASE+a.url+'">';}
+  else{v.innerHTML='<div style="font-weight:700;margin-bottom:6px">'+a.icon+' '+esc(a.title)+'</div>';const fr=document.createElement('iframe');fr.style.cssText='width:100%;height:70vh;border:0;background:#fff;border-radius:8px';v.appendChild(fr);fetch(ARCH_BASE+a.url+'?v='+Date.now()).then(function(r){return r.arrayBuffer();}).then(function(bufr){fr.srcdoc=new TextDecoder('utf-8').decode(bufr);}).catch(function(e){v.innerHTML+='<span style="color:var(--red-ink)">도감 로드 실패: '+esc(e.message)+'</span>';});}
+  v.scrollIntoView({behavior:'smooth',block:'start'});
+}
+loadArch(); loadBiz();
+boot();
+
+
+/* ===== 세로 탭 전역 함수 (2026-08-11 v4 — boot 밖 최상위) ===== */
+function jnTab(id,btn){
+  document.querySelectorAll('.jnsec').forEach(function(s){s.classList.toggle('on',s.id===id);});
+  document.querySelectorAll('#jntabs button').forEach(function(b){b.classList.toggle('on',b===btn);});
+}
+window.jnTab=jnTab;
+function renderRefs(){
+  if(window._refsDone) return; window._refsDone=true;
+  var el=document.getElementById('refsbox'); if(!el) return;
+  el.innerHTML='<h1 style="font-size:16px;margin:2px 0 2px">📖 참고문헌</h1><div style="color:#5c6673;font-size:12px">불러오는 중…</div>';
+  Promise.all([
+    jf('v_book_pipeline_health?select=source_id,title,cards,adopted,bound_links,verdict&order=cards.desc.nullslast'),
+    jf('book_sources?select=id,title,author,domain_tags')
+  ]).then(function(res){
+    var ph=res[0]||[], bs=res[1]||[], bm={};
+    bs.forEach(function(b){bm[b.id]=b;});
+    var books=ph.length, cards=0, adopted=0, bound=0;
+    ph.forEach(function(r){cards+=(r.cards||0);adopted+=(r.adopted||0);bound+=(r.bound_links||0);});
+    var pct=cards?Math.round(adopted*100/cards):0;
+    var h='<h1 style="font-size:16px;margin:2px 0 2px">📖 참고문헌</h1>';
+    h+='<div style="color:#5c6673;font-size:12px;margin-bottom:10px">'+books+'권 · '+cards+'통찰 · 채택 '+adopted+'('+pct+'%) · 여정연결 '+bound+' · 실시간</div>';
+    h+='<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="text-align:left;color:#6b7684;border-bottom:1px solid #e3e6ea">';
+    h+='<th style="padding:7px 6px">도서</th><th style="padding:7px 6px">저자</th><th style="padding:7px 6px">분야</th><th style="padding:7px 6px;text-align:right">통찰</th><th style="padding:7px 6px;text-align:right">채택</th><th style="padding:7px 6px">판정</th></tr></thead><tbody>';
+    ph.forEach(function(r){
+      var b=bm[r.source_id]||{}, au=b.author||'';
+      var dm=Array.isArray(b.domain_tags)?b.domain_tags.join(', '):(b.domain_tags||'');
+      h+='<tr style="border-bottom:1px solid #f0f2f4"><td style="padding:7px 6px;font-weight:600">'+esc(r.title||'')+'</td><td style="padding:7px 6px;color:#5c6673">'+esc(au)+'</td><td style="padding:7px 6px;color:#8a94a0;max-width:300px">'+esc(dm)+'</td><td style="padding:7px 6px;text-align:right;font-weight:700">'+(r.cards==null?'—':r.cards)+'</td><td style="padding:7px 6px;text-align:right;color:#1f8a54">'+(r.adopted==null?'—':r.adopted)+'</td><td style="padding:7px 6px;color:#9a7b23">'+esc(r.verdict||'')+'</td></tr>';
+    });
+    h+='</tbody></table>';
+    el.innerHTML=h;
+  }).catch(function(e){ el.innerHTML='<div style="color:#b03a2e;font-size:12px">불러오기 실패: '+esc(String((e&&e.message)||e))+'</div>'; });
+}
+window.renderRefs=renderRefs;
+
+function pExpToggle(){var m=document.getElementById('p-expmore'),b=document.getElementById('p-expbtn');if(!m)return;var open=m.style.display!=='none';m.style.display=open?'none':'block';if(b)b.textContent=open?'수치 보기 \u25be':'접기 \u25b4';}
+window.pExpToggle=pExpToggle;
+/* === 정부과제·오거나이저 하위탭 (2026-08-12 추가, lazy 렌더) === */
+function _escRO(s){return (s==null?'':String(s)).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+var _rndDone=false,_orgDone=false;
+function renderRnd(){
+ if(_rndDone) return; _rndDone=true;
+ var el=document.getElementById('rndbox'); if(!el) return;
+ el.innerHTML='<div class="hero"><h1 style="font-size:16px">정부과제 R&amp;D</h1><div class="sub">불러오는 중…</div></div>';
+ var W=function(n){return (n==null?'—':Number(n).toLocaleString());};
+ Promise.all([
+  jf('rnd_projects?select=project_code,project_name,agency,program,start_date,end_date,schedule_json&id=eq.1'),
+  jf('rcms_budget_snapshot?select=*&order=snapshot_date.desc&limit=1'),
+  jf('rcms_expense?select=use_date,item,sub_item,vendor,amount,recognition_status,pay_purpose&order=use_date.desc&limit=200'),
+  jf('research_daily?select=entry_no,entry_date,researcher,title,work_hours,signed_at&order=entry_date.desc,entry_no.desc&limit=500'),
+  jf('research_notes?select=id,note_date,title,work_status&note_scope=eq.RND&title=like.0%25&order=title&limit=200'),
+  jf('v_dash_rnd_milestones?select=rnd_milestone,note_count&order=note_count.desc'),
+  jf('research_notes?select=id,note_date,title,sub_categories,parent_note_id,rel_kind&id=in.(348,387,458,1629,1630,1631,1632,1633,1635,1636,1637,1639,1641,1642,1643,3076,3098,3190,3210)&order=note_date,id')
+ ]).then(function(R){
+  var PJ=(R[0]&&R[0][0])||{}, SJ=PJ.schedule_json||{}, SNAP=(R[1]&&R[1][0])||null, EXP=R[2]||[], daily=R[3]||[];
+  var iris=(R[4]||[]).filter(function(x){return /^0\d\d__/.test(x.title||'');});
+  var mile=R[5]||[], adm=R[6]||[];
+  var today=new Date(), ymd=today.toISOString().slice(0,10);
+  var nums=iris.map(function(x){return parseInt((x.title||'').slice(0,3),10);}).filter(function(n){return !isNaN(n);});
+  var mx=nums.length?Math.max.apply(null,nums):0;
+  var expSum=EXP.reduce(function(a,b){return a+Number(b.amount||0);},0);
+  var expBy={}; EXP.forEach(function(x){expBy[x.item]=(expBy[x.item]||0)+Number(x.amount||0);});
+  var B=SJ.budget||null;
+  var s=new Date(PJ.start_date), e=new Date(PJ.end_date);
+  var pos=Math.max(0,Math.min(100,Math.round((today-s)/(e-s)*100)));
+
+  var h='<div class="hero" style="padding:14px 22px 6px"><h1 style="font-size:16px">정부과제 — '+_escRO(PJ.project_code)+'</h1>'+
+    '<div class="sub">'+_escRO(PJ.project_name)+'<br>'+_escRO(PJ.agency)+' · '+_escRO(PJ.program)+' · '+_escRO(PJ.start_date)+' ~ '+_escRO(PJ.end_date)+' (18개월) · 연구책임자 김면수</div></div><div style="padding:0 22px 24px">';
+
+  /* 1. 기간 막대 */
+  h+='<div style="position:relative;height:26px;border:1px solid #dfe4ea;border-radius:6px;background:#f3f5f8;overflow:hidden;margin:8px 0 14px">'+
+     '<div style="position:absolute;left:0;top:0;bottom:0;width:'+pos+'%;background:#e7edf6"></div>'+
+     '<div style="position:absolute;left:'+pos+'%;top:0;bottom:0;width:2px;background:#c0392b"></div>'+
+     '<div style="position:absolute;left:6px;top:5px;font-size:11px;color:#6b7684">'+_escRO(PJ.start_date)+' 착수</div>'+
+     '<div style="position:absolute;right:6px;top:5px;font-size:11px;color:#6b7684">'+_escRO(PJ.end_date)+' 종료</div>'+
+     '<div style="position:absolute;left:50%;transform:translateX(-50%);top:5px;font-size:11px;font-weight:800;color:#c0392b">오늘 '+ymd+' · 기간 경과 '+pos+'%</div></div>';
+
+  /* 1-A. 회차별 예산 */
+  if(SJ.byyear){var BY=SJ.byyear;
+    h+='<div style="font-weight:800;font-size:14px;margin:10px 0 3px">'+_escRO(BY.title)+'</div>';
+    h+='<div style="font-size:11.5px;color:#a63232;margin-bottom:6px">'+_escRO(BY.note)+'</div>';
+    h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px;margin-bottom:10px">';
+    BY.years.forEach(function(Y){
+      var pct=Math.round(Y.used/Y.cash*100);
+      var head=(Y.y==='1차년도')?'#c0392b':'#1d4ed8';
+      h+='<div style="border:1px solid #dfe4ea;border-radius:9px;overflow:hidden;background:#fff">'+
+        '<div style="background:#f3f5f8;padding:8px 11px;border-bottom:1px solid #dfe4ea">'+
+        '<span style="font-weight:800;font-size:13px;color:'+head+'">'+_escRO(Y.y)+'</span> '+
+        '<span style="font-size:11px;color:#6b7684">'+_escRO(Y.span)+'</span>'+
+        '<div style="font-size:11.5px;margin-top:3px">현금 <b>'+W(Y.cash)+'</b> · 집행 <b style="color:#20613f">'+W(Y.used)+'</b> ('+pct+'%) · 남은 돈 <b style="color:#94620f">'+W(Y.rest)+'</b></div></div>'+
+        '<table class="stattbl"><tr><th style="width:104px">비목</th><th style="text-align:right;width:92px">계획</th><th style="text-align:right;width:88px">집행</th><th style="text-align:right;width:92px">남은 돈</th><th>메모</th></tr>';
+      Y.items.forEach(function(it){
+        h+='<tr><td style="font-weight:700;font-size:11.5px">'+_escRO(it.k)+'</td><td style="text-align:right">'+W(it.plan)+'</td><td style="text-align:right;color:#20613f">'+W(it.used)+'</td><td style="text-align:right;font-weight:800;color:#94620f">'+W(it.rest)+'</td><td style="font-size:11px;color:#556">'+_escRO(it.note)+'</td></tr>';});
+      h+='</table></div>';});
+    h+='</div>';
+    h+='<div style="font-size:11.5px;color:#3c4655;margin-bottom:10px">2년 합계 — 현금 <b>'+W(BY.total.cash)+'</b> · 집행 <b>'+W(BY.total.used)+'</b> · 남은 돈 <b>'+W(BY.total.rest)+'</b> · 현물 <b>'+W(BY.total.inkind)+'</b>(별도·미입력)</div>';
+  }
+
+  /* 1-B. 쟁점 표 */
+  if(SJ.issues){var IS=SJ.issues;
+    h+='<div style="font-weight:800;font-size:14px;margin:10px 0 3px">'+_escRO(IS.title)+'</div>';
+    h+='<div style="background:#fdf1dc;border:1px solid #e3d5b8;border-radius:8px;padding:9px 11px;font-size:12.5px;font-weight:700;color:#8a5a0f;margin-bottom:7px">'+_escRO(IS.headline)+'</div>';
+    h+='<div class="tlwrap"><table class="tltab" style="min-width:1080px"><tr>'+
+      '<th class="lane" style="width:130px">쟁점</th><th style="width:52px">회차</th><th style="width:150px">언제까지</th><th style="width:130px">예산 항목</th>'+
+      '<th style="width:104px;text-align:right">써야 할 돈</th><th style="width:96px;text-align:right">쓴 돈</th>'+
+      '<th style="width:88px">상태</th><th style="width:220px">놓치면</th><th>지금 할 일</th></tr>';
+    IS.rows.forEach(function(r){
+      var col=/임박|미착수/.test(r.status)?'#c0392b':(/진행|결정/.test(r.status)?'#b5761f':'#5b6675');
+      var yc=(r.y==='1차')?'#c0392b':(r.y==='2차'?'#1d4ed8':'#6b7684');
+      h+='<tr><td class="lane" style="font-size:11.5px">'+r.no+'. '+_escRO(r.issue)+'</td>'+
+        '<td style="font-weight:800;color:'+yc+';font-size:11.5px">'+_escRO(r.y||'')+'</td>'+
+        '<td style="font-size:11px">'+_escRO(r.when)+'</td>'+
+        '<td style="font-size:11px">'+_escRO(r.item)+'</td>'+
+        '<td style="text-align:right;font-weight:800">'+(r.need?W(r.need):'—')+'</td>'+
+        '<td style="text-align:right;color:#20613f;font-weight:700">'+(r.used?W(r.used):'0')+'</td>'+
+        '<td style="color:'+col+';font-weight:800;font-size:11.5px">'+_escRO(r.status)+'</td>'+
+        '<td style="font-size:11px;color:#a63232">'+_escRO(r.risk)+'</td>'+
+        '<td style="font-size:11.5px">'+_escRO(r.act)+'<div style="color:#8b94a1;font-size:10.5px;margin-top:2px">근거 '+_escRO(r.src)+'</div></td></tr>';});
+    h+='</table></div>';
+    h+='<div style="font-size:11px;color:#6b7684;margin-top:4px">출처 '+_escRO(IS.source)+'</div>';
+  }
+
+  /* 2. 예산·집행·잔여 */
+  if(B){
+    var y1=B.y1, plan1=y1.all, rest=plan1-expSum;
+    var usePct=Math.round(expSum/plan1*100);
+    h+='<div style="font-weight:800;font-size:13px;margin:6px 0 3px">예산 — 총 '+W(B.total.all)+'원 (정부 '+W(B.total.gov)+' · 기관현금 '+W(B.total.inst_cash)+' · 현물 '+W(B.total.inst_inkind)+')</div>';
+    h+='<div style="font-size:11px;color:#6b7684;margin-bottom:5px">출처 '+_escRO(B.source)+'</div>';
+    h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:9px;margin-bottom:9px">'+
+      '<div style="border:1px solid #dfe4ea;border-radius:8px;padding:9px 11px;background:#fff"><div style="font-size:11px;color:#6b7684">1차년도 배정</div><div style="font-size:19px;font-weight:800">'+W(plan1)+'</div></div>'+
+      '<div style="border:1px solid #c8dcc9;border-radius:8px;padding:9px 11px;background:#f2f8f3"><div style="font-size:11px;color:#20613f">현재까지 집행</div><div style="font-size:19px;font-weight:800;color:#20613f">'+W(expSum)+'</div><div style="font-size:10.5px;color:#6b7684">'+EXP.length+'건 · 배정 대비 '+usePct+'%</div></div>'+
+      '<div style="border:1px solid #e3d5b8;border-radius:8px;padding:9px 11px;background:#fdf8ee"><div style="font-size:11px;color:#94620f">남은 예산</div><div style="font-size:19px;font-weight:800;color:#94620f">'+W(rest)+'</div><div style="font-size:10.5px;color:#6b7684">종료까지 '+Math.max(0,Math.round((new Date("2026-12-31")-today)/86400000))+'일</div></div>'+
+      '</div>';
+    h+='<table class="stattbl"><tr><th>비목</th><th style="text-align:right;width:120px">1차년도 계획</th><th style="text-align:right;width:120px">집행</th><th style="text-align:right;width:120px">잔액</th><th style="width:150px">소진율</th></tr>';
+    y1.items.forEach(function(it){
+      var used=(it.k.indexOf('인건비(현금)')===0)?(expBy['인건비']||0):(it.k==='연구활동비'?(expBy['연구활동비']||0):(it.k.indexOf('현물')>0?0:0));
+      var pct=it.plan?Math.round(used/it.plan*100):0;
+      h+='<tr><td>'+_escRO(it.k)+'</td><td style="text-align:right">'+W(it.plan)+'</td><td style="text-align:right;font-weight:700">'+W(used)+'</td><td style="text-align:right">'+W(it.plan-used)+'</td>'+
+        '<td><div style="height:9px;background:#eef1f5;border-radius:5px;overflow:hidden"><div style="height:100%;width:'+Math.min(100,pct)+'%;background:'+(pct>90?'#c0392b':'#2e6b4f')+'"></div></div><span style="font-size:10.5px;color:#6b7684">'+pct+'%</span></td></tr>';});
+    h+='<tr style="background:#f7f9fb"><td style="font-weight:800">2차년도(2027)</td><td style="text-align:right">'+W(B.y2.all)+'</td><td colspan="3" style="font-size:11px;color:#6b7684">인건비 현금 '+W(57600000)+' · 연구활동비 '+W(45300000)+' · 간접비 '+W(500000)+' · 현물 '+W(30000000)+'</td></tr>';
+    h+='</table>';
+    h+='<div style="font-size:11px;color:#a63232;margin-top:4px">주의 — '+B.alerts.map(_escRO).join(' / ')+'</div>';
+  }
+
+  /* 2-B. 남은 예산 어떻게 쓰나 */
+  if(SJ.plan){var P=SJ.plan;
+    h+='<div style="font-weight:800;font-size:13px;margin:18px 0 3px">'+_escRO(P.title)+' — 기준일 '+_escRO(P.asof)+' · 남은 기간 '+P.months_left+'개월</div>';
+    h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin:5px 0 9px">'+
+      '<div style="border:1px solid #dfe4ea;border-radius:8px;padding:9px 11px;background:#fff"><div style="font-size:11px;color:#6b7684">2년 현금 총액</div><div style="font-size:18px;font-weight:800">'+W(P.total.cash)+'</div><div style="font-size:10.5px;color:#8b94a1">정부 200,000,000 + 기관 6,800,000</div></div>'+
+      '<div style="border:1px solid #c8dcc9;border-radius:8px;padding:9px 11px;background:#f2f8f3"><div style="font-size:11px;color:#20613f">지금까지 쓴 돈</div><div style="font-size:18px;font-weight:800;color:#20613f">'+W(P.total.used)+'</div><div style="font-size:10.5px;color:#8b94a1">'+Math.round(P.total.used/P.total.cash*100)+'%</div></div>'+
+      '<div style="border:1px solid #e3d5b8;border-radius:8px;padding:9px 11px;background:#fdf8ee"><div style="font-size:11px;color:#94620f">남은 예산</div><div style="font-size:18px;font-weight:800;color:#94620f">'+W(P.total.rest)+'</div><div style="font-size:10.5px;color:#8b94a1">'+P.months_left+'개월에 나눠 씀</div></div>'+
+      '<div style="border:1px dashed #cbd3dc;border-radius:8px;padding:9px 11px;background:#fafbfc"><div style="font-size:11px;color:#6b7684">현물(별도)</div><div style="font-size:18px;font-weight:800;color:#6b7684">'+W(P.total.inkind)+'</div><div style="font-size:10.5px;color:#a63232">미입력 · 이월 불가</div></div></div>';
+    h+='<table class="stattbl"><tr><th style="width:120px">비목</th><th style="text-align:right;width:112px">계획</th><th style="text-align:right;width:106px">집행</th><th style="text-align:right;width:112px">남은 돈</th><th>설명</th></tr>';
+    P.items.forEach(function(it){
+      h+='<tr><td style="font-weight:700">'+_escRO(it.k)+'</td><td style="text-align:right">'+W(it.plan)+'</td><td style="text-align:right">'+W(it.used)+'</td><td style="text-align:right;font-weight:800;color:#94620f">'+W(it.rest)+'</td><td style="font-size:11px;color:#556">'+_escRO(it.note)+'</td></tr>';});
+    h+='</table>';
+    h+='<div style="font-weight:800;font-size:12px;margin:14px 0 3px">어떻게 쓸 것인가 — 세 갈래</div>';
+    h+='<div style="font-size:11px;color:#a63232;margin-bottom:5px">'+_escRO(P.rule)+'</div>';
+    h+='<table class="stattbl"><tr><th style="width:118px">안</th><th style="width:150px">추가 인력</th><th style="text-align:right;width:112px">추가 인건비</th><th style="text-align:right;width:106px">전환액</th><th style="text-align:right;width:112px">개발비 상한</th><th>판정</th></tr>';
+    P.scenarios.forEach(function(s){var rec=/권고/.test(s.name);
+      h+='<tr'+(rec?' style="background:#f2f8f3"':'')+'><td style="font-weight:800;color:'+(rec?'#20613f':'#3c4655')+'">'+_escRO(s.name)+'</td><td>'+_escRO(s.hire)+'</td><td style="text-align:right">'+W(s.hire_sum)+'</td><td style="text-align:right">'+W(s.conv)+'</td><td style="text-align:right;font-weight:800">'+W(s.dev)+'</td><td style="font-size:11px;color:#556">'+_escRO(s.verdict)+'</td></tr>';});
+    h+='</table><div style="font-size:11px;color:#6b7684;margin-top:4px">출처 '+_escRO(P.source)+'</div>';
+  }
+
+  /* 2-C. 인건비 상세 */
+  if(SJ.hr){var H=SJ.hr;
+    h+='<div style="font-weight:800;font-size:13px;margin:18px 0 3px">'+_escRO(H.title)+'</div>';
+    h+='<div style="font-size:11.5px;color:#6b7684;margin-bottom:5px">'+_escRO(H.note)+'</div>';
+    h+='<table class="stattbl"><tr><th style="width:80px">이름</th><th style="text-align:right;width:100px">총급여</th><th style="width:56px">참여율</th><th style="text-align:right;width:110px">R&D 청구액</th><th>메모</th></tr>';
+    H.now.forEach(function(p){
+      h+='<tr><td style="font-weight:700">'+_escRO(p.n)+'</td><td style="text-align:right">'+(p.gross?W(p.gross):'—')+'</td><td>'+_escRO(p.rate)+'</td><td style="text-align:right;font-weight:800">'+(p.rnd?W(p.rnd):'현물')+'</td><td style="font-size:11px;color:#556">'+_escRO(p.memo)+'</td></tr>';});
+    h+='<tr style="background:#f7f9fb"><td style="font-weight:800">월 합계</td><td></td><td></td><td style="text-align:right;font-weight:800">'+W(H.now_sum)+'</td><td style="font-size:11px;color:#556">현재 청구 기준</td></tr></table>';
+    var P=H.plan;
+    h+='<div style="font-weight:800;font-size:12px;margin:12px 0 3px">'+_escRO(P.title)+'</div>';
+    h+='<table class="stattbl"><tr><th style="width:180px">구성</th><th style="text-align:right;width:110px">월 금액</th><th>메모</th></tr>';
+    P.rows.forEach(function(r){h+='<tr><td style="font-weight:700">'+_escRO(r.k)+'</td><td style="text-align:right;font-weight:700">'+W(r.amt)+'</td><td style="font-size:11px;color:#556">'+_escRO(r.memo)+'</td></tr>';});
+    h+='<tr style="background:#fff9ec"><td style="font-weight:800">월 합계</td><td style="text-align:right;font-weight:800">'+W(P.month_sum)+'</td><td style="font-size:11px">5회(8~12월) = <b>'+W(P.five)+'</b></td></tr>';
+    h+='<tr><td style="font-weight:800">인건비 잔여</td><td style="text-align:right">'+W(P.rest_before)+'</td><td style="font-size:11px">지급 후 남는 돈 <b style="color:#c0392b">'+W(P.rest_after)+'</b></td></tr></table>';
+    h+='<div style="font-size:11.5px;color:#a63232;margin-top:4px">'+_escRO(P.verdict)+'</div>';
+  }
+
+  /* 2-D. 비용 귀속 */
+  if(SJ.costs){var C=SJ.costs;
+    h+='<div style="font-weight:800;font-size:13px;margin:18px 0 3px">'+_escRO(C.title)+'</div>';
+    h+='<table class="stattbl"><tr><th style="width:150px">무엇</th><th style="width:270px">어느 비목·세목</th><th style="text-align:right;width:100px">집행</th><th style="width:44px;text-align:right">건</th><th>메모</th></tr>';
+    C.rows.forEach(function(r){
+      h+='<tr><td style="font-weight:700">'+_escRO(r.k)+'</td><td style="font-size:11.5px">'+_escRO(r.where)+'</td><td style="text-align:right;font-weight:700;color:'+(r.used?'#20613f':'#9aa3b2')+'">'+W(r.used)+'</td><td style="text-align:right">'+r.cnt+'</td><td style="font-size:11px;color:#556">'+_escRO(r.note)+'</td></tr>';});
+    h+='</table><div style="font-size:11.5px;color:#a63232;margin-top:4px">정합 문제 — '+_escRO(C.issue)+'</div>';
+  }
+
+  /* 2-E. 간접비 */
+  if(SJ.indirect){var I=SJ.indirect;
+    h+='<div style="font-weight:800;font-size:13px;margin:18px 0 3px">'+_escRO(I.title)+'</div>';
+    h+='<div style="background:#f7f9fb;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:12px;line-height:1.6">'+_escRO(I.plain)+
+       '<div style="margin-top:6px;font-size:11.5px"><b>일반적 구성</b><br>'+I.general.map(function(x){return '· '+_escRO(x);}).join('<br>')+'</div>'+
+       '<div style="margin-top:6px;font-size:11.5px;color:#a63232"><b>미확인</b> — '+_escRO(I.unknown)+'</div></div>';
+  }
+
+  /* 2-F. 질의 목록 */
+  if(SJ.qna){var Q=SJ.qna;
+    h+='<div style="font-weight:800;font-size:13px;margin:18px 0 3px">'+_escRO(Q.title)+'</div>';
+    h+='<table class="stattbl"><tr><th style="width:36px">#</th><th>물어볼 것</th><th style="width:280px">왜 필요한가</th><th style="width:70px">상태</th></tr>';
+    Q.rows.forEach(function(r){
+      h+='<tr><td style="font-weight:800">'+r.no+'</td><td style="font-size:11.5px">'+_escRO(r.q)+'</td><td style="font-size:11px;color:#556">'+_escRO(r.why)+'</td><td style="color:#c0392b;font-weight:700;font-size:11.5px">'+_escRO(r.status)+'</td></tr>';});
+    h+='</table>';
+    h+='<div style="font-size:11.5px;color:#6b7684;margin-top:4px">부수 — '+_escRO(Q.extra)+'<br>제외 — '+_escRO(Q.dropped)+'</div>';
+  }
+
+  /* 3. 집행 내역 */
+  h+='<div style="font-weight:800;font-size:12px;margin:16px 0 4px">집행 내역 — '+EXP.length+'건 · 합계 '+W(expSum)+'원</div>';
+  h+='<div style="max-height:300px;overflow:auto;border:1px solid #dfe4ea;border-radius:6px"><table class="stattbl"><tr><th style="width:74px">사용일</th><th style="width:74px">비목</th><th style="width:130px">세목</th><th>내용</th><th style="width:110px">거래처</th><th style="text-align:right;width:96px">금액</th><th style="width:70px">인정</th></tr>';
+  EXP.forEach(function(x){
+    var ok=(x.recognition_status==='이체완료');
+    h+='<tr><td>'+_escRO((x.use_date||'').slice(2))+'</td><td>'+_escRO(x.item)+'</td><td style="font-size:11px">'+_escRO(x.sub_item)+'</td><td style="font-size:11px">'+_escRO(x.pay_purpose)+'</td><td style="font-size:11px">'+_escRO(x.vendor)+'</td><td style="text-align:right;font-weight:700">'+W(x.amount)+'</td><td style="font-size:11px;color:'+(ok?'#20613f':'#a63232')+'">'+_escRO(x.recognition_status)+'</td></tr>';});
+  h+='</table></div>';
+  if(SNAP) h+='<div style="font-size:11px;color:#6b7684;margin-top:3px">RCMS 총괄 스냅샷 '+_escRO(SNAP.snapshot_date)+' — 정부 입금 '+W(SNAP.gov_deposited)+' · 현금 실잔액 '+W(SNAP.cash_real_balance)+' · 현물 잔액 '+W(SNAP.inkind_balance)+'(미입력)</div>';
+
+  /* 4. 연차 가로 타임라인 */
+  if(SJ.timeline){var T=SJ.timeline, yq=today.getFullYear()+' '+(Math.floor(today.getMonth()/3)+1)+'Q';
+    h+='<div style="font-weight:800;font-size:13px;margin:18px 0 3px">'+_escRO(T.title)+'</div>';
+    h+='<div style="font-size:11px;color:#6b7684;margin-bottom:4px">붉은 테두리 = 지금 분기 · 출처 '+_escRO(T.source)+'</div>';
+    h+='<div class="tlwrap"><table class="tltab"><tr><th class="lane">구분</th>';
+    T.cols.forEach(function(c){h+='<th'+(c.k===yq?' style="color:#c0392b"':'')+'>'+_escRO(c.k)+'<div style="font-weight:600;color:#8b94a1;font-size:10px">'+_escRO(c.span)+'월</div></th>';});
+    h+='</tr>';
+    T.rows.forEach(function(r){h+='<tr><td class="lane">'+_escRO(r.lane)+'</td>';
+      r.cells.forEach(function(c,ci){var cur=(T.cols[ci]&&T.cols[ci].k===yq);
+        h+='<td'+(cur?' class="tlnow"':'')+'>'+(c.s&&c.s!=='없음'?'<span class="tlpill s'+_escRO(c.s)+'">'+_escRO(c.s)+'</span><br>':'')+_escRO(c.t)+'</td>';});
+      h+='</tr>';});
+    h+='</table></div>';}
+
+  /* 5. 마일스톤 진행 */
+  if(SJ.milestones){
+    h+='<div style="font-weight:800;font-size:12px;margin:16px 0 4px">연구 마일스톤 — 계획 116건 대비 '+mx+'번까지 진행</div>';
+    h+='<table class="stattbl"><tr><th style="width:44px">단계</th><th style="width:150px">기간</th><th>내용</th><th style="width:118px">계획 노트</th><th style="width:92px">진행</th></tr>';
+    SJ.milestones.forEach(function(m){
+      var tot=m.note_to-m.note_from+1, done=Math.max(0,Math.min(m.note_to,mx)-m.note_from+1);
+      var st=(mx>=m.note_to)?'완료':(mx>=m.note_from?'진행 중':'미착수');
+      var col=(st==='완료')?'#2e6b4f':(st==='진행 중'?'#b5761f':'#9aa3b2');
+      h+='<tr'+(st==='진행 중'?' style="background:#fff9ec"':'')+'><td style="font-weight:800;color:'+col+'">'+_escRO(m.code)+'</td><td style="font-size:11px">'+_escRO(m.from)+' ~ '+_escRO(m.to)+'</td><td>'+_escRO(m.label)+'</td><td style="font-size:11px">#'+m.note_from+' ~ #'+m.note_to+' ('+tot+'편)</td><td style="color:'+col+';font-weight:700">'+st+' '+done+'/'+tot+'</td></tr>';});
+    h+='</table>';}
+
+  /* 6. IRIS 등록 현황 */
+  var reg=iris.filter(function(x){return x.work_status==='IRIS반영';}).length;
+  var wait=iris.filter(function(x){return x.work_status==='IRIS대기';}).length;
+  var miss=[]; for(var i2=1;i2<=mx;i2++){ if(nums.indexOf(i2)<0) miss.push(('00'+i2).slice(-3)); }
+  h+='<div style="font-weight:800;font-size:12px;margin:16px 0 4px">IRIS 연구노트 — 번호 '+iris.length+'편 (승인 '+reg+' · 등록 대기 '+wait+') · 결번 '+(miss.length?miss.join(', '):'없음')+'</div>';
+  h+='<table class="stattbl"><tr><th style="width:44px">번호</th><th style="width:74px">노트일자</th><th>제목</th><th style="width:80px">상태</th></tr>';
+  iris.slice().reverse().slice(0,12).forEach(function(x){
+    var st=x.work_status||'—', lab=(st==='IRIS반영')?'승인':(st==='IRIS대기'?'등록 대기':st);
+    var col=(st==='IRIS반영')?'#2e6b4f':'#b5761f';
+    h+='<tr><td style="font-weight:700;color:#2e6b4f">'+_escRO((x.title||'').slice(0,3))+'</td><td>'+_escRO((x.note_date||'').slice(2))+'</td><td>'+_escRO((x.title||'').slice(5))+'</td><td style="color:'+col+';font-weight:700">'+lab+'</td></tr>';});
+  h+='</table>';
+
+  /* 7. 전자연구노트 일지 */
+  var mon={}; daily.forEach(function(x){var k=(x.entry_date||'').slice(0,7); mon[k]=(mon[k]||0)+1;});
+  var monStr=Object.keys(mon).sort().map(function(k){return k.slice(5)+'월 '+mon[k];}).join(' · ');
+  var signed=daily.filter(function(x){return x.signed_at;}).length;
+  h+='<div style="font-weight:800;font-size:12px;margin:16px 0 4px">전자연구노트 일지 — '+daily.length+'건 (서명 '+signed+')</div>';
+  h+='<div style="font-size:11px;color:#6b7684;margin-bottom:4px">'+monStr+'</div>';
+  h+='<div style="max-height:260px;overflow:auto;border:1px solid #dfe4ea;border-radius:6px"><table class="stattbl"><tr><th style="width:110px">일지번호</th><th style="width:64px">일자</th><th style="width:58px">연구자</th><th>제목</th><th style="width:40px;text-align:right">h</th></tr>';
+  daily.slice(0,60).forEach(function(x){h+='<tr><td style="color:#2e6b4f;font-weight:700;font-size:11px">'+_escRO(x.entry_no||'')+'</td><td>'+_escRO((x.entry_date||'').slice(5))+'</td><td style="font-size:11px">'+_escRO(x.researcher||'')+'</td><td>'+_escRO(x.title)+'</td><td style="text-align:right">'+(x.work_hours||'')+'</td></tr>';});
+  h+='</table></div><div style="font-size:11px;color:#6b7684;margin-top:3px">최근 60건 표시 · 마일스톤 묶음 '+mile.length+'종</div>';
+
+  /* 8. 예정 노트 */
+  if(SJ.next_notes){var pend=SJ.next_notes.filter(function(n){return n.no>mx;});
+    h+='<div style="font-weight:800;font-size:12px;margin:16px 0 4px">다음에 쓸 연구노트 — '+pend.length+'편</div>';
+    h+='<table class="stattbl"><tr><th style="width:44px">번호</th><th style="width:80px">계획일</th><th>제목</th><th style="width:70px">상태</th></tr>';
+    pend.forEach(function(n){var late=(n.date<ymd);
+      h+='<tr><td style="font-weight:700">'+('00'+n.no).slice(-3)+'</td><td>'+_escRO(n.date)+'</td><td>'+_escRO(n.title)+'</td><td style="color:'+(late?'#c0392b':'#6b7684')+';font-weight:700">'+(late?'기한 경과':'대기')+'</td></tr>';});
+    h+='</table>';}
+
+  /* 9. 외부 평가 */
+  if(SJ.eval_track){var E=SJ.eval_track;
+    h+='<div style="font-weight:800;font-size:12px;margin:16px 0 4px">'+_escRO(E.title)+'</div>';
+    h+='<div style="font-size:11px;color:#6b7684;margin-bottom:4px">출처 '+_escRO(E.source)+'</div>';
+    h+='<table class="stattbl"><tr><th style="width:96px">시기</th><th>할 일</th><th style="width:110px">상태</th><th style="width:56px">주관</th></tr>';
+    E.items.forEach(function(x){var col=/임박/.test(x.status)?'#c0392b':(/완료/.test(x.status)?'#2e6b4f':'#b5761f');
+      h+='<tr><td style="font-size:11px">'+_escRO(x.when)+'</td><td>'+_escRO(x.what)+'</td><td style="color:'+col+';font-weight:700;font-size:11px">'+_escRO(x.status)+'</td><td style="font-size:11px">'+_escRO(x.owner)+'</td></tr>';});
+    h+='</table>';}
+
+  /* 10. 다음 R&D */
+  if(SJ.next_rnd){var N=SJ.next_rnd;
+    h+='<div style="font-weight:800;font-size:12px;margin:16px 0 4px">'+_escRO(N.title)+'</div>';
+    h+='<div style="font-size:11px;color:#6b7684;margin-bottom:4px">출처 '+_escRO(N.source)+'</div>';
+    h+='<table class="stattbl"><tr><th style="width:118px">축</th><th>계획</th></tr>';
+    N.axes.forEach(function(a){h+='<tr><td style="font-weight:700">'+_escRO(a.axis)+'</td><td>'+_escRO(a.plan)+'</td></tr>';});
+    h+='</table><div style="font-size:11px;color:#6b7684;margin-top:4px">위험 — '+N.risks.map(_escRO).join(' / ')+'</div>';}
+
+  /* 11. 행정·계획 계보 */
+  h+='<div style="font-weight:800;font-size:12px;margin:16px 0 4px">과제 행정·계획 계보 — '+adm.length+'편</div>';
+  h+='<table class="stattbl"><tr><th style="width:52px">노트</th><th style="width:70px">일자</th><th>제목</th><th style="width:88px">계보</th></tr>';
+  adm.forEach(function(a){var ln=a.parent_note_id?((a.rel_kind||'')+' #'+a.parent_note_id):'—';
+    h+='<tr><td style="color:#2e6b4f;font-weight:700">#'+a.id+'</td><td>'+_escRO((a.note_date||'').slice(2))+'</td><td>'+_escRO(a.title)+'</td><td style="font-size:11px;color:#6b7684">'+_escRO(ln)+'</td></tr>';});
+  h+='</table>';
+
+  h+='</div>';
+  el.innerHTML=h;
+ }).catch(function(err){ el.innerHTML='<div class="hero"><h1 style="font-size:16px">정부과제 R&amp;D</h1><div class="sub" style="color:#c0392b">불러오기 실패: '+_escRO(err.message)+'</div></div>'; });
+}
+var _rnd2Done=false;
+function renderRnd2(){
+ if(_rnd2Done) return; _rnd2Done=true;
+ var el=document.getElementById('rnd2box'); if(!el) return;
+ el.innerHTML='<div class="hero"><h1 style="font-size:16px">정부과제 2</h1><div class="sub">불러오는 중…</div></div>';
+ var W=function(n){return (n==null?'—':Number(n).toLocaleString());};
+ jf('rnd_projects?select=project_code,project_name,agency,program,start_date,end_date,schedule_json&id=eq.1').then(function(R){
+  var PJ=(R&&R[0])||{}, SJ=PJ.schedule_json||{}, G=SJ.gov2;
+  if(!G){ el.innerHTML='<div class="hero"><h1 style="font-size:16px">정부과제 2</h1><div class="sub" style="color:#c0392b">schedule_json.gov2 없음 — DB 적재 필요</div></div>'; return; }
+  var h='<div class="hero" style="padding:14px 22px 6px"><h1 style="font-size:16px">'+_escRO(G.title)+'</h1>'+
+    '<div class="sub">'+_escRO(PJ.project_code)+' · '+_escRO(PJ.project_name)+'<br>'+_escRO(G.headline)+'</div></div><div style="padding:0 22px 24px">';
+
+  /* 경고 */
+  if(G.warn) h+='<div style="background:#fdeaea;border:1px solid #e0b4b4;border-radius:8px;padding:9px 12px;font-size:11.5px;color:#a63232;margin-bottom:10px;line-height:1.6"><b>재검증 필요</b> — '+_escRO(G.warn)+'</div>';
+
+  /* 규정 근거 */
+  if(G.rule){
+   h+='<div style="font-weight:800;font-size:13px;margin:12px 0 4px">규정 근거 — 관리지침 원문</div>';
+   h+='<table class="stattbl"><tr><th style="width:104px">항목</th><th>내용</th><th style="width:220px">근거</th></tr>';
+   G.rule.forEach(function(r){h+='<tr><td style="font-weight:700">'+_escRO(r.k)+'</td><td style="font-size:11.5px;line-height:1.6">'+_escRO(r.v)+'</td><td style="font-size:10.5px;color:#2e6b4f;font-weight:700">'+_escRO(r.src)+'</td></tr>';});
+   h+='</table>';
+  }
+
+  /* 연차별 예산 */
+  h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:10px;margin:14px 0 10px">';
+  G.years.forEach(function(Y){
+   var head=(Y.y.indexOf('1차')===0)?'#c0392b':'#1d4ed8';
+   var pct=Y.cash?Math.round(Y.used/Y.cash*100):0;
+   h+='<div style="border:1px solid #dfe4ea;border-radius:9px;overflow:hidden;background:#fff">'+
+     '<div style="background:#f3f5f8;padding:8px 11px;border-bottom:1px solid #dfe4ea">'+
+     '<span style="font-weight:800;font-size:13px;color:'+head+'">'+_escRO(Y.y)+'</span> '+
+     '<span style="font-size:11px;color:#6b7684">'+_escRO(Y.span)+'</span>'+
+     '<div style="font-size:11.5px;margin-top:3px">현금 <b>'+W(Y.cash)+'</b> · 등록 <b style="color:#20613f">'+W(Y.used)+'</b> ('+pct+'%) · 등록가능 <b style="color:#94620f">'+W(Y.rest)+'</b></div></div>'+
+     '<table class="stattbl"><tr><th style="width:118px">비목</th><th style="text-align:right;width:96px">협약한도</th><th style="text-align:right;width:92px">등록</th><th style="text-align:right;width:96px">등록가능</th><th>메모</th></tr>';
+   Y.items.forEach(function(it){
+    h+='<tr><td style="font-weight:700;font-size:11.5px">'+_escRO(it.k)+'</td><td style="text-align:right">'+W(it.plan)+'</td><td style="text-align:right;color:#20613f">'+W(it.used)+'</td><td style="text-align:right;font-weight:800;color:#94620f">'+W(it.rest)+'</td><td style="font-size:10.5px;color:#556">'+_escRO(it.note)+'</td></tr>';});
+   h+='</table>';
+   if(Y.plan_rows){
+    h+='<div style="padding:7px 11px 2px;font-size:11.5px;font-weight:800;color:#3c4655;border-top:1px solid #eef1f4">집행 계획</div>';
+    h+='<table class="stattbl"><tr><th style="width:160px">항목</th><th style="text-align:right;width:104px">금액</th><th style="width:56px">계상률</th><th>메모</th></tr>';
+    Y.plan_rows.forEach(function(p){
+     h+='<tr><td style="font-size:11.5px">'+_escRO(p.k)+'</td><td style="text-align:right;font-weight:700">'+W(p.amt)+'</td><td style="font-size:11px;text-align:center">'+_escRO(p.rate)+'</td><td style="font-size:10.5px;color:#556">'+_escRO(p.memo)+'</td></tr>';});
+    h+='</table>';
+   }
+   if(Y.verdict) h+='<div style="padding:7px 11px 9px;font-size:11px;color:#a63232;line-height:1.6">'+_escRO(Y.verdict)+'</div>';
+   h+='</div>';
+  });
+  h+='</div>';
+  if(G.total) h+='<div style="font-size:11.5px;color:#3c4655;margin-bottom:12px">2년 합계 — 현금 <b>'+W(G.total.cash)+'</b> · 현물 <b>'+W(G.total.inkind)+'</b> · 집행 <b>'+W(G.total.used)+'</b> · 잔여 <b>'+W(G.total.rest)+'</b></div>';
+
+  /* 실행 과제 */
+  if(G.todo){
+   h+='<div style="font-weight:800;font-size:13px;margin:16px 0 3px">'+_escRO(G.todo.title)+' — '+G.todo.rows.length+'건</div>';
+   h+='<div class="tlwrap"><table class="tltab" style="min-width:1120px"><tr>'+
+     '<th class="lane" style="width:40px">#</th><th style="width:120px">언제까지</th><th style="width:280px">할 일</th><th style="width:110px">처리처</th>'+
+     '<th style="width:80px">상태</th><th style="width:260px">놓치면</th><th>근거</th></tr>';
+   G.todo.rows.forEach(function(r){
+    var col=/임박|미착수/.test(r.st)?'#c0392b':(/결정|진행/.test(r.st)?'#b5761f':'#5b6675');
+    h+='<tr><td class="lane" style="font-size:11.5px">'+r.no+'</td>'+
+      '<td style="font-size:11px;font-weight:700">'+_escRO(r.when)+'</td>'+
+      '<td style="font-size:11.5px">'+_escRO(r.item)+'</td>'+
+      '<td style="font-size:11px">'+_escRO(r.who)+'</td>'+
+      '<td style="color:'+col+';font-weight:800;font-size:11.5px">'+_escRO(r.st)+'</td>'+
+      '<td style="font-size:11px;color:#a63232">'+_escRO(r.risk)+'</td>'+
+      '<td style="font-size:10.5px;color:#6b7684">'+_escRO(r.src)+'</td></tr>';});
+   h+='</table></div>';
+  }
+
+  /* 미확정 */
+  if(G.unknown){
+   h+='<div style="font-weight:800;font-size:13px;margin:16px 0 3px">'+_escRO(G.unknown.title)+' — '+G.unknown.rows.length+'건</div>';
+   h+='<table class="stattbl"><tr><th style="width:40px">#</th><th style="width:300px">항목</th><th style="width:140px">확인처</th><th>영향</th></tr>';
+   G.unknown.rows.forEach(function(r){
+    h+='<tr><td style="font-weight:800">'+r.no+'</td><td style="font-size:11.5px">'+_escRO(r.q)+'</td><td style="font-size:11px;color:#1d4ed8;font-weight:700">'+_escRO(r.who)+'</td><td style="font-size:11px;color:#556">'+_escRO(r.impact)+'</td></tr>';});
+   h+='</table>';
+  }
+
+  if(G.source) h+='<div style="font-size:10.5px;color:#6b7684;margin-top:10px;line-height:1.6">출처 — '+_escRO(G.source)+'<br>기준일 '+_escRO(G.asof)+'</div>';
+  h+='</div>';
+  el.innerHTML=h;
+ }).catch(function(err){ el.innerHTML='<div class="hero"><h1 style="font-size:16px">정부과제 2</h1><div class="sub" style="color:#c0392b">불러오기 실패: '+_escRO(err.message)+'</div></div>'; _rnd2Done=false; });
+}
+window.renderRnd2=renderRnd2;
+function renderOrg(){
+ if(_orgDone) return; _orgDone=true;
+ var el=document.getElementById('orgbox'); if(!el) return;
+ el.innerHTML='<div class="hero"><h1 style="font-size:16px">오거나이저 — 실행 일정</h1><div class="sub">불러오는 중…</div></div>';
+ Promise.all([
+  jf('v_aug_schedule?select=goal,goal_sort,week_no,milestone,deliverable,assignee,assignee_role,cum_target,status&order=goal_sort,week_no&limit=300'),
+  jf('goals?select=title,due_date,status&due_date=not.is.null&order=due_date&limit=100')
+ ]).then(function(res){
+  var sched=res[0],goals=res[1];
+  var h='<div class="hero" style="padding:14px 22px 6px"><h1 style="font-size:16px">오거나이저 — 실행 일정</h1><div class="sub">8월 협약·사업 실행 '+sched.length+'과업 · 목표 달력 '+goals.length+'</div></div><div style="padding:0 22px 24px">';
+  h+='<div style="font-weight:800;font-size:12px;margin:10px 0 4px">목표 달력</div><div style="display:flex;border:1px solid #dfe4ea;border-radius:6px;overflow:hidden;flex-wrap:wrap">';
+  goals.slice(-8).forEach(function(g){var c=g.status==='진행'?'#a06a12':(g.status==='완료'?'#2e6b4f':'#5c6673');
+   h+='<div style="flex:1;min-width:120px;padding:9px 11px;border-right:1px solid #dfe4ea"><div style="font-size:11px;font-weight:800;color:#2e6b4f">'+((g.due_date||'').slice(5))+'</div><div style="font-size:12px;margin-top:2px">'+_escRO(g.title)+'</div><div style="font-size:10px;margin-top:2px;color:'+c+'">'+_escRO(g.status||'')+'</div></div>';});
+  h+='</div>';
+  var byG={},order=[]; sched.sort(function(a,b){return a.goal_sort-b.goal_sort;});
+  sched.forEach(function(s){if(!byG[s.goal]){byG[s.goal]=[];order.push(s.goal);}byG[s.goal].push(s);});
+  h+='<div style="font-weight:800;font-size:12px;margin:18px 0 4px">8월 주차별 실행 (목표 × W1~W4)</div><table class="stattbl"><tr><th style="width:150px">목표</th><th>W1</th><th>W2</th><th>W3</th><th>W4</th></tr>';
+  order.forEach(function(g){h+='<tr><td style="font-weight:700;background:#fafbfc">'+_escRO(g)+'</td>';
+   for(var w=1;w<=4;w++){var ts=byG[g].filter(function(r){return r.week_no===w;});
+    h+='<td>'+ts.map(function(t){return '<b>'+_escRO(t.milestone)+'</b><div style="color:#5c6673;font-size:10.5px">'+_escRO(t.deliverable||'')+'</div><div style="color:#2e6b4f;font-size:10px">'+_escRO(t.assignee)+'·'+_escRO(t.assignee_role||'')+(t.cum_target?' ('+t.cum_target+')':'')+'</div>';}).join('<hr style="border:none;border-top:1px solid #eef3f7;margin:5px 0">')+'</td>';}
+   h+='</tr>';});
+  h+='</table></div>'; el.innerHTML=h;
+ }).catch(function(e){el.innerHTML='<div class="hero" style="padding:14px 22px"><div class="sub">데이터 연결 실패 — 탭 다시 클릭</div></div>';_orgDone=false;});
+}
+window.renderRnd=renderRnd; window.renderOrg=renderOrg;
+/* === 목업 갤러리 (상단 F111 이동, 2026-08-12) — shots/gmap_mockups 6종 === */
+var _mock2Done=false;
+var MOCK2_BASE='https://qcnsadcpsonuxnjyrlez.supabase.co/storage/v1/object/public/apps/shots/gmap_mockups/';
+var MOCK2_ITEMS=[
+ ['https://myunsukim-cell.github.io/Gzone/dev/mock_master_index.html','★ 신판 목업 마스터 인덱스 (2.0 전달 탭에서 이관)','46장 계획 + 학생 M13 계열(내 공부·학습 2화면·내 기록·UIUX 전집) — 개발 발주 정본은 2.0 탭 spec, 목업 열람은 여기'],
+ ['proto_full_flow.html','★ 프로토타입 — 전체 흐름 클릭 작동판','3단 전환·관 필터·작업대 2/3·A·B·C 채점·개인 페이지·싱크 플레이 전부 클릭됩니다'],
+ ['mock_full_page.html','전체 페이지 확정판','3단 × 칩 4줄 · 주간 그리드 양관 · 클릭 규칙 3'],
+ ['mock_tt_reorg.html','시간표 세부항목 재정리','3화면 체계 + 기존 탭 12개 → 칩 4줄 이관표'],
+ ['mock_essay_desk_v2.html','논술 첨삭 작업대 v2','드래그 4종 DB화 · 채점기준표 = 채점 버튼'],
+ ['mock_matrix_3stage.html','3단 × 두 관 조합 매트릭스','국존 개별 형식의 반 축 사상 · 개인 ▶ 개편'],
+ ['mock_personal_page.html','개인 페이지','확장 리포트 4단 + 플레이어 + 개인 수강신청'],
+ ['mock_motivation_v1.html','★ 동기 통합 시스템 — 60일 공부 인증','3층 동기 × 변속기 라이브 데모(용량 토글) · 종이 훈련일지 · 사진 인증 60칸 그리드 · 교사 관제탑 — 설계 정본 RN-2026-2108'],
+ ['https://myunsukim-cell.github.io/Gzone/dev/cert.html','★ 훈련장 — 60일 공부 인증 (학생 화면)','모바일 실화면 — 이번 주 과제(코치 지정) · 1탭 태그(무엇을×얼마나) · 오늘 인증 봉인 · 60칸 그리드 · 같이 뛰는 사람들 · 「내 기록 전체 보기」로 학생 페이지 연결'],
+ ['mock_growth_map_v1.html','★ 성장 지도 v1 (엄해정 실측)','R추이+영역 히트+개입·결과 인과 — 학부모·학생·교사 3면 삽입 후보 · RN-2026-1930'],
+ ['mock_student_growth_v1.html','학생 페이지 신UIUX v1','국면바 작동 + 네질문 4존 + 질문⑤ 시간축 확장 + 오답 유형배지'],
+ ['mock_parent_short_v1.html','학부모 코칭카드 단축형 v1','탭3 + 변화 스트립 + 한줄 판정 — 기존 rpt 대비 단축·직관'],
+ ['mock_4zone_causal_v1.html','4ZONE w3 + 인과주석 (실물 개조판)','실물 z4_05 라이브판에 「왜 변했나」 존 삽입 · 데모 폴백 포함'],
+ ['mock_training_v5_reinforced.html','★ 훈련장 취지 보강본 v5 (60일 인증)','정체성 선언+진화 스트립 · 막힌곳↔미션 연결 · 반 함께 뛴 총량(기여) · 상위6+내줄 순위 · 저활동 배려 토글 — 보강 정본 RN-2026-2171']
+];
+function renderMock2(){
+ if(_mock2Done){return;} _mock2Done=true;
+ var el=document.getElementById('mock2box'); if(!el) return;
+ var h='<div class="hero" style="padding:14px 22px 6px"><h1 style="font-size:16px">수업탭 재정리 목업 <b>12종</b></h1><div class="sub">RN-2026-1436 · 설계 정본, 라이브 화면 아님 — 좌측 카드를 클릭하면 우측에 열립니다 (구 상단 「목업 재정리안」 버튼 이동)</div></div>';
+ h+='<div style="display:flex;gap:10px;padding:0 22px 24px;align-items:stretch;min-height:560px">';
+ h+='<div id="mock2list" style="width:280px;flex:none;overflow:auto">';
+ MOCK2_ITEMS.forEach(function(it,i){
+  h+='<div data-m2="'+i+'" style="border:1px solid #dfe4ea;border-radius:8px;padding:9px 11px;margin-bottom:6px;cursor:pointer;background:#fff"><b style="font-size:13px">'+_escRO(it[1])+'</b><div style="font-size:11px;color:#8a919c;margin-top:2px;line-height:1.5">'+_escRO(it[2])+'</div></div>';});
+ h+='</div><iframe id="mock2fr" style="flex:1;border:1px solid #dfe4ea;border-radius:10px;background:#eceff4;min-height:560px"></iframe></div>';
+ el.innerHTML=h;
+ el.querySelector('#mock2list').addEventListener('click',function(ev){
+  var d=ev.target.closest('[data-m2]'); if(d)mock2pick(parseInt(d.getAttribute('data-m2'),10));});
+ mock2pick(0);
+}
+function mock2pick(i){
+ var it=MOCK2_ITEMS[i]; if(!it)return;
+ var list=document.getElementById('mock2list');
+ if(list)Array.prototype.forEach.call(list.children,function(c,k){c.style.borderColor=k===i?'#2e6b4f':'#dfe4ea';c.style.background=k===i?'#eef7f1':'#fff';});
+ var fr=document.getElementById('mock2fr');
+ fr.srcdoc='<p style="padding:22px;font-family:sans-serif;color:#555">불러오는 중…</p>';
+ var _u2=it[0].indexOf('http')===0?it[0]:MOCK2_BASE+it[0];   /* 절대 URL 허용 — 실화면 원본 직접 열기(F111 선례 #3542) */
+ fetch(_u2+'?v='+Date.now(),{cache:'no-store'})
+  .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
+  .then(function(h){fr.srcdoc=h;})
+  .catch(function(e){fr.srcdoc='<p style="padding:22px;font-family:sans-serif;color:#b00">로드 실패 — '+e+'</p>';});
+}
+window.renderMock2=renderMock2;
+/* === 판독 현황 — 격자·층·위계·주체 4축 (2026-08-12) === */
+var _axesDone=false;
+var FLOOR_KR={'A-ZONE':'원훈','B-ZONE':'오프라인','C-ZONE':'온라인 G-MAP','D-ZONE':'온라인 기타','E-ZONE':'워크플로우','F-ZONE':'자산'};
+var LAYER_KR={L0:'상거래',L1:'인프라',L2:'원천 콘텐츠',L3:'앵커 분석',L4:'문항·교안 생산',L5:'진단·처방',L6:'코칭·리포트',L7:'앱 접점',L8:'브랜드·전략'};
+function renderAxes(){
+ if(_axesDone) return; _axesDone=true;
+ var el=document.getElementById('axesbox'); if(!el) return;
+ el.innerHTML='<div class="hero"><h1 style="font-size:16px">판독 현황</h1><div class="sub">불러오는 중…</div></div>';
+ (function fetchAllAxes(){var Q='v_zone_axes?select=id,title,room,cell,floor,layers,build_owner,read_proof,status,parent_note_id&order=id';function page(off,acc){return jf(Q+'&limit=1000&offset='+off).then(function(part){acc=acc.concat(part||[]);return (part&&part.length===1000)?page(off+1000,acc):acc;});}return page(0,[]);})().then(function(rows){
+  var byCell={},byFloor={},byLayer={},byOwner={자체:0,외주:0,공동:0,미정:0},byRoom={},byProof={};
+  rows.forEach(function(r){
+   var rm=r.room||'(미등록)'; byRoom[rm]=(byRoom[rm]||0)+1; var pf=r.read_proof||'—'; byProof[pf]=(byProof[pf]||0)+1; var c=r.cell||'(미배정)'; if(!byCell[c])byCell[c]={n:0,자체:0,외주:0,공동:0,floors:{}}; byCell[c].n++;
+   var o=r.build_owner||'미정'; byOwner[o]=(byOwner[o]||0)+1; if(byCell[c][o]!==undefined)byCell[c][o]++;
+   (r.floor||'').split(',').forEach(function(f){ if(f){byFloor[f]=(byFloor[f]||0)+1; byCell[c].floors[f]=1;} });
+   (r.layers||'').split(',').forEach(function(l){ if(/^L[0-8]$/.test(l)) byLayer[l]=(byLayer[l]||0)+1; });
+  });
+  var cells=Object.keys(byCell).sort(function(a,b){return byCell[b].n-byCell[a].n;});
+  var h='<div class="hero" style="padding:14px 22px 6px"><h1 style="font-size:16px">판독 현황 — 격자·층·위계·주체</h1><div class="sub">판독 완료 <b>'+rows.length+'편</b> · 국존 자체 '+(byOwner['자체']||0)+' · 웹헤즈 외주 '+(byOwner['외주']||0)+' · 공동 '+(byOwner['공동']||0)+' · 주체 미정 '+(byOwner['미정']||0)+' · 전 방 통합 · <b>전편 본문 개봉·정독 완료</b>(근거 미확인 0) · 출처 v_zone_axes(라이브)</div></div><div style="padding:0 22px 26px">';
+  // 1) 격자칸별
+  h+='<div style="font-weight:800;font-size:12px;margin:12px 0 4px">여정 칸별 (격자)</div><table class="stattbl"><tr><th>칸</th><th style="width:150px">비중</th><th style="text-align:right;width:52px">편수</th><th style="width:62px">자체</th><th style="width:62px">외주/공동</th><th style="width:180px">층</th></tr>';
+  var mx=byCell[cells[0]].n;
+  cells.forEach(function(c){var v=byCell[c],w=Math.round(v.n/mx*100);
+   var fl=Object.keys(v.floors).sort().map(function(f){return (FLOOR_KR[f]||f);}).join('·');
+   h+='<tr><td>'+_escRO(c)+'</td><td><span style="display:inline-block;height:9px;border-radius:5px;background:linear-gradient(90deg,#2e6b4f,#4fae7c);width:'+w+'%"></span></td><td style="text-align:right">'+v.n+'</td><td>'+(v['자체']||0)+'</td><td>'+((v['외주']||0)+(v['공동']||0)||'—')+'</td><td style="color:#5c6673;font-size:11px">'+_escRO(fl)+'</td></tr>';});
+  h+='</table>';
+  // 1.4) 읽음 근거별
+  var pk=Object.keys(byProof).sort(function(a,b){return byProof[b]-byProof[a];});
+  h+='<div style="font-weight:800;font-size:12px;margin:12px 0 4px">읽은 근거별 (표에 오른 이유)</div><table class="stattbl"><tr><th style="width:150px">근거</th><th>뜻</th><th style="text-align:right;width:56px">편수</th></tr>';
+  var PROOF_KR={'열람로그':'창구(gz_read_manual)로 본문 개봉 — 스탬프 기록됨','판독':'본문 정독 후 제작 주체까지 판정','위계도출':'본문에서 다루는 원장을 뽑아 위계 배정'};
+  pk.forEach(function(k){h+='<tr><td style="font-weight:700">'+_escRO(k)+'</td><td style="color:#5c6673;font-size:11.5px">'+_escRO(PROOF_KR[k]||'')+'</td><td style="text-align:right">'+byProof[k]+'</td></tr>';});
+  h+='</table>';
+  // 1.5) 방별
+  var rk=Object.keys(byRoom).sort(function(a,b){return byRoom[b]-byRoom[a];});
+  h+='<div style="font-weight:800;font-size:12px;margin:18px 0 4px">소유 방별 (판독된 노트가 어느 방 것인가)</div><table class="stattbl"><tr><th style="width:150px">방</th><th>비중</th><th style="text-align:right;width:56px">편수</th></tr>';
+  var rmx=byRoom[rk[0]];
+  rk.forEach(function(k){h+='<tr><td>'+_escRO(k)+'</td><td><span style="display:inline-block;height:9px;border-radius:5px;background:linear-gradient(90deg,#2e6b4f,#4fae7c);width:'+Math.round(byRoom[k]/rmx*100)+'%"></span></td><td style="text-align:right">'+byRoom[k]+'</td></tr>';});
+  h+='</table>';
+  // 2) 층
+  h+='<div style="font-weight:800;font-size:12px;margin:18px 0 4px">층별 (무엇을 다룬 기록인가)</div><table class="stattbl"><tr><th style="width:150px">층</th><th>비중</th><th style="text-align:right;width:56px">편수</th></tr>';
+  var fk=Object.keys(byFloor).sort(), fmx=Math.max.apply(null,fk.map(function(k){return byFloor[k];}));
+  fk.forEach(function(f){h+='<tr><td>'+_escRO(f.replace('-ZONE',''))+' · '+_escRO(FLOOR_KR[f]||'')+'</td><td><span style="display:inline-block;height:9px;border-radius:5px;background:linear-gradient(90deg,#2e6b4f,#4fae7c);width:'+Math.round(byFloor[f]/fmx*100)+'%"></span></td><td style="text-align:right">'+byFloor[f]+'</td></tr>';});
+  h+='</table>';
+  // 3) 위계
+  h+='<div style="font-weight:800;font-size:12px;margin:18px 0 4px">위계 (건드린 데이터 층, 중복 집계)</div><table class="stattbl"><tr><th style="width:150px">위계</th><th>비중</th><th style="text-align:right;width:56px">편수</th></tr>';
+  var lk=Object.keys(byLayer).sort(), lmx=Math.max.apply(null,lk.map(function(k){return byLayer[k];}));
+  lk.forEach(function(l){h+='<tr><td>'+l+' · '+_escRO(LAYER_KR[l]||'')+'</td><td><span style="display:inline-block;height:9px;border-radius:5px;background:linear-gradient(90deg,#7a5a12,#c9a24a);width:'+Math.round(byLayer[l]/lmx*100)+'%"></span></td><td style="text-align:right">'+byLayer[l]+'</td></tr>';});
+  h+='</table>';
+  // 4) 목록
+  h+='<div style="font-weight:800;font-size:12px;margin:18px 0 4px">판독 노트 ('+rows.length+'편)</div><div style="max-height:440px;overflow:auto;border:1px solid #dfe4ea;border-radius:6px"><table class="stattbl"><tr><th style="width:50px">번호</th><th style="width:76px">방</th><th style="width:140px">칸</th><th style="width:48px">층</th><th style="width:90px">위계</th><th style="width:52px">주체</th><th style="width:66px">근거</th><th>제목</th></tr>';
+  rows.slice().reverse().forEach(function(r){
+   var ow=r.build_owner||'—', oc= ow==='외주'?'#a06a12':(ow==='공동'?'#2e6b4f':'#5c6673');
+   h+='<tr><td style="color:#2e6b4f;font-weight:700">'+r.id+'</td><td style="font-size:11px;color:'+((r.room&&r.room!=='MAP')?'#a06a12':'#5c6673')+'">'+_escRO(r.room||'—')+'</td><td style="font-size:11px">'+_escRO(r.cell||'—')+'</td><td>'+_escRO((r.floor||'').replace('-ZONE',''))+'</td><td style="font-size:11px">'+_escRO(r.layers||'—')+'</td><td style="color:'+oc+';font-weight:700">'+_escRO(ow)+'</td><td style="font-size:10.5px;color:'+((r.read_proof==='열람로그')?'#2e6b4f':'#5c6673')+'">'+_escRO(r.read_proof||'—')+'</td><td>'+_escRO(r.title)+'</td></tr>';});
+  h+='</table></div></div>';
+  el.innerHTML=h;
+ }).catch(function(e){el.innerHTML='<div class="hero" style="padding:14px 22px"><div class="sub">데이터 연결 실패 — 탭 다시 클릭</div></div>';_axesDone=false;});
+}
+window.renderAxes=renderAxes;
+function jnNum(z,s){var r=(window.NUMS||[]).filter(function(x){return x.zone===z&&x.sys===s;})[0];return r?(r.cnt||0).toLocaleString():'0';}
+async function jfcnt(path){try{const r=await fetch(GZ+'/rest/v1/'+path,{headers:Object.assign({},H,{'Prefer':'count=exact','Range':'0-0'})});const cr=r.headers.get('content-range');if(!cr)return '조회불가';var n=parseInt(cr.split('/')[1],10);return isNaN(n)?'조회불가':n.toLocaleString();}catch(e){return '조회불가';}}
+function renderAsset(){
+  var el=document.getElementById('assetwrap'); if(!el) return;
+  var h='<div class="hero" style="padding:6px 0"><h1 style="font-size:16px">자산 — 저작권 기준 통합 정본</h1><div class="sub" style="line-height:1.7"><b>국존의 핵심 자산은 학습자·교수자의 학습·코칭 활동 산물이며, 그것으로 더 나은 교육 서비스를 만드는 순환이 국존의 업이다.</b> 정본: IP·저작권 v3.0(#562) · 8층 가치사슬 · 통합 2026-08-13</div></div>';
+  h+='<div style="background:#f7f5ef;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:6px 0 12px;font-size:12px;line-height:1.8">순환 — 콘텐츠(3·4차 국존 저작) → <b>학습자·교수자 활동</b>(수업·풀이·코칭) → <b style="color:#166534">경험 DB = 핵심 자산</b> → 진단·처방(엔진) → 더 나은 교육 서비스 → 다시 콘텐츠. 원문(1차)은 자산이 아니라 라이선스 원가.</div>';
+  h+='<table class="stattbl"><tr><th>범주</th><th>저작권 지위</th><th>실물</th><th style="text-align:right">라이브 규모</th><th>구역</th></tr>';
+  h+='<tr style="background:#f0faf3"><td><b>핵심 · 경험 DB</b></td><td>활동 산물 · 저작권 비대상 사실 데이터</td><td>coaching_logs / groad_records / 응답·오답 이력</td><td class="r"><span id="cnt-coach">…</span> / <span id="cnt-groad">…</span></td><td>40(교사 - 매주 수업)</td></tr>';
+  h+='<tr><td>자산-저작 (3·4차)</td><td>© 국존 독립 저작물 · 자유 판매</td><td>klea_h 문항·해설 / questions / lecture_contents(STEP·SPARK·CLEAR) / 앵커·태깅층</td><td class="r"><span id="cnt-h">…</span> / <span id="cnt-q">…</span> / <span id="cnt-lc">…</span></td><td>31(교사 - 수업 준비)</td></tr>';
+  h+='<tr><td>자산-엔진 (생성 장치)</td><td>IP 본체 — 「자산 = 축적 데이터 아닌 생성장치」</td><td>KED · FROG · P-PAT · KLEA-N · gz_ 함수 252(08-13 실측) · G-MAP·korean.zone</td><td class="r">엔진 4계 + 함수 252</td><td>44(국존 - 매주 수업)</td></tr>';
+  h+='<tr><td>자산-제도 IP</td><td>출원·등록 권리</td><td>등록 2건(10-2774546 외) + 출원 준비 3건: KED · ACL×FROG · KLEA-N (백경우 변리사, #1613)</td><td class="r">IP 5건 체제</td><td>70(국존 - 확산·IP)</td></tr>';
+  h+='<tr><td>자산-규범</td><td>생성 장치의 문서면</td><td>【매뉴얼】 정본 노트</td><td class="r"><span id="cnt-man">…</span></td><td>45(국존 - 매주 수업)</td></tr>';
+  h+='<tr style="color:var(--dim)"><td>원료 (1차) — <b>자산 아님</b></td><td>타인 저작 · 라이선스 원가</td><td>works 원문 / klea_p 지문 원문 (시험범위·기출 수집망 데이터만 국존 몫)</td><td class="r"><span id="cnt-w">…</span> / <span id="cnt-p">…</span></td><td>셈법 제외 · 원가 표기</td></tr>';
+  h+='</table>';
+  h+='<div style="margin:14px 0 6px;font-size:13px;font-weight:800">아키텍처 8층 = 자산의 구조 (가치사슬 v2 정합)</div>';
+  var L8=[['L8 브랜드·전략','제도 IP','#fdf6e3;color:#8a6d1f'],['L7 앱·접점','엔진','#e7eeff;color:#1d4ed8'],['L6 운영·코칭','경험 DB + 규범','#dcfce7;color:#166534'],['L5 진단·처방','엔진 (IP 본체)','#e7eeff;color:#1d4ed8'],['L4 문항·교안','저작 (3·4차)','#eef7e0;color:#4d7c0f'],['L3 앵커 분석','저작 (3·4차)','#eef7e0;color:#4d7c0f'],['L2 원천 콘텐츠','원료 (원가)','#f1f3f5;color:#5a6472'],['L1 인프라','엔진 (기반)','#e7eeff;color:#1d4ed8']];
+  h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">'+L8.map(function(x){return '<span style="border-radius:8px;padding:4px 10px;font-size:11.5px;font-weight:700;background:'+x[2]+'">'+x[0]+' → '+x[1]+'</span>';}).join('')+'</div>';
+  h+='<div style="margin:16px 0 4px;font-size:13px;font-weight:800">자산 대장 — 번호 체계 (v_num_system 라이브)</div>';
+  h+='<table class="stattbl"><tr><th>구분</th><th>층 · 축</th><th>번호 체계</th><th style="text-align:right">개수</th><th>형식 예</th></tr>';
+  (window.NUMS||[]).forEach(function(n){ h+='<tr><td>'+esc(n.grp)+'</td><td><b>'+esc(n.zone)+'</b></td><td>'+esc(n.sys)+'</td><td class="r">'+(n.cnt||0).toLocaleString()+'</td><td style="color:var(--dim)">'+esc(n.sample)+'</td></tr>'; });
+  h+='</table>';
+  el.innerHTML=h;
+  [['cnt-coach','coaching_logs?select=id'],['cnt-groad','groad_records?select=id'],['cnt-h','klea_h?select=id'],['cnt-q','questions?select=id'],['cnt-lc','lecture_contents?select=id'],['cnt-man','research_notes?select=id&title=like.'+encodeURIComponent('*【매뉴얼】*')],['cnt-w','works?select=id'],['cnt-p','klea_p?select=id']].forEach(function(pr){jfcnt(pr[1]).then(function(v){var e=document.getElementById(pr[0]);if(e)e.textContent=v;});});
+}
+window.renderAsset=renderAsset;
+function openJeolgi(){var b=document.querySelector('button[data-pg="pg-bizc"]');if(b)b.click();setTimeout(function(){var w=document.getElementById('jgwrap');if(w)w.scrollIntoView({behavior:'smooth',block:'start'});},350);}
+window.openJeolgi=openJeolgi;
+function goJourney(ph){var b=document.querySelector('#jntabs button[data-pg="pg-journey"]')||Array.from(document.querySelectorAll('#jntabs button')).find(function(x){return x.textContent.indexOf('경험여정')>=0;});if(b)b.click();setTimeout(function(){var t=document.getElementById('ph-'+ph);if(t){t.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});t.style.outline='3px solid #7B3A72';setTimeout(function(){t.style.outline='';},1800);}},350);}
+window.goJourney=goJourney;
+async function renderJeolgi(){
+  var el=document.getElementById('jgwrap'); if(!el) return;
+  el.innerHTML='<div style="padding:20px;color:var(--dim)">절기 캘린더 적재 중…</div>';
+  var rows=[]; try{ rows=await jf('marketing_plan?select=period_code,title,plan_json&order=period_code'); }catch(e){ el.innerHTML='<div style="padding:20px">marketing_plan 조회 실패 — '+esc(String(e))+'</div>'; return; }
+  var tpl=rows.filter(function(r){return r.period_code.indexOf('TPL')===0;});
+  var yr=rows.filter(function(r){return r.period_code.indexOf('TPL')!==0;});
+  var h='<div class="hero" style="padding:10px 0 4px"><h1 style="font-size:16px">절기 모집 캘린더 — B2C 4단계(모집·개강)의 상세 전개</h1><div class="sub">7층 구조(시기·학년영향·이슈·이벤트·리듬·기념일·채용) × 기념일 2층(활용기획+국가 전수) · 정본 marketing_plan 라이브 · 계보 #3835~#3845</div></div>';
+  h+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px">';
+  tpl.forEach(function(t){
+    var p=t.plan_json||{}; var mm=t.period_code.slice(-2);
+    var inst=yr.filter(function(y){return y.period_code.slice(-2)===mm;});
+    var badge=function(x){return '<span style="background:#eef;border-radius:6px;padding:1px 6px;margin:1px 3px 1px 0;display:inline-block;font-size:10.5px">'+esc(x)+'</span>';};
+    h+='<div style="border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 14px">';
+    h+='<div style="font-weight:800;font-size:13.5px;margin-bottom:2px">'+esc((p['시기']||mm+'월'))+'</div>';
+    h+='<div style="font-size:11.5px;color:#a63232;margin-bottom:4px"><b>이슈</b> '+esc(p['이슈']||'')+'</div>';
+    if(p['학년영향']){var g=p['학년영향'];h+='<div style="font-size:11px;margin-bottom:4px"><b>직접</b> '+(g['직접']||[]).map(badge).join('')+' <b>인접</b> '+((g['인접']||[]).map(function(x){return badge(x['학년']+'·'+x['강도']);}).join(''))+'</div>';}
+    h+='<div style="font-size:11.5px;color:#166534;margin-bottom:3px"><b>이벤트</b> '+esc(p['대응이벤트']||'')+'</div>';
+    h+='<div style="font-size:11px;color:var(--dim);margin-bottom:5px"><b>리듬</b> '+esc(p['발신리듬']||'')+'</div>';
+    if(p['여정좌표']){var w=p['여정좌표'];var mv=String(w['작동']||'');var mm2=mv.match(/→\s*(\d+)/)||mv.match(/(\d+)/);var ph=mm2?mm2[1]:1;h+='<div onclick="goJourney('+ph+')" title="클릭 → 경험여정 '+ph+' 국면으로 이동" style="cursor:pointer;font-size:11px;background:#f4f1fa;border-radius:7px;padding:4px 8px;margin-bottom:5px"><b style="color:#7B3A72">여정 ▶</b> '+esc(w['대상']||'')+' · <b>'+esc(w['작동']||'')+'</b>'+(w['부수']?'<div style="color:var(--dim);margin-top:1px">'+esc(w['부수'])+'</div>':'')+'</div>';}
+    if(p['채용']){var rc=p['채용'];var isRest=String(rc['국면']||'').indexOf('휴지')>=0;h+='<div style="font-size:11px;margin-bottom:5px;background:'+(isRest?'#f3f4f6':'#eef6ff')+';border-left:3px solid '+(isRest?'#9ca3af':'#2563eb')+';border-radius:6px;padding:4px 8px">'+'<b style="color:'+(isRest?'#6b7280':'#1d4ed8')+'">채용 ▸ '+esc(rc['국면']||'')+'</b>'+'<div style="margin-top:1px">'+esc(rc['행동']||'')+'</div>'+(rc['여정칸']&&rc['여정칸']!=='—'?'<div style="color:var(--dim);margin-top:1px">여정 '+esc(rc['여정칸'])+'</div>':'')+(rc['비고']?'<div style="color:var(--dim);margin-top:1px">'+esc(rc['비고'])+'</div>':'')+'</div>';}
+    if(p['기념일']&&p['기념일'].length){h+='<div style="font-size:11px;margin-bottom:4px"><b>기념일(기획 '+p['기념일'].length+')</b> '+p['기념일'].map(function(k){return badge(k['명칭']);}).join('')+'</div>';}
+    if(p['국가기념일']&&p['국가기념일'].length){h+='<details style="font-size:10.5px;color:var(--dim)"><summary>국가기념일 전수 '+p['국가기념일'].length+'건</summary>'+p['국가기념일'].map(esc).join(' · ')+'</details>';}
+    inst.forEach(function(y){h+='<div style="margin-top:6px;border-top:1px dashed var(--line);padding-top:5px;font-size:11px"><b>'+esc(y.period_code)+'</b> '+esc(y.title)+'</div>';});
+    h+='</div>';
+  });
+  h+='</div><div style="margin:14px 0;color:var(--dim);font-size:11px">규칙 — 절기·이슈·학년영향=불변 검증 / 이벤트=선택·변형 / 리듬=날짜 치환 / KPI=매해 결재 / 소류 발신 월 2~3건 / 국가기념일은 의미 축 저수지(승격제) / 대외 문구에서 절기는 하단 주석 / 채용 층은 9월 자리산정→2월 강단투입 6개월 사이클, 4·5·8월은 신규 투입 금지.</div>';
+  el.innerHTML=h;
+}
+window.renderJeolgi=renderJeolgi;
+function renderNoteStat(){
+  var el=document.getElementById('notestat'); if(!el) return;
+  var S=window.STATS||[]; var tn=0,tz=0,tc=0; S.forEach(function(s){tn+=s.notes;tz+=s.notes_zoned;tc+=s.codes;});
+  var h='<div class="hero" style="padding:6px 0"><h1 style="font-size:16px">연구노트 — 왜 그렇게 정했는가</h1><div class="sub">노트 '+tn.toLocaleString()+'건 · ZONE 기입 '+tz.toLocaleString()+'건 ('+(tn?Math.round(tz*100/tn):0)+'%) · 코드 결선 '+tc.toLocaleString()+'쌍 — ZONE 기입 0인 칸은 「해당 없음」이 아니라 대부분 「판독 전」임 (판독 완주 후 0만 해당 없음 확정)</div></div>';
+  h+='<table class="stattbl"><tr><th>격자</th><th>구역 (공식 이름)</th><th style="text-align:right">코드 결선</th><th style="text-align:right">노트</th><th style="text-align:right">ZONE 기입</th></tr>';
+  S.forEach(function(s){ h+='<tr><td>'+esc(String(s.grid_no||''))+'</td><td>'+esc(s.official_name||s.zone_code)+'</td><td class="r">'+(s.codes||0).toLocaleString()+'</td><td class="r">'+(s.notes||0).toLocaleString()+'</td><td class="r">'+(s.notes_zoned||0).toLocaleString()+'</td></tr>'; });
+  h+='</table>';
+  el.innerHTML=h;
+}
+window.renderNoteStat=renderNoteStat;
+
+/* ===== 사업계획표 (biz_phase · biz_zone) — 2026-08-10 신설 ===== */
+var BIZ_PERIOD={B2C:'기간 2026.08 ~ 2027.09.30 (디딤돌 협약 종료·정본 노트 3830)',B2B:'기간 2026.09 ~ 2027.09.30 (수요 증빙→컨소시엄→계약)',B2G:'기간 2026.04.01 ~ 2027.09.30 (RS-2026-25501719 협약 실측)'};
+var BIZ_TRACKS=[['B2C','우리 학원','학생을 받아 가르치고 남기는 사업','#1B5E4B'],
+                ['B2B','파트너 학원','국존 방식을 다른 학원에 파는 사업','#7B3A72'],
+                ['B2G','정부 과제','공고를 따서 연구하고 정산하는 사업','#B4541A']];
+async function loadBiz(){
+  var el={B2C:document.getElementById('bizc'),B2B:document.getElementById('bizb')};
+  if(!el.B2C&&!el.B2B&&!el.B2G) return;
+  try{
+    var ph=await jf('biz_phase?select=phase_no,phase_name,phase_desc&order=phase_no');
+    var zn=await jf('biz_zone?select=track,phase_no,label_kr,zone_name,desc_offline,desc_online,desc_system,src_note');
+    if(!ph.length||!zn.length){ el.style.display='none'; return; }
+    var map={}; zn.forEach(function(z){ map[z.track+'|'+z.phase_no]=z; });
+    var off=zn.filter(function(z){return z.desc_offline;}).length;
+    var on=zn.filter(function(z){return z.desc_online;}).length;
+    var sy=zn.filter(function(z){return z.desc_system;}).length;
+    BIZ_TRACKS.forEach(function(t){
+      var tgt=el[t[0]]; if(!tgt) return;
+      var cnt=zn.filter(function(z){return z.track===t[0];});
+      var off=cnt.filter(function(z){return z.desc_offline;}).length;
+      var on=cnt.filter(function(z){return z.desc_online;}).length;
+      var sy=cnt.filter(function(z){return z.desc_system;}).length;
+      var h='<div class="bizhead"><h2>사업계획 '+t[0]+' — '+esc(t[1])+'</h2>'+'<div style="font-size:11.5px;font-weight:800;color:var(--gold);margin:2px 0">'+esc(BIZ_PERIOD[t[0]]||'')+'</div>'+
+        '<div class="th">'+esc(t[2])+'. 아홉 단계를 차례로 지난다.'+(t[0]==='B2C'?' <b>5 운영·수행</b> 한 칸을 펼치면 경험여정표 76칸이 나온다.':'')+'</div>'+
+        (t[0]==='B2C'?'<span class="xf">환승 → 경험여정표 76칸 (경험여정 탭)</span>':'')+
+        '<div class="bizmeta"><span>단계 <b>'+ph.length+'</b></span><span>칸 <b>'+cnt.length+'</b></span>'+
+        '<span>오프라인 <b>'+off+'/'+cnt.length+'</b></span><span>온라인 <b>'+on+'/'+cnt.length+'</b></span><span>시스템 <b>'+sy+'/'+cnt.length+'</b></span>'+
+        '<span>출처 <b>biz_phase · biz_zone</b></span></div></div>';
+      h+='<div class="bizscroll"><div class="bizrail"><div class="rl">공통 단계</div>';
+      ph.forEach(function(p){ h+='<div class="bstop"><span class="n">'+p.phase_no+'</span><span class="m">'+esc(p.phase_name)+'</span><span class="d">'+esc(p.phase_desc||'')+'</span></div>'; });
+      h+='</div>';
+      h+='<div class="bline" style="--bc:'+t[3]+'"><div class="blid"><span class="tg">'+t[0]+'</span><h3>'+esc(t[1])+'</h3><p>'+esc(t[2])+'</p></div><div class="bcells">';
+      ph.forEach(function(p){
+        var z=map[t[0]+'|'+p.phase_no];
+        if(!z){ h+='<div class="bcell"><div class="k">—</div></div>'; return; }
+        var dl='';
+        if(z.desc_offline) dl+='<dt>오프라인</dt><dd>'+esc(z.desc_offline)+'</dd>';
+        if(z.desc_online)  dl+='<dt>온라인</dt><dd>'+esc(z.desc_online)+'</dd>';
+        if(z.desc_system)  dl+='<dt>시스템</dt><dd>'+esc(z.desc_system)+'</dd>';
+        if(!dl) dl='<dt>—</dt><dd class="em">아직 비어 있음</dd>';
+        var xf=(t[0]==='B2C'&&p.phase_no===5); var xj=(t[0]==='B2C'&&p.phase_no===4);
+        h+='<div class="bcell'+(xf?' xfer':'')+'"><span class="k">'+esc(z.label_kr)+'</span>'+
+           '<h4>'+esc(z.zone_name||'—')+'</h4>'+
+           (xf?'<span class="xb">환승 → 경험여정표 76칸</span>':'')+(xj?'<div style="margin:4px 0 2px"><span class="k" style="cursor:pointer;color:#7B3A72;font-weight:700" onclick="event.stopPropagation();openJeolgi()">절기 모집 캘린더 ↓</span></div>':'')+
+           '<dl>'+dl+'</dl>'+
+           (z.src_note?'<div class="src">'+esc(z.src_note)+'</div>':'')+'</div>';
+      });
+      h+='</div></div></div>';
+      if(t[0]==='B2C') h+='<div id="jgwrap" style="margin-top:22px"><div style="color:var(--dim);font-size:12px;padding:8px 0">절기 캘린더 적재 중…</div></div>';
+      tgt.innerHTML=h; tgt.style.display='block';
+    });
+    renderJeolgi();
+  }catch(e){ ['bizc','bizb','bizg'].forEach(function(i){var x=document.getElementById(i);if(x)x.style.display='none';}); }
+}
+
+</script>
+
+</body>
+</html>

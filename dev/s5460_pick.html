@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>5460S 후보 선별</title>
+<style>:root{--deep:#1E4D3B;--gold:#B8892E;--line:#d8d4c8;--dim:#8a8577;--band:#f4f8f5;--red:#A4472F}*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#f7f6f2;color:#1f2a24;font-size:12.5px;padding:12px 14px}
+h1{font-size:16px;color:var(--deep)}.sub{font-size:11.5px;color:var(--dim);margin:2px 0 10px;line-height:1.5}
+.kpis{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}.kpi{background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 10px;min-width:92px}.kpi b{display:block;font-size:16px;color:var(--deep)}.kpi span{font-size:10.5px;color:var(--dim)}.kpi.warn b{color:var(--red)}
+.tabs{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:#fff;border-radius:14px;padding:4px 11px;font-size:12px;cursor:pointer;font-family:inherit;color:#1f2a24}.tab.on{background:var(--deep);border-color:var(--deep);color:#fff;font-weight:700}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.bar input{padding:5px 7px;border:1px solid var(--line);border-radius:4px;font-family:inherit;font-size:12px}
+.btn{background:var(--deep);color:#fff;border:0;border-radius:5px;padding:5px 10px;font-size:12px;cursor:pointer;font-family:inherit}.btn.o{background:#fff;color:var(--deep);border:1.5px solid var(--deep)}.btn.r{background:var(--red)}.btn:disabled{background:#ddd;color:#999;border-color:#ddd;cursor:default}
+.sel{position:sticky;top:0;z-index:5;background:#fff8e6;border:1px solid #ecd9a8;border-radius:6px;padding:6px 10px;display:none;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}.sel.show{display:flex}
+h2{font-size:13px;color:var(--deep);margin:12px 0 5px}h2 small{font-weight:400;color:var(--dim);font-size:11px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #ebe8df}th,td{border-bottom:1px solid #eee;padding:6px 8px;text-align:left;vertical-align:top}th{background:#efede6;font-size:11px;white-space:nowrap}td.n{text-align:right;white-space:nowrap}tr.ck td{background:#fffaf0}
+.path{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:var(--dim);word-break:break-all;margin-top:2px}
+.chip{display:inline-block;border-radius:9px;padding:1px 7px;font-size:10.5px;font-weight:700;white-space:nowrap}.c-cand{background:#e5f0ea;color:var(--deep)}.c-add{background:#e8eefc;color:#2f4f9e}.c-rs{background:#f3ecdc;color:#8a6516}.c-done{background:#e2e2e2;color:#555}.c-ex{background:#f7e3dd;color:var(--red)}.c-un{background:#fdeee9;color:var(--red)}.c-m{background:#eef5f0;color:#3d6b55}.c-sel{background:#1E4D3B;color:#fff}.c-p{background:#fbf3df;color:#8a6516}.wk{display:inline-flex;gap:4px;align-items:center;margin:0 4px 3px 0;border:1px solid var(--line);border-radius:10px;padding:1px 6px;font-size:11px;background:#fff}.wk a{color:var(--red);text-decoration:none;font-weight:700;cursor:pointer}.lk td{background:#f9fbf9}.lk .sg{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.lk .sg button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:2px 8px;font-size:11px;cursor:pointer;font-family:inherit}.lk .sg button:hover{border-color:var(--deep)}
+.add{background:#fff;border:1px dashed var(--line);border-radius:6px;padding:8px 10px;margin-top:12px}.add .bar{margin:6px 0 0}
+#msg{font-size:12px;min-height:16px;color:var(--deep)}#msg.err{color:var(--red)}.empty{color:var(--dim);padding:14px 8px}
+</style></head><body>
+<h1>5460S 디지털화 후보 선별</h1>
+<div class="sub">학원 PC에서 출력한 자료가 여기 자동으로 올라옵니다(출력 = 후보). 누가 어떤 학원 자료를 출력했는지는 원장만 「자료 사용 현황」에서 봅니다. 행정 문서·웹페이지 출력은 사용 현황에 들어가지 않습니다. 디지털화하지 않을 자료는 체크해서 <b>빼기</b>, 출력하지 않았지만 넣을 자료는 아래 <b>직접 추가</b>. 뺀 자료는 다시 출력해도 후보로 돌아오지 않습니다. 디지털화할 자료는 체크해서 <b>디지털화 확정</b> → 「디지털화 확정」 탭에서 <b>작품 연결</b>하면 밤마다 5460P 원문 적재(p1)가 자동으로 돌고, p2 구조화는 사람이 합니다.</div>
+<div class="kpis" id="kpis"></div>
+<div class="tabs" id="tabs"></div>
+<div class="bar"><input id="fQ" placeholder="자료 이름·경로·W코드 검색" style="width:240px"><span id="cnt" class="sub" style="margin:0"></span><button class="btn o" style="margin-left:auto" onclick="load()">새로 고침</button></div>
+<div class="sel" id="sel"><b id="selN">0건 선택</b><input id="selNote" placeholder="메모(선택) — 뺀 이유 등" style="width:220px;padding:4px 6px;border:1px solid var(--line);border-radius:4px;font-family:inherit"><button class="btn" id="bSe" onclick="setSel('selected')">디지털화 확정</button><button class="btn r" id="bEx" onclick="setSel('excluded')">빼기</button><button class="btn o" id="bRe" onclick="setSel('restore')">되살리기</button><button class="btn o" id="bDo" onclick="setSel('done')">디지털화 완료 표시</button><button class="btn o" onclick="clearSel()">선택 해제</button></div>
+<div id="msg"></div>
+<div id="list"><div class="empty">적재 중…</div></div>
+<div class="add"><b style="color:var(--deep)">＋ 직접 추가</b> <span class="sub">출력하지 않은 자료를 후보에 넣습니다. 파일명에 W코드가 있으면 작품에 자동 연결됩니다.</span>
+<div class="bar"><input id="aL" placeholder="자료 이름 (예: 국존 문학 개념어 사전 2025)" style="width:280px"><input id="aP" placeholder="파일 경로(선택)" style="width:260px"><input id="aN" placeholder="메모(선택)" style="width:160px"><button class="btn" onclick="addOne()">추가</button></div></div>
+<details class="add" id="pcBox" style="border-style:solid"><summary style="cursor:pointer"><b style="color:var(--deep)">PC 수신 현황</b> <span class="sub" id="pcSum"></span></summary><div class="sub" style="margin-top:6px">설치한 PC가 수집기가 살아 있는지 알립니다. 30분 넘게 신호가 없으면 「신호 없음」 — PC가 꺼져 있거나 수집기가 멈춘 것입니다. 행정·데스크 PC처럼 교재를 출력하지 않는 PC는 「수집」을 끄면 기록 자체를 남기지 않습니다.</div><div id="pcList"></div></details>
+<details class="add" id="usBox" style="border-style:solid;display:none"><summary style="cursor:pointer"><b style="color:var(--deep)">자료 사용 현황</b> <span class="sub">원장만 · 최근 90일 · 학원 자료 출력만</span></summary><div id="usList"></div></details>
+<script>
+const U='https://hbsbrhgmofxvzgrvkkpg.supabase.co/rest/v1/rpc/',K='sb_publishable_t34zB9x3B7wkm4SqVGpJng_VJfZ3BdH';
+const $=id=>document.getElementById(id);
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+const ST={selected:['디지털화 확정','c-sel'],candidate:['선별 대기','c-cand'],added:['직접 추가','c-add'],in_review_sets:['복습세트 있음','c-rs'],done:['완료','c-done'],excluded:['뺌','c-ex']};
+const TABS=[['open','선별 대기'],['selected','디지털화 확정'],['in_review_sets','복습세트 있음'],['done','완료'],['excluded','뺀 것'],['','전체']];
+let VIEW='open',DATA=null,PICK=new Set(),OPENK=null,SUG={};
+const PST={'5460p0':['원문 전 · 밤 p1 대기','c-un'],'5460p1':['p1 완료 · p2 사람 대기','c-p'],'5460p2':['p2 완료 · p3 대기','c-p'],'5460p3':['p3 완료 · 발행 대기','c-p'],'5460p4':['발행','c-m']};
+function jwt(){return (typeof window.__GZ_JWT!=='undefined'&&window.__GZ_JWT)?window.__GZ_JWT:null;}
+async function rpcJ(fn,p,retry){const j=jwt();if(!j)return {ok:false,reason:'관문 로그인(직원) 상태에서만 열립니다'};
+ const r=await fetch(U+fn,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+j,'Content-Type':'application/json'},body:JSON.stringify({p:p||{}})});
+ if(r.status===401&&!retry){try{if(window.parent&&window.parent.gzRefresh&&await window.parent.gzRefresh())return rpcJ(fn,p,true);}catch(_){}}
+ try{return await r.json();}catch(e){return {ok:false,reason:'응답 '+r.status};}}
+function say(t,err){const m=$('msg');m.textContent=t||'';m.className=err?'err':'';}
+function fmt(t){if(!t)return '';const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function renderTabs(){const c=(DATA&&DATA.counts)||{};const n={selected:c.selected||0,open:(c.candidate||0)+(c.added||0),in_review_sets:c.in_review_sets||0,done:c.done||0,excluded:c.excluded||0,'':Object.values(c).reduce((a,b)=>a+b,0)};
+ $('tabs').innerHTML=TABS.map(([k,l])=>'<button class="tab'+(k===VIEW?' on':'')+'" data-v="'+k+'" onclick="setView(this.dataset.v)">'+l+' '+(n[k]||0)+'</button>').join('');}
+function renderKpis(){const c=DATA.counts||{},lg=DATA.log||{};
+ $('kpis').innerHTML=[['선별 대기',(c.candidate||0)+(c.added||0)],['디지털화 확정',c.selected||0],['그중 직접 추가',c.added||0],['파일 연결 안 됨',DATA.unmatched||0,DATA.unmatched?'warn':''],['복습세트 있음',c.in_review_sets||0],['뺀 것',c.excluded||0],['완료',c.done||0],['출력 기록',(lg.rows||0)+'건'],['마지막 출력',lg.last?fmt(lg.last):'기록 없음',lg.last?'':'warn']]
+ .map(([l,v,w])=>'<div class="kpi '+(w||'')+'"><b>'+esc(v)+'</b><span>'+l+'</span></div>').join('');}
+function link(x){if(x.works&&x.works.length)return x.works.map(w=>{const p=PST[w.stage]||[w.stage,''];return '<span class="wk"><b>'+esc(w.code)+'</b> '+esc(w.title)+' <span class="chip '+p[1]+'">'+p[0]+'</span>'+(x.status==='selected'?' <a title="연결 해제" data-k="'+esc(x.key)+'" data-w="'+w.id+'" onclick="unlinkW(this)">✕</a>':'')+'</span>';}).join('')+(x.status==='selected'?lkBtn(x):'');if(x.status==='selected')return lkBtn(x);if(x.catalog_code)return '<span class="chip c-m">'+esc(x.catalog_code)+' '+esc(x.work_title||'')+'</span>';if(x.file_path)return '<span class="chip c-m">파일 연결</span>';if(x.origin==='manual')return '<span class="chip c-add">수동</span>';return '<span class="chip c-un">연결 안 됨</span>';}
+function row(x){const s=ST[x.status]||[x.status,''];const ck=PICK.has(x.key);
+ return '<tr class="'+(ck?'ck':'')+'"><td><input type="checkbox" data-k="'+esc(x.key)+'" '+(ck?'checked':'')+' onchange="tog(this)"></td>'
+ +'<td><b>'+esc(x.label)+'</b>'+(x.file_path?'<div class="path">'+esc(x.file_path)+'</div>':'')+'</td>'
+ +'<td>'+link(x)+'</td><td class="n">'+(x.print_count||0)+'회</td><td class="n">'+(x.pages_sum||0)+'쪽</td><td class="n">'+fmt(x.last_printed)+'</td>'
+ +'<td><span class="chip '+s[1]+'">'+s[0]+'</span>'+(x.decided_by?'<div class="path">'+esc(x.decided_by)+' '+fmt(x.decided_at)+(x.decided_note?' · '+esc(x.decided_note):'')+'</div>':'')+(x.auto_note?'<div class="path" style="color:#8a6516">밤 작업 '+fmt(x.auto_at)+' · '+esc(x.auto_note)+'</div>':'')+'</td></tr>'+(OPENK===x.key?lkRow(x):'');}
+function lkBtn(x){return '<button class="btn o" style="padding:2px 8px;font-size:11px" data-k="'+esc(x.key)+'" onclick="openLk(this.dataset.k)">'+(OPENK===x.key?'닫기':'＋ 작품 연결')+'</button>';}
+function lkRow(x){const sg=SUG[x.key];const linked=new Set((x.works||[]).map(w=>w.id));
+ let h='<tr class="lk"><td></td><td colspan="6"><b style="color:var(--deep)">작품 연결</b> <span class="sub" style="margin:0">한 자료에 작품 여러 개 연결 가능(예: 시 3편 묶음). 추천을 누르면 연결됩니다.</span>';
+ h+='<div class="sg">'+(sg?(sg.length?sg.filter(w=>!linked.has(w.id)).map(w=>'<button data-k="'+esc(x.key)+'" data-w="'+w.id+'" onclick="linkW(this)">'+esc(w.catalog_code)+' '+esc(w.title)+(w.has_p?' · P있음':'')+'</button>').join(''):'<span class="sub" style="margin:0">추천 없음 — 아래에서 제목으로 검색하세요</span>'):'<span class="sub" style="margin:0">추천 찾는 중…</span>')+'</div>';
+ h+='<div class="bar" style="margin:6px 0 0"><input id="lkQ" placeholder="작품 제목·W코드로 검색" style="width:240px" onkeydown="if(event.key===\'Enter\')srchW()"><button class="btn o" onclick="srchW()">검색</button>';
+ h+='<input id="lkP" value="'+esc(x.file_path||'')+'" placeholder="원문 파일 경로 (웹 출력이면 PDF로 저장한 경로)" style="width:340px"><button class="btn o" data-k="'+esc(x.key)+'" onclick="savePath(this.dataset.k)">경로 저장</button></div></td></tr>';return h;}
+async function openLk(k){if(OPENK===k){OPENK=null;render();return;}OPENK=k;render();if(!SUG[k]){const r=await rpcJ('gz_5460s_suggest',{key:k});SUG[k]=(r&&r.ok)?r.rows:[];render();}}
+async function srchW(){const v=($('lkQ')||{}).value||'';if(!v.trim()||!OPENK)return;const r=await rpcJ('gz_5460s_suggest',{q:v.trim()});SUG[OPENK]=(r&&r.ok)?r.rows:[];render();}
+async function linkW(el){const r=await rpcJ('gz_5460s_link',{key:el.dataset.k,work_id:+el.dataset.w});say(r&&r.ok?'작품을 연결했습니다':'연결 실패: '+((r||{}).reason||''),!(r&&r.ok));await load(true);}
+async function unlinkW(el){const r=await rpcJ('gz_5460s_link',{key:el.dataset.k,work_id:+el.dataset.w,remove:true});say(r&&r.ok?'연결을 해제했습니다':'해제 실패: '+((r||{}).reason||''),!(r&&r.ok));await load(true);}
+async function savePath(k){const v=($('lkP')||{}).value||'';const r=await rpcJ('gz_5460s_path',{key:k,path:v.trim()});say(r&&r.ok?'원문 경로를 저장했습니다':'저장 실패: '+((r||{}).reason||''),!(r&&r.ok));await load(true);}
+function table(rows,title,hint){if(!rows.length)return '';const all=rows.every(x=>PICK.has(x.key));
+ return '<h2>'+title+' <small>'+rows.length+'건'+(hint?' · '+hint:'')+'</small></h2><table><thead><tr><th><input type="checkbox" '+(all?'checked':'')+' data-keys="'+esc(JSON.stringify(rows.map(x=>x.key)))+'" onchange="togAll(this)"></th><th>자료</th><th>연결</th><th>출력</th><th>쪽수</th><th>마지막 출력</th><th>상태</th></tr></thead><tbody>'+rows.map(row).join('')+'</tbody></table>';}
+function render(){if(!DATA)return;renderTabs();renderKpis();const q=$('fQ').value.trim().toLowerCase();
+ let rows=(DATA.rows||[]).filter(x=>VIEW===''||(VIEW==='open'?(x.status==='candidate'||x.status==='added'):x.status===VIEW));
+ if(q)rows=rows.filter(x=>(x.label+' '+(x.file_path||'')+' '+(x.catalog_code||'')+' '+(x.work_title||'')).toLowerCase().includes(q));
+ $('cnt').textContent=rows.length+'건 표시';
+ if(!rows.length){$('list').innerHTML='<div class="empty">'+(VIEW==='open'&&!(DATA.log||{}).rows?'아직 출력 기록이 없습니다. 학원 PC에 출력 수집 프로그램을 설치하면 출력할 때마다 여기에 올라옵니다.':'해당 자료가 없습니다.')+'</div>';updSel();return;}
+ if(VIEW==='open'){const m=rows.filter(x=>x.match_status!=='unmatched'),u=rows.filter(x=>x.match_status==='unmatched');
+  $('list').innerHTML=table(m,'연결된 자료','작품(W코드)·NAS 파일과 연결되었거나 직접 추가한 자료')+table(u,'연결 안 된 출력','웹페이지 출력이거나 NAS에서 같은 파일명을 못 찾음 — 빼거나, 파일이면 경로를 넣어 직접 추가');}
+ else if(VIEW==='selected')$('list').innerHTML=table(rows,'디지털화 확정','작품을 연결해야 밤 자동 적재(p1) 대상이 됩니다 · 원문 파일이 없으면 경로를 넣으세요');
+ else $('list').innerHTML=table(rows,(TABS.find(t=>t[0]===VIEW)||['','전체'])[1],'');
+ updSel();}
+function tog(el){const k=el.dataset.k;if(el.checked)PICK.add(k);else PICK.delete(k);render();}
+function togAll(el){const ks=JSON.parse(el.dataset.keys);ks.forEach(k=>el.checked?PICK.add(k):PICK.delete(k));render();}
+function clearSel(){PICK.clear();render();}
+function updSel(){const n=PICK.size;$('sel').classList.toggle('show',n>0);$('selN').textContent=n+'건 선택';
+ const st=(DATA.rows||[]).filter(x=>PICK.has(x.key)).map(x=>x.status);
+ $('bSe').disabled=!st.some(s=>s!=='selected');$('bEx').disabled=!st.some(s=>s!=='excluded');$('bRe').disabled=!st.some(s=>s==='excluded'||s==='done'||s==='selected');$('bDo').disabled=!st.some(s=>s!=='done');}
+function setView(v){VIEW=v;PICK.clear();OPENK=null;render();}
+async function setSel(to){const keys=[...PICK];if(!keys.length)return;say('저장 중…');
+ const r=await rpcJ('gz_5460s_set',{keys:keys,status:to,note:$('selNote').value.trim()});
+ if(!r||!r.ok){say('저장 실패: '+((r||{}).reason||''),true);return;}
+ say({selected:'디지털화 확정했습니다 — 「디지털화 확정」 탭에서 작품을 연결하세요',excluded:'뺐습니다',restore:'되살렸습니다',done:'완료로 표시했습니다'}[to]+' — '+(r.n!=null?r.n:r.updated)+'건');$('selNote').value='';PICK.clear();await load(true);}
+async function addOne(){const l=$('aL').value.trim(),p=$('aP').value.trim();if(!l&&!p){say('자료 이름 또는 경로를 입력하세요',true);return;}say('추가 중…');
+ const r=await rpcJ('gz_5460s_add',{label:l,path:p,note:$('aN').value.trim()});
+ if(!r||!r.ok){say('추가 실패: '+((r||{}).reason||''),true);return;}
+ say('추가했습니다'+(r.work_id?' (작품 연결됨)':''));$('aL').value='';$('aP').value='';$('aN').value='';await load(true);}
+function renderPcs(){const ps=DATA.pcs||[];const dead=ps.filter(x=>x.collect&&!x.alive).length;
+ $('pcSum').textContent=ps.length+'대 · 수집 중 '+ps.filter(x=>x.collect).length+' · 신호 끊김 '+dead;if(dead)$('pcBox').open=true;
+ if(!ps.length){$('pcList').innerHTML='<div class="empty">아직 설치한 PC가 없습니다.</div>';return;}
+ $('pcList').innerHTML='<table style="margin-top:6px"><thead><tr><th>PC 이름</th><th>이름표·위치</th><th>수집</th><th>수집기 상태</th><th>버전</th></tr></thead><tbody>'+ps.map(x=>'<tr><td><b>'+esc(x.pc)+'</b></td><td><input value="'+esc(x.label||'')+'" placeholder="예: 3강의실 교사석" data-pc="'+esc(x.pc)+'" onchange="pcLabel(this)" style="width:160px;padding:3px 5px;border:1px solid var(--line);border-radius:4px;font-family:inherit"></td><td><input type="checkbox" '+(x.collect?'checked':'')+' data-pc="'+esc(x.pc)+'" onchange="pcCollect(this)"> '+(x.collect?'켬':'끔')+'</td><td><span class="chip '+(x.alive?'c-m':'c-un')+'">'+(x.alive?'정상':'신호 없음')+'</span></td><td>'+esc(x.ver||'')+'</td></tr>').join('')+'</tbody></table>';}
+async function pcCollect(el){const r=await rpcJ('gz_print_pc_set',{pc:el.dataset.pc,collect:el.checked});if(!r||!r.ok){say('저장 실패: '+((r||{}).reason||''),true);}else say(el.dataset.pc+' 수집 '+(el.checked?'켬':'끔'));await load(true);}
+async function pcLabel(el){const r=await rpcJ('gz_print_pc_set',{pc:el.dataset.pc,label:el.value.trim()});say(r&&r.ok?el.dataset.pc+' 이름표 저장':'저장 실패: '+((r||{}).reason||''),!(r&&r.ok));}
+let US=null;
+async function loadUsage(){const r=await rpcJ('gz_print_usage',{});if(!r||!r.ok){$('usBox').style.display='none';return;}US=r;$('usBox').style.display='block';renderUsage();}
+function tSel(attr,val){return '<select '+attr+' onchange="whoSet(this)" style="padding:2px 4px;border:1px solid var(--line);border-radius:4px;font-family:inherit"><option value="">교사 지정…</option>'+(US.teachers||[]).map(x=>'<option value="'+x.id+'"'+(String(x.id)===String(val)?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select>';}
+function renderUsage(){const b=US.by_teacher||[],u=US.unresolved||[];let h='';
+ h+=b.length?'<table style="margin-top:6px"><thead><tr><th>교사</th><th>출력</th><th>자료 수</th><th>쪽수</th><th>마지막</th><th>많이 쓴 자료</th></tr></thead><tbody>'+b.map(x=>'<tr><td><b>'+esc(x.name)+'</b></td><td class="n">'+x.jobs+'회</td><td class="n">'+x.items+'종</td><td class="n">'+x.pages+'쪽</td><td class="n">'+fmt(x.last)+'</td><td>'+(x.top||[]).map(y=>esc(y.label)+' <span class="sub" style="margin:0">'+y.n+'</span>').join(' · ')+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">교사가 지정된 출력 기록이 아직 없습니다.</div>';
+ if(u.length)h+='<h2>누구인지 모르는 출력 <small>윈도우 계정 또는 PC에 교사를 지정하면 지난 기록까지 다시 묶입니다. 여러 명이 같이 쓰는 PC는 계정으로 지정하세요.</small></h2><table><thead><tr><th>윈도우 계정</th><th>PC</th><th>출력</th><th>마지막</th><th>계정으로 지정</th><th>PC로 지정</th></tr></thead><tbody>'+u.map(x=>'<tr><td>'+esc(x.win_user||'(없음)')+'</td><td>'+esc(x.pc_name)+'</td><td class="n">'+x.jobs+'회</td><td class="n">'+fmt(x.last)+'</td><td>'+(x.win_user?tSel('data-u="'+esc(x.win_user)+'"',''):'')+'</td><td>'+tSel('data-pc="'+esc(x.pc_name)+'"','')+'</td></tr>').join('')+'</tbody></table>';
+ $('usList').innerHTML=h;}
+async function whoSet(el){const p={teacher_id:el.value};if(el.dataset.u)p.win_user=el.dataset.u;if(el.dataset.pc)p.pc=el.dataset.pc;const r=await rpcJ('gz_print_who_set',p);say(r&&r.ok?'지정했습니다 — 지난 기록 '+r.relinked+'건 다시 묶음':'지정 실패: '+((r||{}).reason||''),!(r&&r.ok));await loadUsage();}
+async function load(keepMsg){if(!keepMsg)say('');const r=await rpcJ('gz_5460s_list',{});
+ if(!r||!r.ok){$('list').innerHTML='<div class="empty">'+esc((r||{}).reason||'불러오기 실패')+'</div>';return;}
+ DATA=r;const keys=new Set((r.rows||[]).map(x=>x.key));[...PICK].forEach(k=>{if(!keys.has(k))PICK.delete(k);});render();renderPcs();}
+$('fQ').addEventListener('input',render);
+load();loadUsage();
+</script></body></html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>내 기록 — 성장 무대 (orp2 v3)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#eef1f5;color:#1e2733;padding:12px}
+.top{background:#fff;border:1.5px solid #d5dbe4;border-radius:8px;padding:7px 13px;display:flex;align-items:center;gap:11px;margin-bottom:8px;font-size:12px;flex-wrap:wrap}
+.ritchip{background:#b07a2a;color:#fff;border:0;border-radius:14px;padding:5px 14px;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit}
+.ritchip.done{background:#254d3c}
+.wrap{display:flex;gap:10px}
+.rail{width:170px;flex-shrink:0}
+.rg{border:1px solid #d5dbe4;border-radius:7px;background:#fff;margin-bottom:7px;padding:6px 9px;cursor:default}
+.rg .t{font-size:10.5px;font-weight:800;color:#33567a}
+.rg .b{font-size:9.5px;color:#5c6673;margin-top:2px}
+.rg.on{border-color:#b07a2a;background:#fffdf7;cursor:pointer}
+.rg.on .t{color:#b07a2a}
+.board{flex:1;background:#fff;border:1.5px solid #d5dbe4;border-radius:10px;padding:12px 14px;min-height:520px}
+h1{font-size:15px;color:#254d3c;margin-bottom:2px}
+.sub{font-size:10px;color:#8b95a3;margin-bottom:9px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.sec{background:#fafbfc;border:1.2px solid #dfe4ea;border-radius:8px;padding:8px 11px}
+.sh{font-weight:800;font-size:12px;color:#254d3c}
+.ax{display:inline-block;background:#e7efe9;color:#254d3c;border-radius:3px;font-size:9px;font-weight:800;padding:1px 6px;margin-left:5px;vertical-align:middle}
+.it{border:1px solid #e4e8ee;border-radius:5px;padding:3px 8px;margin:3px 0;font-size:10.5px;background:#fff}
+.it small{color:#8b95a3}
+.gA{border:1.5px solid #254d3c;border-radius:6px;padding:3px 9px;display:inline-block;margin:2px 4px 2px 0}
+.gA span{font-size:9px;color:#8b95a3;display:block}
+.gA b{font-size:12.5px;color:#254d3c}
+select{font-family:inherit;font-size:11px;padding:2px 6px;border:1px solid #d5dbe4;border-radius:5px}
+.tt{padding:40px;text-align:center;color:#8b95a3;font-size:13px}
+</style>
+</head>
+<body>
+<div class="top"><b style="color:#254d3c">국존 MAP — ④ 수업 (데모 프레임)</b>
+<button class="ritchip" id="chip">…</button>
+<span style="color:#8b95a3">1클릭=ritual_runs 기록 · 어느 본판이든 상시</span>
+<span style="margin-left:auto">담당 <select id="who"></select></span></div>
+<div class="wrap">
+<div class="rail" id="rail"></div>
+<div class="board" id="board"></div>
+</div>
+<script>
+const U='https://hbsbrhgmofxvzgrvkkpg.supabase.co/rest/v1/';
+const K='sb_publishable_t34zB9x3B7wkm4SqVGpJng_VJfZ3BdH';
+const H={apikey:K, Authorization:'Bearer '+K};
+const HJ={...H,'Content-Type':'application/json',Prefer:'return=representation'};
+let WHO='현수', VIEW='record', D={};
+const DAYS=['일','월','화','수','목','금','토'];
+const today=new Date(), dow=DAYS[today.getDay()], iso=today.toISOString().slice(0,10);
+const ym=iso.slice(0,7);
+async function get(p){const r=await fetch(U+p,{headers:H}); if(!r.ok) throw new Error(p+' '+r.status); return r.json();}
+async function boot(){
+  [D.rit,D.runs,D.my,D.goals,D.meet,D.flow,D.load,D.bl]=await Promise.all([
+    get('rituals?select=*&order=sort_no'),
+    get('ritual_runs?select=ritual_id,run_date,run_by'),
+    get('v_orp_myday?select=sec&sec=in.(결석,부탁,첨삭)'),
+    get('v_orp_goals?select=*'),
+    get('v_orp_meet?select=*&order=meet_date.desc&limit=4'),
+    get('v_orp_flow?select=*'),
+    get('v_orp_teacherload?select=*&order=active_n.desc'),
+    get('broadcast_ledger?select=status,owner_role')
+  ]);
+  const sel=document.getElementById('who');
+  sel.innerHTML=D.load.map(t=>'<option'+(t.teacher_name===WHO?' selected':'')+'>'+t.teacher_name+'</option>').join('');
+  sel.onchange=e=>{WHO=e.target.value; render();};
+  render();
+}
+function todayRitual(){return D.rit.find(r=>r.cycle==='매주'&&r.anchor_kind==='요일'&&r.anchor_value===dow);}
+function chipRender(){
+  const c=document.getElementById('chip'); const tr=todayRitual();
+  if(!tr){c.textContent='오늘('+dow+') 매주 리추얼 없음'; c.disabled=true; c.className='ritchip done'; return;}
+  const done=D.runs.some(x=>x.ritual_id===tr.id&&x.run_date===iso&&x.run_by===WHO);
+  c.className='ritchip'+(done?' done':'');
+  c.textContent=(done?'✓ 기록됨 — ':'☐ 오늘의 리추얼 — ')+dow+' 「'+(tr.value_code||'')+': '+tr.title+'」';
+  c.onclick=async()=>{ if(done) return;
+    const r=await fetch(U+'ritual_runs',{method:'POST',headers:HJ,body:JSON.stringify({ritual_id:tr.id,run_date:iso,run_by:WHO,status:'완료'})});
+    if(r.ok){D.runs.push({ritual_id:tr.id,run_date:iso,run_by:WHO}); render();}
+    else alert('기록 실패 '+r.status);
+  };
+}
+function railRender(){
+  const cnt=s=>D.my.filter(m=>m.sec===s).length;
+  const groups=[["① 지점","국존 · 시원"],["② 학생 찾기","이름 검색"],["③ 칸 토글","진도·과제·복습"],["④ 선생님",WHO],["⑤ 묶어보기","학년·학교·출판사"],["⑥ 오늘 한 일","결석 "+cnt('결석')+" · 부탁 "+cnt('부탁')+" · 첨삭 "+cnt('첨삭')]];
+  let h=groups.map(g=>'<div class="rg"><div class="t">'+g[0]+'</div><div class="b">'+g[1]+'</div></div>').join('');
+  h+='<div class="rg on" id="g7"><div class="t">⑦ 내 기록 (신설)</div><div class="b">'+(VIEW==='record'?'본판 표시 중 ◀ (클릭=시간표)':'클릭=성장 무대 열기')+'</div></div>';
+  document.getElementById('rail').innerHTML=h;
+  document.getElementById('g7').onclick=()=>{VIEW=(VIEW==='record'?'tt':'record'); render();};
+}
+function gauge(l,v,n,c){c=c||'#254d3c';return '<div class="gA" style="border-color:'+c+'"><span>'+l+'</span><b style="color:'+c+'">'+v+'</b> <small style="font-size:9px;color:#8b95a3">'+(n||'')+'</small></div>';}
+function boardRender(){
+  const b=document.getElementById('board');
+  if(VIEW==='tt'){b.innerHTML='<div class="tt">본판 = 시간표 (기존 M01 원형 — 데모 자리)<br><small>레일 ⑦을 다시 누르면 「내 기록」으로 전환</small></div>';return;}
+  const myRuns=D.runs.filter(x=>x.run_by===WHO&&x.run_date.slice(0,7)===ym).length;
+  const weekly=D.rit.filter(r=>r.cycle==='매주'&&r.anchor_kind==='요일');
+  const wk=['월','화','수','목','금'].map(d=>{const r=weekly.find(x=>x.anchor_value===d);return r?d+' '+(r.value_code||''):d;}).join(' · ');
+  const mg=D.goals.filter(g=>g.level==='month'&&((g.period_code||'').includes('09')||String(g.due_date||'').startsWith(ym)));
+  const mine=D.goals.filter(g=>g.owner===WHO);
+  const t=D.load.find(x=>x.teacher_name===WHO)||{active_n:0,wd90:0};
+  const keep=t.active_n+t.wd90>0?Math.round(100*t.active_n/(t.active_n+t.wd90)):100;
+  const pub=D.bl.filter(x=>x.owner_role==='교사'&&x.status==='발행').length;
+  const mx=Math.max(...D.flow.map(f=>f.enrolled),1);
+  const bars=D.flow.map(f=>'<div style="text-align:center;font-size:8.5px"><div style="display:flex;gap:1px;align-items:flex-end;height:40px"><div style="width:11px;height:'+Math.max(3,Math.round(f.enrolled/mx*38))+'px;background:#254d3c"></div><div style="width:11px;height:'+Math.max(2,Math.round(f.withdrawn/mx*38))+'px;background:#a4433a"></div></div>'+f.ym.slice(5)+'</div>').join('');
+  b.innerHTML='<h1>내 기록 — 성장 무대 <small style="font-size:9px;color:#8b95a3">'+WHO+' · 실데이터</small></h1>'
+  +'<div class="sub">비교 없음 · 본인 수신 · 온보딩 첫 달 무평가 · 질=시장 평가 · 주지표=유지·재등록 · 조망(G-ZONE·여정) 하단 접이</div>'
+  +'<div class="grid">'
+  +'<div class="sec" style="grid-column:1/3"><div class="sh">① 년간 계획표 — 학원 + 내 행<span class="ax">이행</span></div>'
+  +'<div style="font-size:10px;margin:3px 0">3월 설명회 · 6월 시원 창립 · 8월 법인·고3 100일 · <b>9월 출정식(D-42)</b> · 12월 국존 창립</div>'
+  +'<div class="it" style="border-color:#b07a2a"><b style="color:#b07a2a">내 행</b> '+(mine.filter(g=>g.level==='annual').map(g=>g.title).join(' · ')||'미작성 — goals(owner='+WHO+', level=annual) 행 추가로 저장')+'</div></div>'
+  +'<div class="sec"><div class="sh">② 리추얼<span class="ax">체크</span></div>'
+  +'<div class="it">'+wk+'</div>'+gauge('이번 달 내 체크',myRuns+'회','runs 실기록', myRuns?'#254d3c':'#b07a2a')+'</div>'
+  +'<div class="sec"><div class="sh">③ 이 달의 목표<span class="ax">기여</span></div>'
+  +(mg.map(g=>'<div class="it" style="background:#e7efe9"><b>학원: '+g.title+' '+(g.target||'')+(g.unit||'명')+'</b> <small>현재 '+(g.actual||0)+'</small></div>').join('')||'<div class="it">이 달 학원 목표 미등록</div>')
+  +'<div class="it">'+(mine.filter(g=>g.level!=='annual').map(g=>'☐ '+g.title).join(' · ')||'부여·도전·개인 미작성 — goals(owner='+WHO+') 행으로 저장')+'</div></div>'
+  +'<div class="sec"><div class="sh">④ 이 달의 회의<span class="ax">참석·발언</span></div>'
+  +D.meet.map(m=>'<div class="it"><b>'+m.title+'</b> <small>'+m.meet_date+(m.attendees?' · 참석 '+String(m.attendees).slice(0,30):'')+'</small></div>').join('')+'</div>'
+  +'<div class="sec"><div class="sh">⑤ 내 성과물<span class="ax">질=시장 · 양=발행</span></div>'
+  +'<div class="it">발행은 기본권 — 홍보물·수업 자료로</div>'
+  +gauge('발행(교사 전체)',pub,'')+gauge('D+30 조회','—','발행 후 수기')+gauge('재사용','—','')+'</div>'
+  +'<div class="sec"><div class="sh">⑥ 담당 학생<span class="ax">주지표: 유지·재등록</span></div>'
+  +'<div style="display:flex;gap:12px;align-items:center"><div style="display:flex;gap:4px;align-items:flex-end">'+bars+'</div>'
+  +gauge('유지율',keep+'%','90일 퇴원 '+t.wd90, keep>=90?'#254d3c':'#a4433a')+gauge('재적',t.active_n,'참고치')+'</div>'
+  +'<div style="font-size:9px;color:#8b95a3">신규=참고치(상담 귀속) · 숫자 클릭→학생·학부모 페이지(결선 예정)</div></div>'
+  +'<div class="sec" style="grid-column:1/3;background:#fffdf7;border-color:#b07a2a"><div class="sh">내 활동 리포트 — 월간·본인 수신 → 62(교사 - 성장·재등록) 면담에서만 공유</div>'
+  +'<div style="font-size:10.5px">'+WHO+' '+ym+': 리추얼 '+myRuns+'회 · 목표 '+mine.length+'건 · 회의 '+D.meet.length+' · 발행 '+pub+' · 유지 '+keep+'%</div></div>'
+  +'</div>';
+}
+function render(){chipRender(); railRender(); boardRender();}
+boot().catch(e=>{document.getElementById('board').innerHTML='<div class="tt">적재 실패: '+e.message+'</div>';});
+</script>
+</body>
+</html>

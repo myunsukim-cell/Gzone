@@ -30,4 +30,4 @@ async function loadMeetingMemos(id){const box=document.getElementById('memoFbM')
 async function confirmM(){if(!confirm('확정하면 보고·결정이 잠기고 참석자 알림이 적재됩니다.'))return;const r=await rpc('gz2_meeting_confirm',{p_id:SEL,p_decisions:$('dec').value,p_by:'원장'});$('cr').textContent=r.ok?'확정 ✓':'거부';if(r.ok)pick(SEL);}
 async function addA(){const r=await rpc('gz2_meeting_addendum',{p_id:SEL,p_teacher:$('an').value||'익명',p_body:$('ab').value});$('ar').textContent=r.ok?'덧붙임 ✓':'거부: '+r.reason;if(r.ok)pick(SEL);}
 load();
-</script><div id="gzDevBanner" style="position:fixed;right:8px;bottom:8px;z-index:99999;background:#b42318;color:#fff;font:12px sans-serif;padding:4px 8px;border-radius:4px;opacity:.85">개발 DB 판</div></body></html>
+</script></body></html>

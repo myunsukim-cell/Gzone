@@ -1,0 +1,119 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>STEP5 빈칸 밑줄</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#1d2330;--mut:#5b6474;--ln:#dcd8cc;--hd:#7a2438;--r:#c2415c;--b:#2563eb;--g:#059669;--sel:#ffe08a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:16px;line-height:1.6}
+.wrap{max-width:880px;margin:0 auto;padding:12px 16px 120px}
+h1{font-size:19px;margin:6px 0 2px;color:var(--hd)}
+.mut{color:var(--mut);font-size:13px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px;border-bottom:1px solid var(--ln)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{border:1.5px solid var(--ln);background:#fff;border-radius:16px;padding:5px 12px;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{color:#fff}
+.chip.r[aria-pressed=true]{background:var(--r);border-color:var(--r)}
+.chip.b[aria-pressed=true]{background:var(--b);border-color:var(--b)}
+.chip.g[aria-pressed=true]{background:var(--g);border-color:var(--g)}
+.cnt{margin-left:auto;font-weight:700;color:var(--hd)}
+.pg{margin:18px 0 6px;font-size:13px;font-weight:700;color:var(--hd);border-bottom:2px solid var(--hd);padding-bottom:2px}
+.u{background:var(--card);border:1px solid var(--ln);border-radius:6px;padding:7px 10px;margin:6px 0;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.u .sp{display:inline-block;font-size:11px;font-weight:700;color:var(--r);background:#fdf2f5;border:1px solid #f0d5dd;border-radius:3px;padding:0 4px;margin-right:6px}
+.u .ct{display:inline-block;font-size:11px;color:#8a6a3b;background:#faf6ee;border:1px solid #e6d6b8;border-radius:3px;padding:0 4px;margin-right:6px}
+.ch{cursor:text}
+.ch.dragsel{background:var(--sel)}
+.ch.m{border-bottom:2.5px solid var(--r);background:#fdeef2}
+.ch.m.ax-b{border-color:var(--b);background:#eef3fd}
+.ch.m.ax-g{border-color:var(--g);background:#ecfaf4}
+.n{display:inline-block;font-size:10px;font-weight:700;color:#fff;border-radius:7px;padding:0 4px;margin-right:2px;vertical-align:4px;background:var(--r)}
+.n.ax-b{background:var(--b)}.n.ax-g{background:var(--g)}
+.state{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--ln);padding:8px 16px;display:flex;gap:10px;align-items:center;justify-content:center;font-size:14px}
+.btn{border:0;border-radius:6px;padding:7px 14px;font-size:14px;cursor:pointer;background:var(--hd);color:#fff}
+.btn.ghost{background:#eee;color:var(--ink)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet.on{display:flex}
+.sbox{background:#fff;width:100%;max-width:520px;border-radius:12px 12px 0 0;padding:16px}
+.q{background:#fdf2f5;border-left:3px solid var(--r);padding:6px 10px;margin:8px 0;font-size:15px}
+.err{color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:8px 10px;margin:8px 0}
+input{font-size:16px;padding:8px;border:1px solid var(--ln);border-radius:6px;width:100%;margin:4px 0}
+.login{max-width:360px;margin:40px auto;background:#fff;border:1px solid var(--ln);border-radius:10px;padding:18px}
+</style></head><body><div class="wrap" id="app"><div class="mut">불러오는 중…</div></div>
+<div class="sheet" id="sheet"><div class="sbox"><b>이 빈칸</b><div class="q" id="sq"></div>
+<div class="row" id="sax"></div>
+<div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn ghost" id="scancel">닫기</button><button class="btn" id="sdel">빈칸 빼기</button></div></div></div>
+<div class="state" id="state" style="display:none"></div>
+<script>
+const SB='https://hbsbrhgmofxvzgrvkkpg.supabase.co',PK='sb_publishable_t34zB9x3B7wkm4SqVGpJng_VJfZ3BdH';
+const SS={get(k){try{return sessionStorage.getItem(k)}catch(_){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(_){}}};
+function jwt(){try{if(window.parent&&window.parent!==window){if(window.parent.__GZ_JWT)return window.parent.__GZ_JWT;const pj=JSON.parse(window.parent.sessionStorage.getItem('gz_session')||'null');if(pj&&pj.jwt)return pj.jwt}}catch(_){}
+ try{if(window.__GZ_JWT)return window.__GZ_JWT;const pj=JSON.parse(SS.get('gz_session')||'null');if(pj&&pj.jwt)return pj.jwt}catch(_){}return null}
+async function refresh(){try{let w=window.parent;for(let k=0;k<3&&w;k++){if(typeof w.gzRefresh==='function')return await w.gzRefresh();if(w===w.parent)break;w=w.parent}}catch(_){}
+ try{const pj=JSON.parse(SS.get('gz_session')||'null');if(pj&&pj.refresh){const r=await fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:PK,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:pj.refresh})});if(r.ok){const j=await r.json();SS.set('gz_session',JSON.stringify({jwt:j.access_token,refresh:j.refresh_token}));return true}}}catch(_){}return false}
+async function rpc(p){const go=()=>fetch(SB+'/rest/v1/rpc/gz2_step5blank',{method:'POST',headers:{apikey:PK,Authorization:'Bearer '+(jwt()||PK),'Content-Type':'application/json'},body:JSON.stringify({p})});
+ let r=await go();if(r.status===401&&await refresh())r=await go();const t=await r.text();if(!r.ok)throw new Error(r.status+' '+t.slice(0,120));return JSON.parse(t)}
+const app=document.getElementById('app'),$=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const AX=[['R','r','쓰기 과정·전략'],['B','b','맥락·글 유형'],['G','g','자료·양식']];
+const LSx={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
+let W=+(window.__S5W||new URLSearchParams(location.search).get('w')||LSx.get('s5b_w')||8551);
+let D=null,axis='R',sel=null;
+function st(t){const e=$('state');e.style.display='flex';e.textContent=t}
+
+function loginForm(msg){app.innerHTML=`<div class="login"><h1>STEP5 빈칸 밑줄</h1><div class="mut">G-MAP 교사 계정으로 들어갑니다.</div>${msg?`<div class="err">${esc(msg)}</div>`:''}
+ <input id="em" type="email" placeholder="이메일" autocomplete="username"><input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password">
+ <button class="btn" id="go" style="width:100%;margin-top:8px">들어가기</button></div>`;
+ $('go').onclick=async()=>{try{const r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:PK,'Content-Type':'application/json'},body:JSON.stringify({email:$('em').value.trim(),password:$('pw').value})});
+  const j=await r.json();if(!r.ok)return loginForm('로그인 실패 — 이메일·비밀번호를 확인하세요');SS.set('gz_session',JSON.stringify({jwt:j.access_token,refresh:j.refresh_token}));load()}catch(e){loginForm('로그인 실패 '+e.message)}}}
+
+async function load(){app.innerHTML='<div class="mut">본문 불러오는 중…</div>';
+ if(!jwt())return loginForm('');
+ try{const r=await rpc({mode:'get',work_id:W});if(!r.ok)return loginForm(r.reason);D=r}catch(e){app.innerHTML='<div class="err">불러오기 실패 '+esc(e.message)+'</div>';return}
+ draw()}
+
+function draw(){const marks=D.marks;const byS={};marks.forEach(m=>{(byS[m.s]=byS[m.s]||[]).push(m)});
+ const num={};marks.slice().sort((a,b)=>a.s-b.s||a.st-b.st).forEach((m,i)=>num[m.id]=i+1);
+ let h=`<div class="bar"><h1>${esc(D.title||('W'+W))}</h1>
+ <div class="mut">빈칸으로 만들 말을 손가락(마우스)으로 쭉 그으면 바로 저장됩니다. 밑줄 친 빈칸을 누르면 색을 바꾸거나 뺄 수 있습니다.</div>
+ <div class="row" style="margin-top:6px"><span class="mut">색</span>${AX.map(a=>`<button class="chip ${a[1]}" data-ax="${a[0]}" aria-pressed="${axis===a[0]}">${a[2]}</button>`).join('')}<span class="cnt">빈칸 ${marks.length}개</span></div>
+ <div class="row" style="margin-top:6px"><span class="mut">작품 번호</span><input id="wi" inputmode="numeric" value="${W}" style="width:110px;margin:0"><button class="btn ghost" id="wgo">열기</button></div></div>`;
+ let pg=null;
+ D.units.forEach(u=>{const p=(u.pg||'').split('·')[0];if(p!==pg){pg=p;h+=`<div class="pg">${esc(u.pg||'')}</div>`}
+  const ms=byS[u.s]||[];const own=new Array(u.t.length).fill(null);ms.forEach(m=>{for(let k=m.st;k<m.en;k++)own[k]=m});
+  let line='';for(let i=0;i<u.t.length;i++){const m=own[i];
+   if(m&&i===m.st)line+=`<span class="n ax-${m.axis.toLowerCase()}" data-mid="${m.id}">${num[m.id]}</span>`;
+   line+=`<span class="ch${m?' m ax-'+m.axis.toLowerCase():''}" data-s="${u.s}" data-i="${i}"${m?` data-mid="${m.id}"`:''}>${esc(u.t[i])}</span>`}
+  const sp=u.sp&&u.sp!=='교과서'&&!/^교사|노트$|_/.test(u.sp)?`<span class="sp">${esc(u.sp)}</span>`:'';
+  h+=`<div class="u" data-u="${u.s}">${sp}<span class="ct">${esc(u.ct)}</span>${line}</div>`});
+ app.innerHTML=h;
+ $('wgo').onclick=()=>{const v=+$('wi').value;if(v){W=v;LSx.set('s5b_w',String(v));load()}};
+ app.querySelectorAll('[data-ax]').forEach(b=>b.onclick=()=>{axis=b.dataset.ax;$('wgo').onclick=()=>{const v=+$('wi').value;if(v){W=v;LSx.set('s5b_w',String(v));load()}};
+ app.querySelectorAll('[data-ax]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+ wire()}
+
+let a0=null,s0=null;
+function at(x,y){const el=document.elementFromPoint(x,y);return el&&el.classList&&el.classList.contains('ch')?el:null}
+function paint(s,a,b){document.querySelectorAll('.dragsel').forEach(e=>e.classList.remove('dragsel'));if(s==null)return;const [i,j]=a<b?[a,b]:[b,a];
+ for(let k=i;k<=j;k++){const el=document.querySelector(`.ch[data-s="${s}"][data-i="${k}"]`);el&&el.classList.add('dragsel')}}
+function wire(){
+ app.addEventListener('pointerdown',ev=>{const el=at(ev.clientX,ev.clientY);if(!el)return;
+  if(el.dataset.mid){a0=null;return openSheet(+el.dataset.mid)}
+  s0=+el.dataset.s;a0=+el.dataset.i;ev.preventDefault();try{app.setPointerCapture(ev.pointerId)}catch(_){};paint(s0,a0,a0)});
+ app.addEventListener('pointermove',ev=>{if(a0==null)return;const el=at(ev.clientX,ev.clientY);if(el&&+el.dataset.s===s0&&!el.dataset.mid)paint(s0,a0,+el.dataset.i)});
+ app.addEventListener('pointerup',async ev=>{if(a0==null)return;const el=at(ev.clientX,ev.clientY);let b=(el&&+el.dataset.s===s0&&!el.dataset.mid)?+el.dataset.i:a0;
+  const [i,j]=a0<b?[a0,b]:[b,a0];const s=s0;a0=null;paint(null);
+  const u=D.units.find(x=>x.s===s);let st=i,en=j+1;while(st<en&&u.t[st]===' ')st++;while(en>st&&u.t[en-1]===' ')en--;
+  if(en-st<1)return;const text=u.t.slice(st,en);
+  st_('저장 중…');try{const r=await rpc({mode:'add',work_id:W,s,st,en,text,pre:u.t.slice(Math.max(0,st-10),st),post:u.t.slice(en,en+10),axis});
+   if(!r.ok){st_('저장 안 됨 — '+r.reason);return}D.marks.push({id:r.id,s,st,en,text,axis});draw();st_('저장됨 · 「'+text+'」 빈칸')}catch(e){st_('저장 실패 '+e.message)}});
+ app.addEventListener('pointercancel',()=>{a0=null;paint(null)})}
+function st_(t){st(t)}
+function openSheet(id){sel=D.marks.find(m=>m.id===id);if(!sel)return;$('sq').textContent=sel.text;
+ $('sax').innerHTML=AX.map(a=>`<button class="chip ${a[1]}" data-sx="${a[0]}" aria-pressed="${sel.axis===a[0]}">${a[2]}</button>`).join('');
+ $('sax').querySelectorAll('[data-sx]').forEach(b=>b.onclick=async()=>{try{const r=await rpc({mode:'axis',id:sel.id,axis:b.dataset.sx});if(r.ok){sel.axis=b.dataset.sx;closeSheet();draw();st_('색 바꿈')}}catch(e){st_('실패 '+e.message)}});
+ $('sheet').classList.add('on')}
+function closeSheet(){$('sheet').classList.remove('on');sel=null}
+$('scancel').onclick=closeSheet;
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+$('sdel').onclick=async()=>{if(!sel)return;const t=sel.text;try{const r=await rpc({mode:'del',id:sel.id});if(r.ok){D.marks=D.marks.filter(m=>m.id!==sel.id);closeSheet();draw();st_('「'+t+'」 빈칸 뺌')}}catch(e){st_('실패 '+e.message)}};
+load();
+</script></body></html>

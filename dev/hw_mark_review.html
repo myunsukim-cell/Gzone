@@ -1,0 +1,173 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>첨삭 검토 — 표시 방식</title>
+<!-- 2026-10-28 MAP(DB방) 채팅 38: 반 수업 첨삭에서 한 학생을 바로 여는 방식 추가(window.__GZ_EXTRA {meta_id,fid,items}) · 비평문(108) 밖 회차는 AI 채점을 그대로 보여 줌 · 원문자 번호를 숫자로 -->
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#1d2330;--mut:#5b6474;--ln:#dcd8cc;--hd:#1E4D3B;--or:#E65100;--bl:#1565C0;--rd:#C62828;--gr:#1B7A43;--pp:#6b3fb5;--sel:#ffe08a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:15px;line-height:1.6}
+.wrap{max-width:900px;margin:0 auto;padding:10px 12px 110px}
+h1{font-size:19px;margin:4px 0 2px;color:var(--hd)}.mut{color:var(--mut);font-size:13px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.f{border:1px solid var(--ln);background:var(--card);border-radius:16px;padding:4px 12px;font-size:13px;cursor:pointer;color:var(--ink)}.f.on{background:var(--hd);color:#fff;border-color:var(--hd)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.it{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;cursor:pointer}
+.it b{font-size:16px}.it .row2{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:13px;color:var(--mut)}
+.bd{border-radius:10px;padding:1px 8px;font-size:12px}.b0{background:#eee;color:#555}.b1{background:#fff3c4;color:#8a5a00}.b2{background:#dff3e6;color:var(--gr)}.warn{color:var(--rd);font-size:12px;font-weight:700}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--ln)}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.back{border:1px solid var(--ln);background:var(--card);border-radius:8px;padding:4px 10px;cursor:pointer;color:var(--ink)}
+.hint{font-size:13px;color:var(--mut);margin:0 0 6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--ln);background:var(--card);border-radius:18px;padding:6px 12px;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{border-color:currentColor;font-weight:700;box-shadow:0 0 0 2px currentColor inset}
+.c-del{color:var(--rd)}.c-odd{color:var(--or)}.c-miss{color:var(--bl)}.c-htr{color:var(--pp)}.c-good{color:var(--gr)}
+section{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px 14px;margin:12px 0}
+h2{font-size:16px;margin:0 0 8px;color:var(--hd)}
+.text{font-family:'Gowun Dodum',sans-serif;font-size:18px;line-height:2.1;user-select:none;-webkit-user-select:none}
+.text.on{touch-action:none}.text p{margin:0 0 8px;text-indent:1em}
+.ai{text-decoration:underline;text-decoration-color:var(--or);text-decoration-thickness:2px;text-underline-offset:4px}
+.aih{text-decoration:underline dotted;text-decoration-color:var(--mut);text-underline-offset:4px}
+.m-del{background:rgba(198,40,40,.18);text-decoration:line-through}.m-odd{background:rgba(230,81,0,.2)}.m-miss{background:rgba(21,101,192,.18)}.m-htr{background:rgba(107,63,181,.2)}.m-good{background:rgba(27,122,67,.18)}
+.dragsel{background:var(--sel)}
+table{border-collapse:collapse;width:100%}td{border-top:1px solid var(--ln);padding:6px 4px;vertical-align:top;font-size:14px}
+.gbtn{border:1px solid var(--ln);background:transparent;color:var(--ink);border-radius:6px;width:34px;height:30px;margin-right:3px;cursor:pointer}
+.gbtn.on{background:var(--hd);color:#fff;border-color:var(--hd)}.gbtn.aig{outline:2px dashed var(--or);outline-offset:1px}
+.why{color:var(--mut);font-size:12.5px}.row{cursor:pointer}.row.tag-del{background:rgba(198,40,40,.08)}.row.tag-odd{background:rgba(230,81,0,.08)}
+s{color:var(--mut)}.fix{color:var(--bl);font-weight:600}
+.ml li{margin:4px 0;font-size:14px}.x{border:none;background:none;color:var(--mut);cursor:pointer;font-size:14px}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--ln);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;justify-content:space-between}
+.done{background:var(--hd);color:#fff;border:none;border-radius:10px;padding:10px 18px;font-size:15px;cursor:pointer}
+
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet.on{display:flex}.sbox{background:var(--card);width:100%;max-width:640px;border-radius:14px 14px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));max-height:88vh;overflow:auto}
+.sbox h3{margin:0 0 6px;font-size:16px;color:var(--hd)}.quote{font-family:'Gowun Dodum',sans-serif;background:var(--bg);border-radius:8px;padding:8px 10px;margin:6px 0 10px;font-size:16px}
+.sbox label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}.sbox textarea{width:100%;font-size:16px;border:1px solid var(--ln);border-radius:8px;padding:8px;font-family:inherit;min-height:52px;background:var(--card);color:var(--ink)}
+.opts{display:flex;gap:6px;flex-wrap:wrap}.opt{border:1px solid var(--ln);background:var(--card);color:var(--ink);border-radius:14px;padding:4px 10px;font-size:13px;cursor:pointer}.opt.on{background:var(--hd);color:#fff;border-color:var(--hd)}
+.sbtn{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}.cancel{border:1px solid var(--ln);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 16px;font-size:15px;cursor:pointer}
+.undo{border:1px solid var(--ln);background:var(--card);border-radius:18px;padding:6px 12px;font-size:14px;cursor:pointer;color:var(--ink)}
+.c-fix{color:var(--hd)}.c-edit{color:var(--or)}.m-fix{background:rgba(30,77,59,.16)}.m-edit{background:rgba(230,81,0,.2)}
+.total{font-family:'Gowun Dodum',sans-serif;font-size:24px;color:var(--hd)}.err{color:var(--rd)}
+</style></head><body><div class="wrap" id="app"><div class="mut">불러오는 중…</div></div>
+<script>
+const SB='https://hbsbrhgmofxvzgrvkkpg.supabase.co',PK='sb_publishable_t34zB9x3B7wkm4SqVGpJng_VJfZ3BdH';
+function jwt(){try{if(window.parent&&window.parent!==window){if(window.parent.__GZ_JWT)return window.parent.__GZ_JWT;const pj=JSON.parse(window.parent.sessionStorage.getItem('gz_session')||'null');if(pj&&pj.jwt)return pj.jwt}}catch(_){}
+ try{if(window.__GZ_JWT)return window.__GZ_JWT;const pj=JSON.parse(sessionStorage.getItem('gz_session')||'null');if(pj&&pj.jwt)return pj.jwt}catch(_){}return null}
+async function refresh(){try{let w=window.parent;for(let k=0;k<3&&w;k++){if(typeof w.gzRefresh==='function')return await w.gzRefresh();if(w===w.parent)break;w=w.parent}}catch(_){}return false}
+async function rpc(p){const EXm=(window.__GZ_EXTRA&&window.__GZ_EXTRA.meta_id)||null;if(EXm&&p.meta_id==null)p=Object.assign({meta_id:+EXm},p);const go=()=>fetch(SB+'/rest/v1/rpc/gz2_hwmark',{method:'POST',headers:{apikey:PK,Authorization:'Bearer '+(jwt()||PK),'Content-Type':'application/json'},body:JSON.stringify({p})});
+ let r=await go();if(r.status===401&&await refresh())r=await go();const t=await r.text();if(!r.ok)throw new Error(r.status+' '+t.slice(0,100));return JSON.parse(t)}
+const CH=[{k:"good",t:"좋은 문장",c:"c-good"},{k:"htr",t:"잘못 옮김",c:"c-htr"},{k:"miss",t:"놓친 실수",c:"c-miss"}];
+const LAB={fix:"선생님 첨삭",edit:"AI 첨삭 고침",del:"이 지적 빼기",odd:"고친 문장 어색",miss:"놓친 실수",htr:"잘못 옮김",good:"좋은 문장"};
+const ITEMS=[["작품소개","1 작품 소개"],["첫인상","2 첫인상"],["보이는것서술","3 보이는 것"],["표현분석","4 표현 분석"],["의미해석","5 의미 해석"],["근거판단","6 근거 판단"],["형식_문단","7 문단"],["형식_맞춤법","8 맞춤법·문장"],["형식_분량","9 분량"]];
+const RK=["준비","작품소개","첫인상","보이는것서술","표현분석","의미해석","근거판단","형식_문단","형식_맞춤법","형식_분량"];
+const RUBL={"준비":"준비","작품소개":"1 작품 소개","첫인상":"2 첫인상","보이는것서술":"3 보이는 것","표현분석":"4 표현 분석","의미해석":"5 의미 해석","근거판단":"6 근거 있는 판단","형식_문단":"7 문단","형식_맞춤법":"8 맞춤법","형식_분량":"9 분량"};
+const G2S={A:10,B:7,C:4};
+const app=document.getElementById('app');const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LS={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
+let LIST=[],FT=LS.get('hwm_ft')||'전체',FS='전체';
+/* ---------- 목록 ---------- */
+async function showList(){app.innerHTML='<div class="mut">목록 불러오는 중…</div>';
+ try{const r=await rpc({mode:'list'});if(!r.ok){app.innerHTML='<div class="err">'+esc(r.reason)+' — G-MAP에 로그인한 상태에서 열어 주세요.</div>';return}LIST=r.rows}catch(e){app.innerHTML='<div class="err">불러오기 실패 '+esc(e.message)+'</div>';return}
+ drawList()}
+function drawList(){const ts=['전체',...new Set(LIST.map(x=>(x.teacher||'').split('/')[0]).filter(Boolean))];const ss=['전체','미검토','검토 중','완료'];
+ const rows=LIST.filter(x=>(FT==='전체'||(x.teacher||'').split('/')[0]===FT)&&(FS==='전체'||x.review===FS));
+ const cnt=s=>LIST.filter(x=>(FT==='전체'||(x.teacher||'').split('/')[0]===FT)&&x.review===s).length;
+ app.innerHTML=`<h1>첨삭 검토 — 비평문 모의수행평가 2회</h1><div class="mut">학생을 누르면 결과지가 열립니다. 칩을 고르고 글을 긋기만 하면 됩니다. 글자 입력은 필요 없습니다.</div>
+ <div class="filters">${ts.map(t=>`<button class="f ${t===FT?'on':''}" data-t="${esc(t)}">${esc(t==='전체'?'담당 전체':t+' 선생님')}</button>`).join('')}</div>
+ <div class="filters">${ss.map(s=>`<button class="f ${s===FS?'on':''}" data-s="${s}">${s}${s==='전체'?'':' '+cnt(s)}</button>`).join('')}</div>
+ <div class="list">${rows.map(x=>`<div class="it" data-f="${x.fid}"><b>${esc(x.name)}</b> <span class="mut">${esc(x.school||'')}</span>
+  <div class="mut">${esc(x.work||'')}</div><div class="row2"><span>${x.total}점 · 표시 ${x.n_teacher}</span><span class="bd ${x.review==='완료'?'b2':x.review==='검토 중'?'b1':'b0'}">${esc(x.review)}</span></div>
+  ${x.n_offscale?`<div class="warn">점수 정할 곳 ${x.n_offscale}</div>`:''}</div>`).join('')}</div>`;
+ app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{FT=b.dataset.t;LS.set('hwm_ft',FT);drawList()});
+ app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{FS=b.dataset.s;drawList()});
+ app.querySelectorAll('.it').forEach(d=>d.onclick=()=>openOne(+d.dataset.f));}
+/* ---------- 한 학생 검토 ---------- */
+let D=null,chip=null,marks=[],grades={},sumv=null,done=false,own=[];
+async function openOne(fid){app.innerHTML='<div class="mut">결과지 불러오는 중…</div>';
+ try{const r=await rpc({mode:'get',fid});if(!r.ok)throw new Error(r.reason);D=r}catch(e){app.innerHTML='<div class="err">'+esc(e.message)+'</div>';return}
+ chip=null;marks=D.teacher||[];const rv=D.review||{};grades=rv.grades||{};sumv=rv.sum||null;done=rv.state==='완료';
+ own=new Array(D.text.length).fill(-1);D.ai.forEach((c,j)=>{if(c.s!=null)for(let k=c.s;k<c.e;k++)own[k]=j});
+ const g=D.glance||{};D.summary=[g.strength||'',g.first_fix?`이번에 가장 먼저 고칠 것은 「${g.first_fix}」입니다.`:'',g.next_goal?`다음 글의 목표는 하나, 「${g.next_goal}」입니다.`:''].filter(Boolean);
+ app.innerHTML=`<div class="bar"><div class="top"><button class="back" id="back">← 목록</button><b>${esc(D.name)}</b><span class="mut">${esc(D.work||'')}</span></div>
+ <p class="hint"><b>첨삭 쓰기</b>: 고칠 부분을 손가락으로 쭉 긋기 → 고친 문장·설명 입력 → 저장.<br><b>AI 첨삭 손보기</b>: 주황 밑줄을 한 번 누르기.<br><b>빠른 표시(입력 없이)</b>: 아래 칩을 고르고 긋기.</p><div class="chips" id="chips"></div><div style="margin-top:6px"><button class="undo" id="undo">↶ 방금 표시 취소</button></div></div>
+ <section><h2>1 학생 글 (결과지 2쪽)</h2><div class="text" id="text"></div><p class="why">주황 밑줄 = AI가 고친 곳 · 점선 = 손글씨를 다시 확인 중인 곳</p></section>
+ <section><h2>2 점수 (결과지 1쪽) <span class="total" id="tot"></span></h2><p class="why">점선 테두리가 AI 등급입니다. 다르면 다른 칸을 누르세요.</p><table id="rub"></table></section>
+ <section><h2>3 AI가 고친 문장 (결과지 3쪽)</h2><p class="why">칩을 고른 뒤 줄을 누르면 표시됩니다.</p><table id="fx"></table></section>
+ <section><h2>4 선생님 총평 (결과지 4쪽)</h2><div id="sum"></div><p><button class="chip c-odd" id="sumbad">이 아이와 안 맞음</button> <button class="chip c-good" id="sumok">그대로 좋음</button></p></section>
+ <section><h2>내 표시 <span class="mut" id="cnt"></span></h2><ul class="ml" id="marks"></ul></section>
+ <div class="foot"><span class="mut" id="state">저장됨</span><button class="done" id="done"></button></div>
+ <div class="sheet" id="sheet"><div class="sbox"><h3 id="sh_t"></h3><div class="quote" id="sh_q"></div>
+ <div id="sh_kind"></div>
+ <div id="sh_fixw"><label>고친 문장</label><textarea id="sh_fix"></textarea></div>
+ <label>첨삭 설명 (학생에게 할 말)</label><textarea id="sh_why" placeholder="예) 그림이 아니라 내가 본 느낌을 먼저 쓰세요"></textarea>
+ <label>관련 항목 (선택)</label><div class="opts" id="sh_item"></div>
+ <div class="sbtn"><button class="cancel" id="sh_cancel">취소</button><button class="done" id="sh_save">저장</button></div></div></div>`;
+ {const bk=document.getElementById('back');if(window.__GZ_EXTRA&&window.__GZ_EXTRA.fid){bk.style.display='none'}else bk.onclick=showList;}
+ if(GENITEMS())document.querySelectorAll('section h2').forEach(h=>{h.firstChild&&h.firstChild.nodeType===3&&(h.firstChild.textContent=h.firstChild.textContent.replace(/\s*\(결과지 \d쪽\)/,''))});
+ CH.forEach(c=>{const b=document.createElement('button');b.className='chip '+c.c;b.textContent=c.t;b.setAttribute('aria-pressed','false');
+  b.onclick=()=>{chip=chip===c.k?null:c.k;document.querySelectorAll('#chips .chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b&&chip===c.k)));};document.getElementById('chips').appendChild(b)});
+ wireText();document.getElementById('sumbad').onclick=()=>setSum('bad');document.getElementById('sumok').onclick=()=>setSum('ok');
+ document.getElementById('done').onclick=finish;document.getElementById('undo').onclick=undo;wireSheet();renderAll();window.scrollTo(0,0)}
+const $=id=>document.getElementById(id);
+function st(t){const e=$('state');if(e)e.textContent=t}
+function renderText(){const T=D.text,box=$('text');box.innerHTML='';let p=document.createElement('p');const mk=new Array(T.length).fill(null);
+ marks.filter(m=>m.s!=null&&m.ai_ref==null).forEach(m=>{for(let k=m.s;k<m.e;k++)mk[k]=m.label});
+ for(let i=0;i<T.length;i++){const ch=T[i];if(ch==='\n'){box.appendChild(p);p=document.createElement('p');continue}
+  const sp=document.createElement('span');sp.className='ch';sp.dataset.i=i;sp.textContent=ch;
+  if(own[i]>=0){const c=D.ai[own[i]];sp.classList.add(c.judge==='판독'?'aih':'ai');const am=marks.find(m=>m.ai_ref===c.i);if(am)sp.classList.add('m-'+(am.label==='odd'?'edit':am.label))}
+  if(mk[i])sp.classList.add('m-'+mk[i]);p.appendChild(sp)}box.appendChild(p)}
+let a0=null;
+function idxAt(x,y){const el=document.elementFromPoint(x,y);return el&&el.classList&&el.classList.contains('ch')?+el.dataset.i:null}
+function paint(a,b){document.querySelectorAll('.dragsel').forEach(e=>e.classList.remove('dragsel'));if(a==null||b==null)return;const [s,e]=a<b?[a,b]:[b,a];for(let k=s;k<=e;k++){const el=document.querySelector('.ch[data-i="'+k+'"]');el&&el.classList.add('dragsel')}}
+function wireText(){const tx=$('text');
+ tx.addEventListener('pointerdown',ev=>{if(done)return;a0=idxAt(ev.clientX,ev.clientY);if(a0!=null){tx.setPointerCapture(ev.pointerId);paint(a0,a0)}});
+ tx.addEventListener('pointermove',ev=>{if(a0==null)return;paint(a0,idxAt(ev.clientX,ev.clientY)??a0)});
+ tx.addEventListener('pointerup',ev=>{if(a0==null)return;let b=idxAt(ev.clientX,ev.clientY)??a0;const [s,e]=a0<b?[a0,b]:[b,a0];a0=null;paint(null,null);const T=D.text;
+  if(s===e&&own[s]>=0)return openAI(D.ai[own[s]].i);
+  if(s===e)return;
+  const m={s,e:e+1,text:T.slice(s,e+1),pre:T.slice(Math.max(0,s-10),s),post:T.slice(e+1,e+11)};
+  if(chip)return addMark(Object.assign(m,{label:chip}));
+  openSheet(Object.assign(m,{label:'fix',fix:T.slice(s,e+1)}),false)})}
+let MINE=[];
+async function addMark(m){if(done)return false;st('저장 중…');try{const r=await rpc({mode:'add',fid:D.fid,mark:m});if(!r.ok)throw new Error(r.reason);m.mid=r.mid;m.layer='teacher';marks.push(m);MINE.push(m.mid);st('저장됨');renderAll();return true}catch(e){st('저장 실패 — 다시 시도 ('+e.message.slice(0,40)+')');return false}}
+async function updMark(m){st('저장 중…');try{const r=await rpc({mode:'upd',fid:D.fid,mark:m});if(!r.ok)throw new Error(r.reason);const i=marks.findIndex(x=>x.mid===m.mid);if(i>=0)marks[i]=Object.assign({},marks[i],m);st('저장됨');renderAll();return true}catch(e){st('저장 실패 ('+e.message.slice(0,40)+')');return false}}
+function undo(){if(done)return;const mid=MINE.pop();if(!mid){st('취소할 표시가 없습니다');return}delMark(mid)}
+/* 입력 시트 */
+let SH=null,SHedit=false;
+function wireSheet(){$('sh_cancel').onclick=closeSheet;$('sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};$('sh_save').onclick=saveSheet}
+function closeSheet(){$('sheet').classList.remove('on');SH=null}
+function openSheet(m,edit){if(done&&!edit)return;SH=Object.assign({},m);SHedit=!!edit;
+ const isAI=SH.ai_ref!=null;$('sh_t').textContent=isAI?'AI 첨삭 손보기':(edit?'내 첨삭 고치기':'첨삭 쓰기');$('sh_q').textContent='「'+(SH.text||'')+'」';
+ const kinds=isAI?[['edit','고친 문장 바꾸기'],['del','이 지적 빼기']]:[['fix','첨삭 쓰기'],['miss','놓친 실수'],['good','좋은 문장'],['htr','잘못 옮김']];
+ $('sh_kind').innerHTML='<label>종류</label><div class="opts">'+kinds.map(([k,t])=>`<button class="opt ${SH.label===k?'on':''}" data-k="${k}">${t}</button>`).join('')+'</div>';
+ $('sh_kind').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{SH.label=b.dataset.k;$('sh_kind').querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===b));$('sh_fixw').style.display=(SH.label==='del'||SH.label==='good')?'none':''});
+ $('sh_fix').value=SH.fix||'';$('sh_why').value=SH.why||'';$('sh_fixw').style.display=(SH.label==='del'||SH.label==='good')?'none':'';
+ $('sh_item').innerHTML=(GENITEMS()||ITEMS).map(([k,t])=>`<button class="opt ${SH.item===k?'on':''}" data-k="${k}">${t}</button>`).join('');
+ $('sh_item').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{SH.item=SH.item===b.dataset.k?null:b.dataset.k;$('sh_item').querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x.dataset.k===SH.item))});
+ $('sheet').classList.add('on');setTimeout(()=>{try{(SH.label==='del'?$('sh_why'):$('sh_fix')).focus()}catch(_){}},50)}
+async function saveSheet(){if(!SH)return;const m=SH;m.fix=(m.label==='del'||m.label==='good')?null:$('sh_fix').value.trim();m.why=$('sh_why').value.trim();
+ if(m.label==='fix'&&!m.fix&&!m.why){alert('고친 문장이나 설명 중 하나는 적어 주세요. 입력 없이 표시만 하려면 위쪽 칩을 쓰세요.');return}
+ const ok=SHedit?await updMark({mid:m.mid,label:m.label,fix:m.fix,why:m.why,item:m.item||null}):await addMark(m);if(ok)closeSheet()}
+function openAI(ci){if(done)return;const ex=marks.find(m=>m.ai_ref===ci);if(ex)return openSheet(ex,true);const c=D.ai.find(x=>x.i===ci);
+ if(chip)return addMark({label:chip,ai_ref:ci,s:c.s,e:c.e,text:c.src});
+ openSheet({label:'edit',ai_ref:ci,s:c.s,e:c.e,text:c.src,fix:c.fix,why:c.why},false)}
+async function delMark(mid){if(done)return;st('저장 중…');try{const r=await rpc({mode:'del',fid:D.fid,mid});if(!r.ok)throw new Error(r.reason);marks=marks.filter(m=>m.mid!==mid);st('저장됨');renderAll()}catch(e){st('저장 실패 ('+e.message.slice(0,40)+')')}}
+
+async function saveReview(isDone){st('저장 중…');try{const r=await rpc({mode:'review',fid:D.fid,grades,sum:sumv,done:!!isDone});if(!r.ok)throw new Error(r.reason);st(isDone?'검토 완료 저장됨':'저장됨');return true}catch(e){st('저장 실패 ('+e.message.slice(0,40)+')');return false}}
+function setSum(v){if(done)return;sumv=sumv===v?null:v;saveReview(false);renderSum()}
+async function finish(){if(done){if(!confirm('검토 완료를 취소하고 다시 고칠까요?'))return;if(await saveReview(false)){done=false;st('완료 취소됨 — 다시 고칠 수 있습니다');renderAll()}return}if(!confirm('검토를 마칠까요? 표시 '+marks.length+'건 · 점수 변경 '+Object.keys(grades).length+'건'))return;if(await saveReview(true)){done=true;renderAll()}}
+function GENITEMS(){if(!D||Object.keys(D.rubric||{}).some(k=>RK.includes(k)))return null;const it=(window.__GZ_EXTRA&&window.__GZ_EXTRA.items&&window.__GZ_EXTRA.items.length)?window.__GZ_EXTRA.items:Object.keys(D.rubric||{}).map(k=>({code:k}));return it.map((x,i)=>[x.code,(i+1)+' '+(x.name&&x.name!==x.code?x.name:'채점 항목 '+(i+1))]);}
+function renderRub(){const t=$('rub');t.innerHTML='';let tot=0;const GI=GENITEMS();if(GI){/* 2026-10-28 채팅 38: 비평문 밖 회차 — AI 채점을 그대로 보여 준다(등급 버튼 없음) */const hp=t.previousElementSibling;if(hp)hp.textContent='AI 채점입니다. 항목별 이유를 보고, 고칠 곳은 위 글에 표시하세요.';GI.forEach(([k,lab])=>{const v=D.rubric[k]||{};const tr=document.createElement('tr');tr.innerHTML=`<td><b>${esc(lab.replace(/^\d+ /,''))}</b><div class="why">${esc(v.reason||v.why||'')}</div></td><td style="white-space:nowrap;text-align:right"><b>${esc(v.score??'')}</b> / ${esc(v.max??'')}</td>`;t.appendChild(tr)});$('tot').textContent=(D.total??'')+'점';return}
+ RK.forEach(k=>{const v=D.rubric[k]||{};const aiG=v.grade||({10:'A',7:'B',4:'C'})[v.score]||'';const g=grades[k]||aiG;tot+=G2S[grades[k]]??(+v.score||0);
+  const tr=document.createElement('tr');tr.innerHTML=`<td><b>${esc(RUBL[k])}</b><div class="why">${esc(v.reason||'')}</div>${[10,7,4].includes(+v.score)?'':`<div class="warn">AI 점수 ${esc(v.score)}점 — A·B·C 중 하나로 정해 주세요</div>`}</td><td style="white-space:nowrap"></td>`;
+  ['A','B','C'].forEach(x=>{const b=document.createElement('button');b.className='gbtn'+(x===g?' on':'')+(x===aiG?' aig':'');b.textContent=x;
+   b.onclick=()=>{if(done)return;if(x===aiG&&[10,7,4].includes(+v.score))delete grades[k];else grades[k]=x;saveReview(false);renderRub()};tr.lastChild.appendChild(b)});t.appendChild(tr)});
+ $('tot').textContent=tot+'점'}
+function renderFx(){const t=$('fx');t.innerHTML='';D.ai.forEach(c=>{const m=marks.find(x=>x.ai_ref===c.i);const tr=document.createElement('tr');tr.className='row'+(m?' tag-'+m.label:'');
+ tr.innerHTML=`<td><s>${esc(c.src)}</s><div class="fix">${esc(c.fix)}</div><div class="why">${c.judge==='판독'?'[손글씨 확인] ':''}${esc(c.why||'')}</div></td><td class="why" style="width:120px">${m?'<b>'+esc(LAB[m.label]||'')+'</b>'+(m.fix?'<div class="fix">'+esc(m.fix)+'</div>':''):''}</td>`;tr.onclick=()=>openAI(c.i);t.appendChild(tr)})}
+function renderSum(){$('sum').innerHTML=D.summary.map(s=>'<p style="margin:4px 0">'+esc(s)+'</p>').join('');$('sumbad').setAttribute('aria-pressed',String(sumv==='bad'));$('sumok').setAttribute('aria-pressed',String(sumv==='ok'))}
+function renderMarks(){const ul=$('marks');ul.innerHTML='';marks.forEach(m=>{const li=document.createElement('li');li.innerHTML=`<b class="c-${m.label}">${esc(LAB[m.label]||m.label)}</b> 「${esc((m.text||'').slice(0,40))}」${m.fix?' → <span class="fix">'+esc(m.fix)+'</span>':''}${m.why?'<div class="why">'+esc(m.why)+'</div>':''}`;
+ if(!done){const ed=document.createElement('button');ed.className='x';ed.textContent='✎ 고치기';ed.onclick=()=>openSheet(m,true);li.appendChild(ed)}
+ const x=document.createElement('button');x.className='x';x.textContent='✕ 지우기';x.onclick=()=>delMark(m.mid);if(!done)li.appendChild(x);ul.appendChild(li)});$('cnt').textContent=marks.length+'건'}
+function renderAll(){renderText();renderRub();renderFx();renderSum();renderMarks();const b=$('done');b.textContent=done?'완료 취소':'검토 완료';$('text').classList.toggle('on',!done);const u=$('undo');if(u)u.disabled=done}
+if(window.__GZ_EXTRA&&window.__GZ_EXTRA.fid)openOne(+window.__GZ_EXTRA.fid);else showList();
+</script></body></html>
