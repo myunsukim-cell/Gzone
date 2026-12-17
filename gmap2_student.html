@@ -3322,10 +3322,10 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
           +MKH.map(function(k,i){if(i===0&&(/화법/.test(String(g.s||''))||mkKey(g.d,g.s)==='문법'))return ''; /* 2026-12-17 국존 15:43 「영상만 뺄 것. 교안은 그대로 유지」 — 모의고사 화법·문법 줄은 「영상」 글자를 그리지 않는다 */
           return '<span class="mkh h'+i+(hv[i]?' on'+((g.nw||[]).indexOf(k)>=0?' nw':''):(rq.indexOf(k)>=0?' rq':''))+'">'+k+'</span>';}).join('')+'</div>';
         if(open){var have=MKH.filter(function(k,i){return hv[i];}),miss=MKH.filter(function(k,i){return !hv[i];}),skip=(/화법/.test(String(g.s||''))||mkKey(g.d,g.s)==='문법');
-          var ask=miss.filter(function(k){return !(skip&&(k==='영상'||k==='교안'));});
+          var ask=miss.filter(function(k){return !(skip&&k==='영상');}); /* 2026-12-17 국존 15:51 「승인」 — 화법·문법도 교안은 신청된다 */
           r+='<div class="mkx">'+(g.au?'<div>'+esc(mkNm(g.au))+'</div>':'')+(df?'<div>오답 평균 '+df.avg+'%'+(df.many?' · 가장 어려운 문항 '+df.mx[0]+'번 '+df.mx[1]+'%':'')+'</div>':'')
             +(g.sn?'<div>'+esc(String(g.sn.d||'').replace(/^\d+-0?(\d+)-0?(\d+)$/,'$1/$2'))+'에 풀었어요'+(g.sn.tot?' · '+g.sn.tot+'문항 중 '+g.sn.ok+'개 맞음':'')+'</div>':'')
-            +'<div>지금 볼 수 있는 것: <b>'+(have.length?have.join(' · '):'아직 없어요')+'</b></div>';
+            +'<div>지금 볼 수 있는 것: <b>'+(have.length?have.join(' · '):'아직 없어요')+'</b></div>'+(skip?'<div>이 영역은 영상을 만들지 않아요.</div>':'');
           if(!g.lec)r+=(g.ask?'<div class="mkn">「다음 커리큘럼」에 담아 두었어요. 선생님께 강좌를 신청했고, 강좌가 열리면 여기에서 알 수 있어요.</div>':'<div class="mkn">이 지문은 아직 강좌가 없어요. 담으면 선생님께 강좌를 신청해요.</div><button type="button" class="mkgo" data-mktake="0" data-ex="'+cur.id+'" data-a="'+g.a+'"'+(MK.busy?' disabled':'')+'>담기</button>');
           else if(g.mine)r+='<div class="mkn">내 강좌에 들어 있어요.'+(tot?' 「지금 공부하는 강좌」에서 열어요.':' 자료가 올라오면 볼 수 있어요.')+'</div>';
           else if(g.ask)r+='<div class="mkn">「다음 커리큘럼」에 담아 두었어요. 공부할 순서는 선생님과 정해요.</div>';
