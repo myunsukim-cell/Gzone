@@ -3367,7 +3367,7 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
       +'<div class="cvfoot"><button type="button" class="cvbtn" data-cv="find">강좌 찾기 · 새 강좌 신청</button><button type="button" class="cvbtn" data-cv="req">필요한 것 요청하기</button><button type="button" class="cvbtn" data-cv="shelf">내 책장</button></div>';
     cvShow(h);}
   function cvOpenLec(id){CV.lec=+id;CV.meta=(CV.list||[]).filter(function(c){return c.id===CV.lec;})[0]||{};cvShow(bar('‹ 내 강좌','list')+'<div class="cvwait">단계 불러오는 중…</div>');
-    Promise.all([rpc('gz2_lecture_steps',{p_lecture:CV.lec,p_sid:SK.sid,p_k:SK.k,p_lc:null}),rpc('gz2_my_step_done',{p_sid:SK.sid,p_k:SK.k,p_lecture:CV.lec,p_step:null,p_done:null})]).then(function(R){var a=R[0]||{},b=R[1]||{};CV.steps=a.ok?(a.steps||[]):[];CV.done=b.ok?(b.done||[]):[];cvLec();});}
+    Promise.all([rpc('gz2_lecture_steps',{p_lecture:CV.lec,p_sid:SK.sid,p_k:SK.k,p_lc:null}),rpc('gz2_my_step_done',{p_sid:SK.sid,p_k:SK.k,p_lecture:CV.lec,p_step:null,p_done:null})]).then(function(R){var a=R[0]||{},b=R[1]||{};CV.steps=a.ok?(a.steps||[]):[];CV.course=(a.ok&&Array.isArray(a.course))?a.course:null;CV.ci=null;CV.done=b.ok?(b.done||[]):[];cvLec();});}
   function sOpen(n){var s=CV.steps[n-1];return !!(s&&s.state==='open');}
   function sDone(n){return CV.done.indexOf(n)>=0;}
   function sNow(){for(var n=1;n<=7;n++){if(sOpen(n)&&!sDone(n))return n;}return 0;}
@@ -3379,7 +3379,15 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
       return '<div class="cvst'+(cur?' now':'')+'"><span class="cvn'+(dn?' d':cur?' c':'')+'">'+n+'</span><span class="cvt"><b>'+nm+'</b><small>'+sub+(dn?' · 끝':cur?' · 지금 할 차례':'')+'</small></span>'
         +'<button type="button" class="cvsb'+(cur?' p':'')+(op?'':' off')+'"'+(op?' data-cvstep="'+n+'"':' disabled')+'>'+lab+'</button></div>';}).join('');
     cvShow(bar('‹ 내 강좌','list')+'<div class="cvhd"><div class="cvk">'+esc(m.path||'')+'</div><h2>'+esc(cvTitle(m))+'</h2><div class="cvpg"><small>7단계 중 '+k+'개 끝</small><i><em style="width:'+Math.round(k/7*100)+'%"></em></i></div></div><div class="cvsteps">'+rows+'</div>'
-      +'<p class="cvnote">진한 단추는 지금 할 단계 하나예요. 끝낸 단계는 「다시 보기」로 언제든 열 수 있어요.</p>');}
+      +'<p class="cvnote">진한 단추는 지금 할 단계 하나예요. 끝낸 단계는 「다시 보기」로 언제든 열 수 있어요.</p>'+cvCourseHtml());cvCoursePlay();}
+  function cvCourseHtml(){var C=CV.course;if(!C||!C.length)return '';var ci=CV.ci,cur=ci!=null?C[ci]:null,lastDay='~';
+    var top=cur?(cur.url?'<div class="cvvid"><video id="v13cvc" controls playsinline preload="metadata"></video><div class="cvvt">'+esc(cur.title||'')+'</div></div>':'<div class="cvempty">수강 신청 후에 볼 수 있어요.</div>'):'';
+    var rows=C.map(function(x,i){var d=x.day!=null?'DAY '+x.day:(x.kind||'');var hd=d!==lastDay?'<div class="cvsec">'+esc(d)+'</div>':'';lastDay=d;var m=x.dur?Math.floor(x.dur/60)+'분':'';
+      return hd+'<button type="button" class="cvrow'+(i===ci?' on':'')+'" data-cvci="'+i+'"><span class="cvt"><b>'+esc(x.title||'')+'</b><small>'+esc(m)+'</small></span><span class="cvgo">▶</span></button>';}).join('');
+    return '<div class="cvhd"><div class="cvk">이 강좌 영상</div><h2>영상 '+C.length+'편</h2><p>날짜 순서대로 보면 돼요.</p></div>'+top+'<div class="cvlist">'+rows+'</div>';}
+  function cvCoursePlay(){var C=CV.course,ci=CV.ci;if(!C||ci==null||!C[ci]||!C[ci].url)return;var v=$('v13cvc');if(!v)return;var u=C[ci].url;
+    if(/\.m3u8/.test(u)&&!v.canPlayType('application/vnd.apple.mpegurl')){var go2=function(){try{var hl=new Hls();hl.loadSource(u);hl.attachMedia(v);}catch(e){}};if(window.Hls)go2();else{var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/hls.js@1';s.onload=go2;document.head.appendChild(s);}}else v.src=u;
+    try{v.scrollIntoView({block:'center'});}catch(_){}}
   function cvParts(){var s=CV.steps[CV.step-1]||{};return (s.items||[]).filter(function(x){return x.role==='main';});}
   function cvOpenStep(n,part){CV.step=+n;CV.part=part||0;CV.vi=0;CV.big=false;var P=cvParts(),it=P[CV.part];
     cvShow(cvStepHead()+'<div class="cvwait">교안 불러오는 중…</div>');
@@ -3437,6 +3445,7 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
     if((b=t.closest('[data-cvstep]'))){cvOpenStep(b.dataset.cvstep,0);return;}
     if((b=t.closest('[data-cvtab]'))){CV.tab=b.dataset.cvtab;cvStep();return;}
     if((b=t.closest('[data-cvvi]'))){CV.vi=+b.dataset.cvvi;cvStep();return;}
+    if((b=t.closest('[data-cvci]'))){CV.ci=+b.dataset.cvci;cvLec();return;}
     if((b=t.closest('[data-cvsec]'))){var v=$('v13cvv');if(v){try{v.currentTime=+b.dataset.cvsec;v.play();}catch(_){}}return;}
     if((b=t.closest('[data-cvgo]'))){cvClose();V.user=true;go(+b.dataset.cvgo);return;}
     if((b=t.closest('[data-wpget]'))){var w=window.open('','_blank');b.disabled=true;b.textContent='여는 중…';rpc('gz2_wrong_paper_url',tok({p_rid:+b.dataset.wpget})).then(function(r){b.disabled=false;b.textContent='받기';if(r&&r.ok&&r.url){if(w)w.location=r.url;else location.href=r.url;var e=b.parentNode.querySelector('.hnew');if(e)e.remove();}else{if(w)w.close();b.textContent='다시 받기';}});return;}
