@@ -2862,6 +2862,55 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
 #v13home .why{background:#fff;border:1px solid #E2DED4;border-left:4px solid #B8892E;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6}
 #v13home .why b{display:block;font-size:16px;margin-bottom:4px}
 #v13home .why .go2{margin-top:8px;font:inherit;font-size:13px;font-weight:800;color:#fff;background:#1E4D3B;border:0;border-radius:8px;padding:7px 12px;cursor:pointer}
+/* [2026-12-18 MAP 채팅 540 시안] 칸 안 항목 · 휴대폰 폭 표 */
+#v13home .sub13{display:flex;flex-direction:column;margin-top:2px;border-top:1px solid #EFEBE2}
+#v13home .sub13 button{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;min-height:36px;padding:6px 2px;font:inherit;font-size:13px;font-weight:800;color:#1F2421;background:none;border:0;border-bottom:1px solid #EFEBE2;border-radius:0;text-align:left;cursor:pointer;word-break:keep-all;line-height:1.3}
+#v13home .sub13 button:last-child{border-bottom:0}
+#v13home .sub13 button.sb{font-weight:500;color:#4A4F4B;padding-left:12px}
+#v13home .sub13 button i{font-style:normal;font-weight:700;color:#8A5A00;margin-left:5px}
+#v13home .sub13 button em{font-style:normal;color:#8A8577;flex:none}
+#v13home .grid.nar{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#v13home .grid.nar>div:first-child{display:none}
+#v13home .grid.nar .ch{padding:6px 3px}
+#v13home .grid.nar .ch b{display:block;font-size:13px;line-height:1.25;word-break:keep-all}
+#v13home .grid.nar .ch small{display:none}
+#v13home .grid.nar .ch .nw{display:inline-block;margin:2px 0 0}
+#v13home .grid.nar .rh{grid-column:1/-1;padding:6px 10px;display:flex;gap:8px;align-items:baseline;margin-top:4px}
+#v13home .grid.nar .rh b{display:inline;font-size:15px}
+#v13home .grid.nar .rh i{display:inline;font-size:13px}
+#v13home .grid.nar .c{padding:7px 6px;min-height:60px}
+#v13home .grid.nar .c small{display:none}
+#v13home .grid.nar .c .r1{gap:2px}
+#v13home .grid.nar .c .q{width:24px;height:24px;font-size:13px}
+#v13home .grid.nar .sub13 button.sb{padding-left:8px}
+#v13home .grid.nar .c{padding:7px 4px}
+@media(max-width:699px){#v13home h1{font-size:19px}}
+#v13home .grid.nar .ft13{flex-direction:column;align-items:flex-start;gap:4px}
+/* [2026-12-18 MAP 채팅 540 · 국존 15:56 시안] 맨 위 탭 「성적 추이」·「이번 달 리포트」·「진학 조회」는 오거나이저 칸 안으로 들어갔다 */
+#v16 .v13top button[data-v13=trend],#v16 .v13top button[data-v13=report],#v16 .v13top button[data-v13=gpath]{display:none!important}
+#v16.v13today .v13top{display:none!important}
+#v16 .v13top button[data-v13=today]{flex:none;padding:6px 16px;background:#fff!important;color:#1E4D3B!important}
+/* [2026-12-18 MAP 채팅 540 시안 4] 목표와 성장 줄 세 칸 */
+#v13home .c.c13{padding:2px 10px;min-height:0;cursor:default}
+#v13home .c13 .sub13{border-top:0;margin-top:0}
+#v13home .c13 .sub13 button{min-height:42px}
+#v13home .sub13 button i:empty{display:none}
+#v13home #hm13at{display:none}
+#v13home #hm13at .hm13{display:block;width:100%;margin:0;padding:8px 2px 8px 12px;font:inherit;font-size:13px;font-weight:500;color:#5a4108;background:none;border:0;border-top:1px solid #EFEBE2;border-radius:0;text-align:left;cursor:pointer}
+#v13home .ch{padding:6px 6px}
+#v13home .grid.nar .ch small{display:block;font-size:13px;line-height:1.25;word-break:keep-all}
+#v13home .grid.nar .c.c13{padding:2px 5px}
+#v13trl{display:none}
+#v16.v13trend #v13trl{display:flex;gap:8px;flex-wrap:wrap;box-sizing:border-box;max-width:1180px;margin:0 auto;padding:14px 14px 0}
+#v13trl button{flex:1 1 240px;min-height:44px;font:inherit;font-size:14px;font-weight:800;color:#8A5A00;background:#fff;border:1.5px solid #B8892E;border-radius:12px;padding:8px 12px;cursor:pointer}
+/* [2026-12-18 MAP 채팅 540 시안 7] 휴대폰 폭: 줄 이름을 왼쪽 세로칸에 — 세로줄 제목 바로 아래에 칸이 오게 */
+#v13home .grid.nar{grid-template-columns:46px repeat(3,minmax(0,1fr));gap:4px}
+#v13home .grid.nar>div:first-child{display:block}
+#v13home .grid.nar .rh{grid-column:auto;display:block;padding:8px 3px;margin-top:0;text-align:center}
+#v13home .grid.nar .rh b{display:block;font-size:13px;line-height:1.3;word-break:keep-all}
+#v13home .grid.nar .rh i{display:none}
+#v13home .grid.nar .c.c13{padding:2px 4px}
+#v13home .grid.nar .c13 .sub13 button em{display:none}
 #v13home .plist{display:flex;flex-direction:column;gap:10px}
 #v13home .pb{background:#fff;border-radius:12px;overflow:hidden;border:1px solid #E2DED4}
 #v13home .pb .ph{padding:8px 12px;color:#fff}#v13home .pb .ph b{font-size:16px}#v13home .pb .ph span{font-size:13px;opacity:.9;margin-left:4px}
@@ -3025,11 +3074,11 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
   /* ── 틀 ── */
   var root=document.createElement('div'); root.id='v16';
   var h='<div class="vh" id="v16hd"><div class="vtop"><button class="vlogo" id="v16logo" title="국존 공부 지도 다시 보기">국존</button><span class="vname" id="v16name">…</span><span class="vinfo" id="v16info"></span><a id="v16gpath" href="#" title="내 성적으로 갈 수 있는 대학·학과 보기 (2026-10-27)" onclick="if(window.gzOpenGpath)gzOpenGpath();return false;" style="margin-left:auto;flex:none;font-size:12.5px;font-weight:800;color:#1E4D3B;background:#E8F0EB;border:1px solid #cfe0d5;border-radius:999px;padding:4px 10px;text-decoration:none">진학 조회</a></div><div class="vty" id="v16ty"></div>'
-   +'<div class="v13top" id="v13top"><button data-v13="today" style="--c:#1E4D3B">오늘</button><button data-v13="trend" style="--c:#1E4D3B">성적 추이</button><button data-v13="report" style="--c:#1E4D3B"><span class="v13w">이번 달 리포트</span></button><button data-v13="gpath" style="--c:#1E4D3B">진학 조회</button></div>'
+   +'<div class="v13top" id="v13top"><button data-v13="today" style="--c:#1E4D3B">← 오늘로</button><button data-v13="trend" style="--c:#1E4D3B">성적 추이</button><button data-v13="report" style="--c:#1E4D3B"><span class="v13w">이번 달 리포트</span></button><button data-v13="gpath" style="--c:#1E4D3B">진학 조회</button></div>'
    +'<button class="vgoal" id="v16gbar" data-tab="goal" title="목표와 성장 보기"><span class="gq">나 얼마나 늘었지?</span><span class="gt" id="v16gtxt">목표 불러오는 중…</span><span class="ga">›</span></button>'
    +'<div class="vtabs" id="v16tabs">'+ACT.filter(function(a){return !a.hide;}).map(function(a){return '<button data-tab="'+a.id+'" style="--ac:'+a.c+';--abg:'+a.bg+'"><span class="n">'+a.n+'</span></button>';}).join('')+'</div>'
    +'<div class="vchips" id="v16chips"></div></div>'
-   +'<div id="v13home"></div><div id="v13trend"></div><div id="v13rep"></div><div class="vbody"><nav class="vrail" id="v16rail"></nav><main class="vmain" id="v16main">';
+   +'<div id="v13home"></div><div id="v13trl"><button type="button" data-v13="report">이번 달 리포트 보기 ›</button><button type="button" data-v13="gpath">내 성적으로 갈 수 있는 대학 · 학과 보기 ›</button></div><div id="v13trend"></div><div id="v13rep"></div><div class="vbody"><nav class="vrail" id="v16rail"></nav><main class="vmain" id="v16main">';
   ST.forEach(function(x){var a=actOf(x.a);
     var holds='',idx=0; PLAN.forEach(function(p,j){ if(p[0]===x.i){ holds+=(p[2]==='sc'&&!holds.match(/v16scw/)?'<div id="v16scw" hidden>':'')+'<div class="hold" data-p="'+j+'"></div>'; } });
     if(holds.indexOf('v16scw')>=0)holds+='</div>';
@@ -3194,7 +3243,7 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
   var V13={open:false,help:null,st:{},done:null};
   /* [채팅 63 결함 11] 처음 들어온 날 = DB 방문 기록(gz2_cell_state.first_day) — 기기·브라우저와 상관없이 */
   var R13=[['목표와 성장','나 얼마나 늘었지?','#1E4D3B'],['공부 · 강좌','이번 달 강좌와 오늘 공부','#1E4D3B'],['오답 노트','다시 풀어야 할 문제는?','#1E4D3B'],['시험 범위','이번 시험, 어디까지?','#1E4D3B']]; /* [채팅 63 결정 4] 줄 머리 한 색 · 붉은색 뺌 */
-  var C13=[['이번 달 시작','한 달에 한 번 · 지난 시험 복기'],['자기주도 학습 시간','주 4시간 · 선생님과 함께'],['빈틈 보완 수업','매주 확인 · 보완 · 완성']];
+  var C13=[['이번 달',''],['이번 주','자기주도 학습 시간'],['수업','빈틈 보완 수업']];
   /* 칸: [제목, 한 줄, 누르면 갈 걸음, 내신 준비 때만] — 내신 준비 기간에는 x 칸으로 바뀐다 */
   function cells13(ex){return [
     [['이번 달 목표 · 계획표','지난 목표 · 계획표도 여기서 봐요',-100],['계획표 ☐ 체크','저녁에 사진 올리기',10],['끝 기록지 · 다음 주 목표','수업 끝에 한 줄',5]],
@@ -3210,6 +3259,12 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
     if(r===1&&c===2&&V.day==='class')return V.done[4]?['✓ 시작 기록지','d']:['아직','n'];
     if(r===0&&c===2&&V.day==='class')return V.done[5]?['✓ 끝 기록지','d']:['아직','n'];
     return null;}
+  function sub13h(ci,q,cur){var t=q&&q.s&&q.s[0]?String(q.s[0]):'',g='',p='';if(ci===0)t.split(' · ').forEach(function(a){a=a.trim();if(a.indexOf('목표')===0)g=a.slice(2).trim();else if(a.indexOf('계획표')===0)p=a.slice(3).trim();});
+    function r(k,n,note,id){return '<button type="button" data-sub13="'+k+'"><span>'+n+'<i'+(id?' id="'+id+'"':'')+'>'+esc(note||'')+'</i></span><em>›</em></button>';}
+    var L=ci===0?r('plan','이번 달 목표',g)+r('trend','성적 통계','')+r('gpath','진학 정보','')
+      :ci===1?r('wgoal','이번 주 목표','')+r('wscore','시간','','hm13used')+r('wplan','과제 진행률','','ag13rate')+r('wsheet','오늘 계획표','')+'<span id="hm13at"></span>'
+      :r('cgoal','오늘 목표','')+r('cplan','끝 기록지 · 다음 주 목표',t);
+    return ['<div class="c c13'+(q&&q.n?' pick':cur?' cur':'')+'"><span class="sub13">'+L+'</span></div>',true];}
   function v13html(){
     if(V13.blocked)return '<div class="blk"><b>이 링크는 지금 쓸 수 없어요</b><span>선생님께 새 링크를 받아요</span></div>';
     var md=mode13(), ex=md==='exam', nowCol={home:1,'class':2,exam:1}[md], C=cells13(ex), g=GN&&GN.ok?GN:null;
@@ -3256,11 +3311,11 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
       h+='<h1>국어 점수는 자기주도력에서 옵니다. 국존은 그 힘을 훈련합니다.</h1>'+band+gl13; /* 2026-12-17 국존 00:42 「끝 아직 번호 1.2.3?? 이건 뭔지 모르겠음 이 자리에 1월 목표가 와야 함」 */
       var wide=window.innerWidth>=700;
       function cell(r,c,x){var n=numOf(r,c),lk=!!x[3],s=st13(r,c);if(!s&&lk&&nx)s=[nx+'부터','l'];var show=s&&(s[1]==='d'||c===nowCol||c===0||n); /* [채팅 63 결정 1] 이번 달 시작 칸은 미완이어도 보임 */return {n:n,lk:lk,s:show?s:null};}
-      if(wide){
-        h+='<div class="grid"><div></div>'+C13.map(function(c,ci){return '<div class="ch'+(ci===nowCol?' now':'')+'"><b>'+c[0]+(ci===nowCol?'<span class="nw">지금</span>':'')+'</b><small>'+c[1]+'</small></div>';}).join('')+'<div id="v13slot" style="grid-column:1/-1;display:none"></div>';
+      if(true){ /* [2026-12-18 MAP 채팅 540 · 국존 15:33 · 15:41 「진행」 · 시안] 휴대폰 폭에서도 오거나이저를 표로 낸다 */
+        h+='<div class="grid'+(wide?'':' nar')+'"><div></div>'+C13.map(function(c,ci){return '<div class="ch'+(ci===nowCol?' now':'')+'"><b>'+c[0]+(ci===nowCol?'<span class="nw">지금</span>':'')+'</b><small>'+c[1]+'</small></div>';}).join('')+'<div id="v13slot" style="grid-column:1/-1;display:none"></div>';
         R13.forEach(function(r,ri){h+='<div class="rh" style="background:'+r[2]+'"><b>'+r[0]+'</b><i>'+r[1]+'</i></div>';
-          C[ri].forEach(function(x,ci){var q=cell(ri,ci,x);
-            h+='<div role="button" tabindex="0" class="c'+(q.lk?' lock':q.n?' pick':ci===nowCol?' cur':'')+'" data-go13="'+x[2]+'"><span class="r1">'+''+'<b>'+esc(x[0])+'</b><button type="button" class="q" data-why13="'+(x[2]<=-100?-x[2]-100:Math.abs(x[2]))+'" aria-label="왜 하나">?</button></span><small>'+'' /* 2026-12-17 국존 01:29 「승인」 — 칸 안의 번호 1·2·3과 「집에서」 글자를 뺀다. 노란 테두리와 「시작」 단추는 둔다 */+esc(x[1])+'</small>'+(q.n?'<span class="ft13">'+(q.s?'<span class="st '+q.s[1]+'">'+esc(q.s[0])+'</span>':'<span></span>')+'<span class="go13b'+(q.n>1?' ol':'')+'">시작</span></span>':(q.s?'<span class="st '+q.s[1]+'">'+esc(q.s[0])+'</span>':''))+'</div>';});});
+          C[ri].forEach(function(x,ci){var q=cell(ri,ci,x);var S13=ri===0?sub13h(ci,q,ci===nowCol):null;if(S13){h+=S13[0];return;}
+            h+='<div role="button" tabindex="0" class="c'+(q.lk?' lock':q.n?' pick':ci===nowCol?' cur':'')+'" data-go13="'+x[2]+'"><span class="r1">'+''+'<b>'+esc(x[0])+'</b><button type="button" class="q" data-why13="'+(x[2]<=-100?-x[2]-100:Math.abs(x[2]))+'" aria-label="왜 하나">?</button></span><small>'+'' /* 2026-12-17 국존 01:29 「승인」 — 칸 안의 번호 1·2·3과 「집에서」 글자를 뺀다. 노란 테두리와 「시작」 단추는 둔다 */+(x[2]===-100?'':esc(x[1]))+'</small>'+(x[2]===-100?S13[0]:'')+(q.n?'<span class="ft13">'+(q.s?'<span class="st '+q.s[1]+'">'+esc(q.s[0])+'</span>':'<span></span>')+'<span class="go13b'+(q.n>1?' ol':'')+'">시작</span></span>':(q.s&&!(S13&&S13[1])?'<span class="st '+q.s[1]+'">'+esc(q.s[0])+'</span>':''))+'</div>';});});
         h+='</div>';
       } else {
         h+='<div id="v13slot"></div><div class="plist">'+R13.map(function(r,ri){return '<div class="pb"><div class="ph" style="background:'+r[2]+'"><b>'+r[0]+'</b><span>'+r[1]+'</span></div>'+C[ri].map(function(x,ci){var q=cell(ri,ci,x);
@@ -3585,7 +3640,7 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
     if(hm&&!hm.dataset.f13){hm.dataset.f13='1';hm.addEventListener('click',function(e){if(!(hm.parentNode&&hm.parentNode.id==='v13slot'&&e.target.closest('.hh')))return;if($('v13home').querySelector('.hm13')){V13.hmOpen=false;v13dock();}else hm.classList.toggle('fold13');});}
     if(!sl||!home){v13park();if(al)al.style.display='';if(hm)hm.classList.remove('hide13','fold13');return;}
     if((al&&al.parentNode!==sl)||(hm&&hm.parentNode!==sl)){if(al)sl.appendChild(al);if(hm)sl.appendChild(hm);}
-    var grid=home.querySelector('.grid'),wide=!!grid,cell=null;
+    var grid=home.querySelector('.grid'),wide=!!grid,cell=null;var a13=home.querySelector('#ag13rate');if(a13){var rr13=window.__agRate,tt13=rr13&&rr13.all_n?(Math.round((rr13.done_n||0)/rr13.all_n*100)+'%'):'';if(a13.textContent!==tt13)a13.textContent=tt13;}
     [].forEach.call(home.querySelectorAll('.grid .c,.plist .pr'),function(c){var b=c.querySelector('.r1 b');if(b&&b.textContent.trim()==='오늘 과제')cell=c;});
     var old=home.querySelector('.al13w'),items=al?[].slice.call(al.querySelectorAll('.al')):[];
     if(cell&&items.length){var sig=items.map(function(i){return i.className+i.textContent;}).join('|');
@@ -3595,9 +3650,9 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
         (cell.querySelector('.bd')||cell).appendChild(w);}
       al.style.display='none';}
     else{if(old)old.remove();if(al)al.style.display='';}
-    if(hm){var has=hm.style.display!=='none'&&!!hm.querySelector('.hb'),ch=wide?grid.querySelectorAll('.ch')[1]:null,ob=home.querySelector('.hm13');
+    if(hm){var has=hm.style.display!=='none'&&!!hm.querySelector('.hb'),ch=wide?home.querySelector('#hm13at'):null,ob=home.querySelector('.hm13');
       if(wide&&has&&ch){hm.classList.remove('fold13');hm.classList.toggle('hide13',!V13.hmOpen);var sp=hm.querySelectorAll('.hh span'),nb=hm.querySelectorAll('.bk').length;
-        var tx=(sp.length?sp[sp.length-1].textContent.trim():'')+(nb?' · 예약 '+nb+'건':'')+(V13.hmOpen?' · 접기 ▴':' · 시간 고르기 ▾');
+        var tx=(nb?'예약 '+nb+'건 · ':'')+(V13.hmOpen?'접기 ▴':'시간 고르기 ▾');var u13=home.querySelector('#hm13used'),ut=(sp.length?sp[sp.length-1].textContent.trim():'').replace('이번 주 ','').replace(' 사용','');if(u13&&u13.textContent!==ut)u13.textContent=ut;
         if(!ob||ob.parentNode!==ch){if(ob)ob.remove();ob=document.createElement('button');ob.type='button';ob.className='hm13';ob.addEventListener('click',function(ev){ev.stopPropagation();V13.hmOpen=!V13.hmOpen;v13dock();});ch.appendChild(ob);}
         if(ob.textContent!==tx)ob.textContent=tx;}
       else{if(ob)ob.remove();hm.classList.remove('hide13');if(!wide&&!hm.dataset.nf){hm.dataset.nf='1';hm.classList.add('fold13');}}}
@@ -3608,6 +3663,8 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
   function v13paint(){var b=$('v13home'); if(b&&V.home){v13park();b.innerHTML=v13html();window.v13dock();}}
   window.v13paint=v13paint; window.v13state=function(o){if(o&&o.st)V13.st=o.st; if(o&&o.done)V13.done=o.done; v13paint();};
   function goToday(){V.home=true;render();v13paint();window.scrollTo(0,0);visit(null);}
+  /* [2026-12-18 MAP 채팅 540 · 국존 15:33 · 15:41 「진행」 · 시안] 바깥 화면의 「← 오거나이저」가 학생 오거나이저를 열 때 부른다 */
+  window.gzStuHome=function(){try{cvClose();}catch(e){}var g=document.getElementById('v13gp');if(g){g.hidden=true;document.body.style.overflow='';}V.trend=false;V.rep=false;V13.open=true;goToday();};
   function v13top(k){
     if(k==='today'){goToday();return;}
     if(k==='gpath'){if(window.gzOpenGpath)gzOpenGpath();return;}
@@ -3616,6 +3673,7 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
   $('v13home').addEventListener('click',function(e){
     var q=e.target.closest('[data-why13]'); if(q){e.stopPropagation();var i=+q.dataset.why13;V13.help=(V13.help===i?null:i);v13paint();var w=$('v13why');if(w&&w.scrollIntoView)w.scrollIntoView({behavior:'smooth',block:'nearest'});return;}
     if(e.target.closest('[data-tog13]')){V13.user13=true;V13.open=!V13.open;V13.help=null;v13paint();return;}
+    var sb=e.target.closest('[data-sub13]'); if(sb){e.stopPropagation();V.user=true;var k13=sb.dataset.sub13; /* [2026-12-18 MAP 채팅 540 · 국존 15:33 · 15:41 「진행」 · 시안] 칸 안 항목 */ if(k13==='goal'){if(window.gzGoalOpen)gzGoalOpen();}else if(k13==='plan'){if(window.gzOpenHist)gzOpenHist('goal');}else if(k13==='trend'||k13==='report'){v13top(k13);}else if(k13==='gpath'){if(window.gzOpenGpath)gzOpenGpath();}else if(k13==='cscore'){v13top('trend');}else if(k13==='wscore'){var hb13=document.querySelector('#v13home .hm13');if(hb13)hb13.click();else{go(1);visit(1);}}else{var gi={wgoal:5,wscore:1,wplan:1,wsheet:10,cgoal:4,cplan:5}[k13];if(gi!=null){go(gi);visit(gi);}} return;}
     var c=e.target.closest('[data-go13]'); if(c){V.user=true;var i2=+c.dataset.go13;go(i2);visit(i2);return;}
   });
   $('v13home').addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-go13]')){e.preventDefault();e.target.click();}});
@@ -4343,7 +4401,7 @@ a.textContent='✏️ 내 글이 맞게 읽혔는지 확인해 주세요 — 헷
     return h;
   }
   function paint(){var b=document.querySelector('#gzC8 .c8box');if(b)b.innerHTML=body();}
-  function load(){rpc('gz2_agree_my',{p_sid:SID,p_k:K}).then(function(r){S.a=(r&&r.ok&&r.agree)||null;S.mode='view';S.msg='';paint();
+  function load(){rpc('gz2_agree_my',{p_sid:SID,p_k:K}).then(function(r){S.a=(r&&r.ok&&r.agree)||null;window.__agRate=(S.a&&S.a.rate)||null;if(window.v13dock)window.v13dock();S.mode='view';S.msg='';paint();
     var old=document.getElementById('gzHwCard');old=old&&old.closest('.card');if(old)old.style.display=S.a?'none':'';var me=document.getElementById('gzC8');if(me)me.style.display=S.a?'':'none';try{if(window.gzHwFit)window.gzHwFit();}catch(_e){}});} /* 합의가 없으면 이 카드는 숨기고 옛 표를 그대로 둔다 */
   function act(e){
     var t=e.target.closest('[data-c8],[data-day],[data-dayid],[data-c8m],[data-c8g]');if(!t)return;var a=S.a;if(t.dataset.dayid){S.sel=+t.dataset.dayid;S.min=null;S.grade=null;S.msg='';paint();return;}
