@@ -2939,7 +2939,7 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
 #v13cv .s4in{font:inherit;font-size:16px;border:1.5px solid #CFCABD;border-radius:10px;padding:10px 12px;min-height:44px;width:100%;box-sizing:border-box}
 #v13cv .s4my{font-size:16px;margin:0}#v13cv .s4c{display:flex;justify-content:space-between;gap:8px;font-size:13px}#v13cv .s4fb{background:#E8F1EC;border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.6}#v13cv .s4fb p{margin:0}
 
-#v13cv .cvvl{display:flex;flex-direction:column;gap:6px;margin-top:8px}#v13cv .cvvl button{min-height:44px;text-align:left;padding:0 12px;border:1.5px solid #CFCABD;border-radius:10px;background:#fff;font:inherit;font-size:13px;cursor:pointer}#v13cv .cvvl button.on{border-color:#1E4D3B;color:#1E4D3B;font-weight:800}#v13cv .cvvt{font-size:13px;color:#4A4F4B;margin-top:6px}
+#v13cv .cvfb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:13px;color:#4A4F4B}#v13cv .cvfb button{min-height:36px;padding:0 10px;border:1.5px solid #CFCABD;border-radius:10px;background:#fff;font:inherit;cursor:pointer}#v13cv .cvfb input{flex:1 1 160px;min-height:36px;border:1.5px solid #CFCABD;border-radius:10px;padding:0 10px;font:inherit}#v13cv .cvvl{display:flex;flex-direction:column;gap:6px;margin-top:8px}#v13cv .cvvl button{min-height:44px;text-align:left;padding:0 12px;border:1.5px solid #CFCABD;border-radius:10px;background:#fff;font:inherit;font-size:13px;cursor:pointer}#v13cv .cvvl button.on{border-color:#1E4D3B;color:#1E4D3B;font-weight:800}#v13cv .cvvt{font-size:13px;color:#4A4F4B;margin-top:6px}
 
 #v13home .foot{font-size:13px;color:#555A56}
 @media (max-width:899px){#v13home .big{grid-template-columns:1fr}#v13home h1{font-size:19px}#v13home .bc{min-height:0}}
@@ -3380,12 +3380,18 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
         +'<button type="button" class="cvsb'+(cur?' p':'')+(op?'':' off')+'"'+(op?' data-cvstep="'+n+'"':' disabled')+'>'+lab+'</button></div>';}).join('');
     cvShow(bar('‹ 내 강좌','list')+'<div class="cvhd"><div class="cvk">'+esc(m.path||'')+'</div><h2>'+esc(cvTitle(m))+'</h2><div class="cvpg"><small>7단계 중 '+k+'개 끝</small><i><em style="width:'+Math.round(k/7*100)+'%"></em></i></div></div><div class="cvsteps">'+rows+'</div>'
       +'<p class="cvnote">진한 단추는 지금 할 단계 하나예요. 끝낸 단계는 「다시 보기」로 언제든 열 수 있어요.</p>'+cvCourseHtml());cvCoursePlay();}
+  /* 2026-12-18 MAP 채팅545: 영상 재생 기록(재생·멈춤·30초 진행·끝)과 영상 의견 */
+  function vtrack(v,vid){if(!v||!vid||v.dataset.vt)return;v.dataset.vt='1';var sk=SK.sid+'-'+vid+'-'+Date.now(),last=Date.now();
+    function send(ev){try{rpc('gz2_video_event',{p_sid:SK.sid,p_k:SK.k,p_video:+vid,p_lecture:CV.lec||null,p_event:ev,p_pos:v.currentTime||0,p_dur:v.duration||0,p_session:sk}).catch(function(){});}catch(_){}}
+    v.addEventListener('play',function(){send('play');});v.addEventListener('pause',function(){if(!v.ended)send('pause');});v.addEventListener('ended',function(){send('ended');});
+    v.addEventListener('timeupdate',function(){var t=Date.now();if(t-last>=30000&&!v.paused){last=t;send('progress');}});}
+  function vfbHtml(vid){if(!vid)return '';return '<div class="cvfb" data-vfbbox="'+vid+'"><span>이 영상 어땠어요?</span>'+['좋아요','어려워요','다시 설명해 주세요'].map(function(r){return '<button type="button" data-vfb="'+r+'" data-vfbv="'+vid+'">'+r+'</button>';}).join('')+'<input type="text" maxlength="200" placeholder="한 줄 의견 (안 써도 돼요)"></div>';}
   function cvCourseHtml(){var C=CV.course;if(!C||!C.length)return '';var ci=CV.ci,cur=ci!=null?C[ci]:null,lastDay='~';
-    var top=cur?(cur.url?'<div class="cvvid"><video id="v13cvc" controls playsinline preload="metadata"></video><div class="cvvt">'+esc(cur.title||'')+'</div></div>':'<div class="cvempty">수강 신청 후에 볼 수 있어요.</div>'):'';
+    var top=cur?(cur.url?'<div class="cvvid"><video id="v13cvc" controls playsinline preload="metadata"></video><div class="cvvt">'+esc(cur.title||'')+'</div>'+vfbHtml(cur.video_id)+'</div>':'<div class="cvempty">수강 신청 후에 볼 수 있어요.</div>'):'';
     var rows=C.map(function(x,i){var d=x.day!=null?'DAY '+x.day:(x.kind||'');var hd=d!==lastDay?'<div class="cvsec">'+esc(d)+'</div>':'';lastDay=d;var m=x.dur?Math.floor(x.dur/60)+'분':'';
       return hd+'<button type="button" class="cvrow'+(i===ci?' on':'')+'" data-cvci="'+i+'"><span class="cvt"><b>'+esc(x.title||'')+'</b><small>'+esc(m)+'</small></span><span class="cvgo">▶</span></button>';}).join('');
     return '<div class="cvhd"><div class="cvk">이 강좌 영상</div><h2>영상 '+C.length+'편</h2><p>날짜 순서대로 보면 돼요.</p></div>'+top+'<div class="cvlist">'+rows+'</div>';}
-  function cvCoursePlay(){var C=CV.course,ci=CV.ci;if(!C||ci==null||!C[ci]||!C[ci].url)return;var v=$('v13cvc');if(!v)return;var u=C[ci].url;
+  function cvCoursePlay(){var C=CV.course,ci=CV.ci;if(!C||ci==null||!C[ci]||!C[ci].url)return;var v=$('v13cvc');if(!v)return;var u=C[ci].url;vtrack(v,C[ci].video_id);
     if(/\.m3u8/.test(u)&&!v.canPlayType('application/vnd.apple.mpegurl')){var go2=function(){try{var hl=new Hls();hl.loadSource(u);hl.attachMedia(v);}catch(e){}};if(window.Hls)go2();else{var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/hls.js@1';s.onload=go2;document.head.appendChild(s);}}else v.src=u;
     try{v.scrollIntoView({block:'center'});}catch(_){}}
   function cvParts(){var s=CV.steps[CV.step-1]||{};return (s.items||[]).filter(function(x){return x.role==='main';});}
@@ -3410,7 +3416,7 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
     if(n>=6&&last)nextLab=n>=7?'다 했어요 · 강좌 끝':'다 했어요 · 7단계로';
     cvShow(cvStepHead()+mid+'<div class="cvact'+(n>=6&&P7.info?' p7act':'')+'">'+(n>=6&&P7.info?p7Bar(n,last,nextLab):'<button type="button" class="cvbtn" data-cv="big">'+(n===4?'워크시트 크게 보기':'교안 크게 보기')+'</button>'+'<button type="button" class="cvbtn p" data-cv="next">'+nextLab+'</button>')+'</div>');
     var f=$('v13cvf');if(f){f.srcdoc=cvFrame(j.html,true,(wide&&(vids.length>0||n===4))||(n>=6&&wide));f.onload=function(){try{f.style.height=(f.contentDocument.documentElement.scrollHeight+20)+'px';}catch(e){}if(n>=6)p7Wire(f);};}
-    var v=$('v13cvv');if(v&&vids[vi]){var u=vids[vi].url||'';if(/\.m3u8/.test(u)&&!v.canPlayType('application/vnd.apple.mpegurl')){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/hls.js@1';s.onload=function(){try{var hl=new Hls();hl.loadSource(u);hl.attachMedia(v);}catch(e){}};document.head.appendChild(s);}else v.src=u;}}
+    var v=$('v13cvv');if(v&&vids[vi]){var u=vids[vi].url||'';vtrack(v,vids[vi].id);var vb=v.parentNode;if(vb&&!vb.querySelector('.cvfb'))vb.insertAdjacentHTML('beforeend',vfbHtml(vids[vi].id));if(/\.m3u8/.test(u)&&!v.canPlayType('application/vnd.apple.mpegurl')){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/hls.js@1';s.onload=function(){try{var hl=new Hls();hl.loadSource(u);hl.attachMedia(v);}catch(e){}};document.head.appendChild(s);}else v.src=u;}}
   function cvNext(){var P=cvParts();if(CV.part<P.length-1){cvOpenStep(CV.step,CV.part+1);return;}
     var n=CV.step;rpc('gz2_my_step_done',{p_sid:SK.sid,p_k:SK.k,p_lecture:CV.lec,p_step:n,p_done:true}).then(function(j){if(j&&j.ok){CV.done=j.done||CV.done;CV.prog[CV.lec]=CV.done.length;}var nx=0;for(var m=n+1;m<=7;m++){if(sOpen(m)){nx=m;break;}}if(nx)cvOpenStep(nx,0);else cvLec();});}
   function cvBig(){var j=CV.body;if(!j)return;cvShow('<div class="cvbar"><button type="button" class="cvback" data-cv="step">‹ 화면 글자로 보기</button><span class="cvpos">교안 원본 · 두 손가락으로 늘려 봐요</span></div><iframe id="v13cvf" class="cvdoc big" sandbox="allow-same-origin" title="교안 원본"></iframe>');
@@ -3446,6 +3452,8 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
     if((b=t.closest('[data-cvtab]'))){CV.tab=b.dataset.cvtab;cvStep();return;}
     if((b=t.closest('[data-cvvi]'))){CV.vi=+b.dataset.cvvi;cvStep();return;}
     if((b=t.closest('[data-cvci]'))){CV.ci=+b.dataset.cvci;cvLec();return;}
+    if((b=t.closest('[data-vfb]'))){var bx=b.closest('.cvfb'),inp=bx&&bx.querySelector('input');[].forEach.call(bx.querySelectorAll('button'),function(x){x.disabled=true;});
+      rpc('gz2_video_feedback',{p_sid:SK.sid,p_k:SK.k,p_video:+b.dataset.vfbv,p_lecture:CV.lec||null,p_rating:b.dataset.vfb,p_comment:inp?inp.value:''}).then(function(r){bx.innerHTML='<span>'+(r&&r.ok?'고마워요. 선생님께 전해졌어요.':'보내지 못했어요. 다시 눌러 주세요.')+'</span>';}).catch(function(){bx.innerHTML='<span>보내지 못했어요.</span>';});return;}
     if((b=t.closest('[data-cvsec]'))){var v=$('v13cvv');if(v){try{v.currentTime=+b.dataset.cvsec;v.play();}catch(_){}}return;}
     if((b=t.closest('[data-cvgo]'))){cvClose();V.user=true;go(+b.dataset.cvgo);return;}
     if((b=t.closest('[data-wpget]'))){var w=window.open('','_blank');b.disabled=true;b.textContent='여는 중…';rpc('gz2_wrong_paper_url',tok({p_rid:+b.dataset.wpget})).then(function(r){b.disabled=false;b.textContent='받기';if(r&&r.ok&&r.url){if(w)w.location=r.url;else location.href=r.url;var e=b.parentNode.querySelector('.hnew');if(e)e.remove();}else{if(w)w.close();b.textContent='다시 받기';}});return;}
