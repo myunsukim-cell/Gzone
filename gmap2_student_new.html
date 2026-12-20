@@ -75,7 +75,7 @@ function rpc(f,b){var c=('AbortController' in window)?new AbortController():null
    .then(function(r){clearTimeout(t);return r.json().then(function(j){if(!r.ok)throw new Error((j&&(j.message||j.reason))||('오류 '+r.status));return j;});},function(e){clearTimeout(t);throw new Error('서버가 답하지 않아요');});}
 var W='일월화수목금토';function dl(d){var m=String(d||'').match(/(\d+)-(\d+)-(\d+)/);if(!m)return '';var t=new Date(+m[1],+m[2]-1,+m[3]);return (+m[2])+'/'+(+m[3])+'('+W.charAt(t.getDay())+')';}
 var STN=['배경 알기','낱말 · 개념','본문 분석','정리하며 쓰기','본문 외우기','기본 문제','심화 문제'];
-var D={ag:null,courses:[],prog:{},open:{},me:{},guide:null,goal:null,req:[],news:[],sd:{},next:null,essays:null},S={per:'week',stack:[{v:'home'}],up:null};
+var D={ag:null,courses:[],prog:{},open:{},me:{},guide:null,goal:null,req:[],news:[],sd:{},next:null,essays:null,ups:[]},S={per:'week',stack:[{v:'home'}],up:null};
 /* ── 화면 옮기기: 화면 하나 = 함수 하나. 뒤로 가기는 온 길을 그대로 되돌아간다 ── */
 function cur(){return S.stack[S.stack.length-1];}
 function go(v){S.stack.push(v);try{history.pushState({n:S.stack.length},'');}catch(e){}draw();scrollTo(0,0);}
@@ -153,14 +153,26 @@ function upFiles(files){var u=S.up;if(!u||!files.length)return;var room=8-(u.up.
 function send(){var u=S.up;if(!u||!u.up.length||u.busy)return;u.busy=1;u.msg='내는 중…';u.err=0;draw();
   rpc('gz2_hw_submit_save',{p_day:u.day,p_paths:u.up,p_note:null}).then(function(r){u.busy=0;if(!r||!r.ok){u.msg=(r&&r.reason)||'내지 못했어요';u.err=1;draw();return;}u.up=[];u.info=r;u.msg='냈어요.';return reloadAgree().then(draw);}).catch(function(e){u.busy=0;u.msg=e.message||'내지 못했어요';u.err=1;draw();});}
 /* ── 글쓰기: 글 올리기와 첨삭 확인 (국존 12-21 01:56 「학생이 글 쓴 것을 올리고, 첨삭한 내용을 확인하는 페이지 … 초중등은 이것이 메인임」 · 01:59 「승인된 첨삭만」) ── */
-V.essay=function(c){top('글쓰기',prevTitle());var W=sched().filter(function(o){return o.kind==='글쓰기';});
+V.essay=function(c){top('글쓰기',prevTitle());var u=S.eu=S.eu||{up:[],busy:0,msg:'',err:0};
   var h='<div class="card"><div class="k">글쓰기</div><h2>글 올리기와 첨삭 확인</h2><div class="sub">다 쓴 원고지를 사진으로 찍어 올리고, 선생님이 첨삭한 글을 여기서 봐요.</div></div><h3>원고지 사진 올리기</h3>';
-  h+=W.length?W.map(function(o){var d=o.status==='완료',open=S.up&&S.up.day===o.day_id;return '<div class="item"><button data-a="task" data-x="'+o.day_id+'" style="all:unset;display:block;width:100%;cursor:pointer"><b>'+esc(o.label)+'</b>'+(d?'<span class="tag dn">끝냈어요</span>':'')+'<div class="m">글쓰기 · '+(o.min||0)+'분 · '+dl(o.date)+'까지</div></button>'+(open?upBox(o):'')+'</div>';}).join(''):'<p class="note">이번 주에 낼 글쓰기 과제가 없어요.</p>';
+  h+='<div class="card"><div class="sub">원고지가 다 보이게, 글자가 또렷하게 찍어요. 한 번에 8장까지 올릴 수 있어요.</div>'+(u.up.length?'<p style="margin:8px 0 0">올린 사진 '+u.up.length+'장 — 아직 내지 않았어요</p>':'')
+    +'<label class="btn w" style="display:flex;align-items:center;justify-content:center;margin-top:10px">📷 '+(u.up.length?'사진 더 올리기':'원고지 사진 올리기')+'<input type="file" accept="image/*" multiple hidden data-eup="1"></label>'
+    +(u.up.length?'<button class="btn p w" style="margin-top:8px" data-a="esend"'+(u.busy?' disabled':'')+'>원고지 제출</button>':'')+(u.msg?'<p class="'+(u.err?'err':'sub')+'" style="margin:8px 0 0">'+esc(u.msg)+'</p>':'')+'</div>';
+  if(D.essays===null){h+='<p class="note">불러오는 중…</p>';rpc('gz2_my_essays',{p_id:null}).then(function(r){D.essays=(r&&r.ok&&r.essays)||[];D.ups=(r&&r.ok&&r.uploads)||[];if(cur().v==='essay')draw();}).catch(function(e){D.essays=[];D.ups=[];D.essErr=e.message;if(cur().v==='essay')draw();});$main.innerHTML=h;return;}
+  var ST={'받음':['선생님이 받았어요','dn'],'첨삭 중':['첨삭하는 중','dn'],'끝':['첨삭 끝','hw'],'다시':['다시 올려 주세요','hw']};
+  if((D.ups||[]).length)h+='<h3>내가 올린 원고</h3>'+D.ups.map(function(x){var t=ST[x.state]||[x.state,'dn'],done=x.state==='끝'&&x.feedback_id;
+    return '<'+(done?'button data-a="essay1" data-x="'+x.feedback_id+'"':'div')+' class="item" style="display:flex;align-items:center;gap:10px"><span style="flex:1;min-width:0"><b style="font-size:15px">'+dl(x.at)+' '+String(x.at).slice(11,16)+' 올림</b><div class="m">사진 '+x.n+'장'+(x.msg?' · '+esc(x.msg):'')+'</div></span><span class="tag '+t[1]+'" style="flex:none;font-size:13px;padding:3px 8px">'+t[0]+'</span>'+(done?'<span class="go" style="color:var(--muted)">›</span>':'')+'</'+(done?'button':'div')+'>';}).join('');
   h+='<h3>첨삭 확인</h3>';
-  if(D.essays===null){h+='<p class="note">불러오는 중…</p>';rpc('gz2_my_essays',{p_id:null}).then(function(r){D.essays=(r&&r.ok&&r.essays)||[];if(cur().v==='essay')draw();}).catch(function(e){D.essays=[];D.essErr=e.message;if(cur().v==='essay')draw();});}
-  else if(D.essErr)h+='<p class="err">'+esc(D.essErr)+'</p><button class="btn" data-a="essreload">다시 불러오기</button>';
+  if(D.essErr)h+='<p class="err">'+esc(D.essErr)+'</p><button class="btn" data-a="essreload">다시 불러오기</button>';
   else h+=D.essays.length?D.essays.map(function(e){return '<button class="item" data-a="essay1" data-x="'+e.id+'" style="display:flex;align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>'+esc(e.title||e.book||'글')+'</b><div class="m">'+dl(e.date)+' 쓴 글'+(e.attempt>1?' · '+e.attempt+'번째':'')+'</div></span>'+(e.score!=null?'<span class="tag dn" style="flex:none;font-size:14px;padding:4px 9px">'+(+e.score)+(e.max?' / '+(+e.max):'')+'점</span>':'')+'<span class="go" style="color:var(--muted)">›</span></button>';}).join(''):'<p class="note">선생님이 첨삭을 마친 글이 아직 없어요. 첨삭이 끝나면 여기에 나와요.</p>';
   $main.innerHTML=h;};
+function eupFiles(files){var u=S.eu;if(!u||!files.length)return;var room=8-u.up.length;if(room<=0){u.msg='한 번에 8장까지 올릴 수 있어요.';u.err=1;draw();return;}
+  files=files.slice(0,room);u.busy=1;u.msg='올리는 중…';u.err=0;draw();var ch=Promise.resolve();
+  files.forEach(function(f){ch=ch.then(function(){var ext=((f.name||'').split('.').pop()||'jpg').toLowerCase();if(!/^(jpg|jpeg|png|webp|heic)$/.test(ext))ext=(f.type||'').indexOf('png')>=0?'png':'jpg';
+    return rpc('gz2_essay_upload_url',{p_ext:ext}).then(function(r){if(!r||!r.ok)throw new Error((r&&r.reason)||'올릴 주소를 받지 못했어요');return fetch(r.upload_url,{method:'PUT',headers:{'Content-Type':f.type||'image/jpeg'},body:f}).then(function(x){if(!x.ok)throw new Error('사진을 올리지 못했어요 ('+x.status+')');u.up.push(r.path);});});});});
+  ch.then(function(){u.busy=0;u.msg='';draw();}).catch(function(e){u.busy=0;u.msg=e.message||'사진을 올리지 못했어요';u.err=1;draw();});}
+function esend(){var u=S.eu;if(!u||!u.up.length||u.busy)return;u.busy=1;u.msg='내는 중…';u.err=0;draw();
+  rpc('gz2_essay_upload_save',{p_paths:u.up}).then(function(r){u.busy=0;if(!r||!r.ok){u.msg=(r&&r.reason)||'내지 못했어요';u.err=1;draw();return;}u.up=[];u.msg='냈어요. 선생님이 받았어요.';D.essays=null;draw();}).catch(function(e){u.busy=0;u.msg=e.message||'내지 못했어요';u.err=1;draw();});}
 V.essay1=function(c){top(c.title||'첨삭 확인','글쓰기');
   if(!c.e){$main.innerHTML='<div class="card"><h2>'+esc(c.title||'')+'</h2><div class="sub">첨삭 불러오는 중…</div></div>';
     rpc('gz2_my_essays',{p_id:c.id}).then(function(r){if(!r||!r.ok)throw new Error((r&&r.reason)||'첨삭을 열지 못했어요');c.e=r.essay;if(cur()===c)draw();}).catch(function(e){if(cur()===c)$main.innerHTML='<div class="card"><p class="err">'+esc(e.message)+'</p><button class="btn p" data-a="redraw">다시 불러오기</button></div>';});return;}
@@ -288,8 +300,9 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-a]')
   else if(a==='old')go({v:'old',title:x});
   else if(a==='hw'){S.up=null;go({v:'hw',photo:x==='photo'});}
   else if(a==='courses')go({v:'courses'});
-  else if(a==='essay'){S.up=null;go({v:'essay'});}
+  else if(a==='essay'){S.up=null;S.eu=null;D.essays=null;go({v:'essay'});}
   else if(a==='essreload'){D.essays=null;D.essErr='';draw();}
+  else if(a==='esend')esend();
   else if(a==='essay1'){var ee=(D.essays||[]).filter(function(q){return q.id===+x;})[0]||{};go({v:'essay1',id:+x,title:ee.title||ee.book||''});}
   else if(a==='lec'){var cc=D.courses.filter(function(q){return q.id===+x;})[0]||{};go({v:'lec',id:+x,title:cTitle(cc),path:cc.path||'',hw:[]});}
   else if(a==='task'){var o=sched().filter(function(q){return q.day_id===+x;})[0];if(!o)return;
@@ -313,7 +326,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-a]')
   else if(a==='part'){c.part=(c.part||0)+1;c.body=null;draw();scrollTo(0,0);}
   else if(a==='done'){b.disabled=true;rpc('gz2_my_step_done',{p_lecture:c.lec.id,p_step:c.n,p_done:true}).then(function(r){if(r&&r.ok&&r.done)c.lec.done=r.done;else if(c.lec.done.indexOf(c.n)<0)c.lec.done.push(c.n);D.prog[c.lec.id]=c.lec.done.length;D.sd[c.lec.id]=c.lec.done.slice();reloadAgree().catch(function(){});try{history.back();}catch(_){back();}}).catch(function(){b.disabled=false;});}
 });
-document.addEventListener('change',function(e){var t=e.target;if(t&&t.getAttribute&&t.getAttribute('data-up')){upFiles([].slice.call(t.files||[]));t.value='';}});
+document.addEventListener('change',function(e){var t=e.target;if(t&&t.getAttribute&&t.getAttribute('data-up')){upFiles([].slice.call(t.files||[]));t.value='';}else if(t&&t.getAttribute&&t.getAttribute('data-eup')){eupFiles([].slice.call(t.files||[]));t.value='';}});
 load();
 })();
 </script></body></html>
