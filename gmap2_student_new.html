@@ -103,14 +103,14 @@ V.home=function(){top('오거나이저');var L=sched(),all=L.length,dn=L.filter(
   if(g){var bt=(g.exam&&g.mode!=='season'&&g.mode!=='rev')?['지금은 내신 준비 기간이에요',esc((g.exam&&g.exam.name)||'학교 시험')+'까지 '+(g.d_day!=null?g.d_day+'일':'')]:g.mode==='rev'?['지금은 시험 복기 기간이에요',esc((g.exam&&g.exam.name)||'시험')+'에서 틀린 문항을 다시 봐요']:['지금은 평소 공부 기간이에요',(j.from?esc(j.from)+'~'+esc(j.to):'')+(g.next_x?(j.from?' · ':'')+esc(g.next_x)+'부터 내신 준비를 해요':'')];
     band='<div class="card" style="padding:10px 12px"><span class="chip">지금 시기</span> <b>'+bt[0]+'</b> <span class="sub">'+bt[1]+'</span></div>';}
   var mon=(new Date().getMonth()+1),gl=D.goal,goalc='<button class="ln" data-a="old" data-x="이번 달 목표" style="margin-bottom:10px"><span class="chip w">🎯 '+mon+'월 목표</span><span class="t"><b>'+((gl&&gl.has_goal)?'이번 달 목표를 정했어요':'월 목표 카드를 적어요')+'</b><small>'+((gl&&gl.has_goal)?'눌러서 확인해요':'그때 내 모습과 이번 달에 할 것')+'</small></span><span class="go">'+((gl&&gl.has_goal)?'›':'적기 ›')+'</span></button>';
-  var h='<p class="slogan">국어 점수는 자기주도력에서 옵니다. 국존은 그 힘을 훈련합니다.</p>'+band+goalc+'<button class="ln" data-a="essay" style="margin-bottom:10px;border-color:var(--navy)"><span class="chip">✍ 글쓰기</span><span class="t"><b>글쓰기</b><small>원고지 사진 올리기 · 첨삭 확인</small></span><span class="go">›</span></button><div class="tabs">'+[['month','이번 달'],['week','이번 주'],['class','수업']].map(function(p){return '<button data-a="per" data-x="'+p[0]+'" class="'+(S.per===p[0]?'on':'')+'">'+p[1]+'</button>';}).join('')+'</div>';
+  var h='<p class="slogan">국어 점수는 자기주도력에서 옵니다. 국존은 그 힘을 훈련합니다.</p>'+band+goalc+'<div class="tabs">'+[['month','이번 달'],['week','이번 주'],['class','수업']].map(function(p){return '<button data-a="per" data-x="'+p[0]+'" class="'+(S.per===p[0]?'on':'')+'">'+p[1]+'</button>';}).join('')+'</div>';
   /* [2026-12-21 MAP 채팅 540 · 국존 01:35 「어째 더 심플해진 것같음. 다시 확인」] 오거나이저의 줄은 실물의 26줄과 오답 노트 칸을 모두 둔다(국존 12-18 22:20 「모든 메뉴를 오거나이저에서 바로바로 확인」). 아직 새로 만들지 않은 줄은 누르면 그 사실을 알린다. */
   var o=function(t,sm){return line('old',t,sm||'',t);};
   var T={month:[['목표와<br>성장','',o('이번 달 목표')+o('공통 커리큘럼','내신 · 수능')+o('개별 커리큘럼','내신 · 수능')+o('자란 것 · 다음 목표')],
       ['공부 ·<br>강좌','',line('courses','내 강좌와 진도',D.courses.length+'개')+o('강좌 찾기')+o('다음에 공부할 것')],
       ['학습<br>통계','',o('성적 통계')+o('진학 정보')+o('월간 리포트')+o('점수와 출석')]],
     week:[['목표와<br>성장','',o('이번 주 목표')+line('ext','자기주도 학습 시간 예약하기','네이버 예약','https://m.place.naver.com/place/1935106119/booking')],
-      ['공부 ·<br>강좌','이번 주 과제 <b>'+pct+'%</b>',line('hw','내 강좌와 진도','남은 과제 '+(all-dn)+'개 · 끝낸 것 '+dn,'')+line('hw','사진 인증','과제를 한 사진 올리기','photo')],
+      ['공부 ·<br>강좌','이번 주 과제 <b>'+pct+'%</b>',line('hw','내 강좌와 진도','남은 과제 '+(all-dn)+'개 · 끝낸 것 '+dn,'')+line('hw','사진 인증','과제를 한 사진 올리기','photo')+/* [2026-12-21 MAP 채팅 540 · 국존 02:44 「학생 페이지 글쓰기는 공부 강좌 사진 인증 칸을 나눠서 처리하면 좋겠음」] 「사진 인증」 줄 옆에 「글쓰기」 줄을 따로 둔다 */line('essay','글쓰기','원고지 사진 올리기 · 첨삭 확인')],
       ['오답<br>노트','',o('오늘의 문제 5장')+o('오답 통계')],
       ['학습<br>통계','',o('주간 리포트')+o('내 공부 습관')]],
     class:[['목표와<br>성장','',o('오늘 수업 목표','→ 출결 메시지')+o('오늘 수업 정리','→ 하원 메시지')+o('선생님과 정하는 중')],
