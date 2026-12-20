@@ -75,7 +75,7 @@ function rpc(f,b){var c=('AbortController' in window)?new AbortController():null
    .then(function(r){clearTimeout(t);return r.json().then(function(j){if(!r.ok)throw new Error((j&&(j.message||j.reason))||('오류 '+r.status));return j;});},function(e){clearTimeout(t);throw new Error('서버가 답하지 않아요');});}
 var W='일월화수목금토';function dl(d){var m=String(d||'').match(/(\d+)-(\d+)-(\d+)/);if(!m)return '';var t=new Date(+m[1],+m[2]-1,+m[3]);return (+m[2])+'/'+(+m[3])+'('+W.charAt(t.getDay())+')';}
 var STN=['배경 알기','낱말 · 개념','본문 분석','정리하며 쓰기','본문 외우기','기본 문제','심화 문제'];
-var D={ag:null,courses:[],prog:{},open:{},me:{},guide:null,goal:null,req:[],news:[],sd:{},next:null},S={per:'week',stack:[{v:'home'}],up:null};
+var D={ag:null,courses:[],prog:{},open:{},me:{},guide:null,goal:null,req:[],news:[],sd:{},next:null,essays:null},S={per:'week',stack:[{v:'home'}],up:null};
 /* ── 화면 옮기기: 화면 하나 = 함수 하나. 뒤로 가기는 온 길을 그대로 되돌아간다 ── */
 function cur(){return S.stack[S.stack.length-1];}
 function go(v){S.stack.push(v);try{history.pushState({n:S.stack.length},'');}catch(e){}draw();scrollTo(0,0);}
@@ -83,7 +83,7 @@ function back(){if(S.stack.length>1){S.stack.pop();draw();scrollTo(0,0);}}
 function home(){S.stack=[{v:'home'}];draw();scrollTo(0,0);}
 window.addEventListener('popstate',function(){back();});
 function top(title,backLabel){var h='';if(S.stack.length>1)h+='<button class="back" data-a="back">‹ '+esc(backLabel||'')+'</button><span class="ttl">'+esc(title||'')+'</span><button class="home" data-a="home" aria-label="오거나이저" title="오거나이저"></button>';else h+='<span class="logo">국존</span><span class="ttl">'+esc(D.me.name||title||'')+'</span>';$top.innerHTML=h;}
-function prevTitle(){var p=S.stack[S.stack.length-2];if(!p)return '';return p.v==='home'?'오거나이저':p.v==='hw'?'이번 주 과제':p.v==='courses'?'이번 달 강좌':p.v==='lec'?(p.title||'강좌'):'';}
+function prevTitle(){var p=S.stack[S.stack.length-2];if(!p)return '';return p.v==='home'?'오거나이저':p.v==='hw'?'이번 주 과제':p.v==='courses'?'이번 달 강좌':p.v==='essay'?'글쓰기':p.v==='lec'?(p.title||'강좌'):'';}
 var V={};
 function draw(){var c=cur();(V[c.v]||V.home)(c);}
 /* ── 처음 불러오기 ── */
@@ -103,7 +103,7 @@ V.home=function(){top('오거나이저');var L=sched(),all=L.length,dn=L.filter(
   if(g){var bt=(g.exam&&g.mode!=='season'&&g.mode!=='rev')?['지금은 내신 준비 기간이에요',esc((g.exam&&g.exam.name)||'학교 시험')+'까지 '+(g.d_day!=null?g.d_day+'일':'')]:g.mode==='rev'?['지금은 시험 복기 기간이에요',esc((g.exam&&g.exam.name)||'시험')+'에서 틀린 문항을 다시 봐요']:['지금은 평소 공부 기간이에요',(j.from?esc(j.from)+'~'+esc(j.to):'')+(g.next_x?(j.from?' · ':'')+esc(g.next_x)+'부터 내신 준비를 해요':'')];
     band='<div class="card" style="padding:10px 12px"><span class="chip">지금 시기</span> <b>'+bt[0]+'</b> <span class="sub">'+bt[1]+'</span></div>';}
   var mon=(new Date().getMonth()+1),gl=D.goal,goalc='<button class="ln" data-a="old" data-x="이번 달 목표" style="margin-bottom:10px"><span class="chip w">🎯 '+mon+'월 목표</span><span class="t"><b>'+((gl&&gl.has_goal)?'이번 달 목표를 정했어요':'월 목표 카드를 적어요')+'</b><small>'+((gl&&gl.has_goal)?'눌러서 확인해요':'그때 내 모습과 이번 달에 할 것')+'</small></span><span class="go">'+((gl&&gl.has_goal)?'›':'적기 ›')+'</span></button>';
-  var h='<p class="slogan">국어 점수는 자기주도력에서 옵니다. 국존은 그 힘을 훈련합니다.</p>'+band+goalc+'<div class="tabs">'+[['month','이번 달'],['week','이번 주'],['class','수업']].map(function(p){return '<button data-a="per" data-x="'+p[0]+'" class="'+(S.per===p[0]?'on':'')+'">'+p[1]+'</button>';}).join('')+'</div>';
+  var h='<p class="slogan">국어 점수는 자기주도력에서 옵니다. 국존은 그 힘을 훈련합니다.</p>'+band+goalc+'<button class="ln" data-a="essay" style="margin-bottom:10px;border-color:var(--navy)"><span class="chip">✍ 글쓰기</span><span class="t"><b>글쓰기</b><small>원고지 사진 올리기 · 첨삭 확인</small></span><span class="go">›</span></button><div class="tabs">'+[['month','이번 달'],['week','이번 주'],['class','수업']].map(function(p){return '<button data-a="per" data-x="'+p[0]+'" class="'+(S.per===p[0]?'on':'')+'">'+p[1]+'</button>';}).join('')+'</div>';
   /* [2026-12-21 MAP 채팅 540 · 국존 01:35 「어째 더 심플해진 것같음. 다시 확인」] 오거나이저의 줄은 실물의 26줄과 오답 노트 칸을 모두 둔다(국존 12-18 22:20 「모든 메뉴를 오거나이저에서 바로바로 확인」). 아직 새로 만들지 않은 줄은 누르면 그 사실을 알린다. */
   var o=function(t,sm){return line('old',t,sm||'',t);};
   var T={month:[['목표와<br>성장','',o('이번 달 목표')+o('공통 커리큘럼','내신 · 수능')+o('개별 커리큘럼','내신 · 수능')+o('자란 것 · 다음 목표')],
@@ -152,6 +152,25 @@ function upFiles(files){var u=S.up;if(!u||!files.length)return;var room=8-(u.up.
   ch.then(function(){u.busy=0;u.msg='';draw();}).catch(function(e){u.busy=0;u.msg=e.message||'사진을 올리지 못했어요';u.err=1;draw();});}
 function send(){var u=S.up;if(!u||!u.up.length||u.busy)return;u.busy=1;u.msg='내는 중…';u.err=0;draw();
   rpc('gz2_hw_submit_save',{p_day:u.day,p_paths:u.up,p_note:null}).then(function(r){u.busy=0;if(!r||!r.ok){u.msg=(r&&r.reason)||'내지 못했어요';u.err=1;draw();return;}u.up=[];u.info=r;u.msg='냈어요.';return reloadAgree().then(draw);}).catch(function(e){u.busy=0;u.msg=e.message||'내지 못했어요';u.err=1;draw();});}
+/* ── 글쓰기: 글 올리기와 첨삭 확인 (국존 12-21 01:56 「학생이 글 쓴 것을 올리고, 첨삭한 내용을 확인하는 페이지 … 초중등은 이것이 메인임」 · 01:59 「승인된 첨삭만」) ── */
+V.essay=function(c){top('글쓰기',prevTitle());var W=sched().filter(function(o){return o.kind==='글쓰기';});
+  var h='<div class="card"><div class="k">글쓰기</div><h2>글 올리기와 첨삭 확인</h2><div class="sub">다 쓴 원고지를 사진으로 찍어 올리고, 선생님이 첨삭한 글을 여기서 봐요.</div></div><h3>원고지 사진 올리기</h3>';
+  h+=W.length?W.map(function(o){var d=o.status==='완료',open=S.up&&S.up.day===o.day_id;return '<div class="item"><button data-a="task" data-x="'+o.day_id+'" style="all:unset;display:block;width:100%;cursor:pointer"><b>'+esc(o.label)+'</b>'+(d?'<span class="tag dn">끝냈어요</span>':'')+'<div class="m">글쓰기 · '+(o.min||0)+'분 · '+dl(o.date)+'까지</div></button>'+(open?upBox(o):'')+'</div>';}).join(''):'<p class="note">이번 주에 낼 글쓰기 과제가 없어요.</p>';
+  h+='<h3>첨삭 확인</h3>';
+  if(D.essays===null){h+='<p class="note">불러오는 중…</p>';rpc('gz2_my_essays',{p_id:null}).then(function(r){D.essays=(r&&r.ok&&r.essays)||[];if(cur().v==='essay')draw();}).catch(function(e){D.essays=[];D.essErr=e.message;if(cur().v==='essay')draw();});}
+  else if(D.essErr)h+='<p class="err">'+esc(D.essErr)+'</p><button class="btn" data-a="essreload">다시 불러오기</button>';
+  else h+=D.essays.length?D.essays.map(function(e){return '<button class="item" data-a="essay1" data-x="'+e.id+'" style="display:flex;align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>'+esc(e.title||e.book||'글')+'</b><div class="m">'+dl(e.date)+' 쓴 글'+(e.attempt>1?' · '+e.attempt+'번째':'')+'</div></span>'+(e.score!=null?'<span class="tag dn" style="flex:none;font-size:14px;padding:4px 9px">'+(+e.score)+(e.max?' / '+(+e.max):'')+'점</span>':'')+'<span class="go" style="color:var(--muted)">›</span></button>';}).join(''):'<p class="note">선생님이 첨삭을 마친 글이 아직 없어요. 첨삭이 끝나면 여기에 나와요.</p>';
+  $main.innerHTML=h;};
+V.essay1=function(c){top(c.title||'첨삭 확인','글쓰기');
+  if(!c.e){$main.innerHTML='<div class="card"><h2>'+esc(c.title||'')+'</h2><div class="sub">첨삭 불러오는 중…</div></div>';
+    rpc('gz2_my_essays',{p_id:c.id}).then(function(r){if(!r||!r.ok)throw new Error((r&&r.reason)||'첨삭을 열지 못했어요');c.e=r.essay;if(cur()===c)draw();}).catch(function(e){if(cur()===c)$main.innerHTML='<div class="card"><p class="err">'+esc(e.message)+'</p><button class="btn p" data-a="redraw">다시 불러오기</button></div>';});return;}
+  var e=c.e,h='<div class="card"><div class="k">'+dl(e.date)+' 쓴 글'+(e.attempt>1?' · '+e.attempt+'번째':'')+'</div><h2>'+esc(e.title||e.book||'')+'</h2>'+(e.score!=null?'<div style="font-size:20px;font-weight:800;color:var(--navy)">'+(+e.score)+(e.max?' / '+(+e.max):'')+'점</div>':'')+'</div>';
+  if(e.comment&&!e.html)h+='<div class="card" style="background:var(--warm)"><b>선생님 한마디</b><p style="margin:6px 0 0;white-space:pre-wrap">'+esc(e.comment)+'</p></div>';
+  if(e.html)h+='<h3>첨삭</h3><div class="note">두 손가락으로 벌리면 커져요</div><div class="paper"><iframe id="pf" title="첨삭" sandbox="allow-same-origin"></iframe></div>';
+  else if(e.answer)h+='<h3>내가 쓴 글</h3><div class="card" style="white-space:pre-wrap">'+esc(e.answer)+'</div>';
+  if(e.improved)h+='<h3>고쳐 쓴 글</h3><div class="card" style="white-space:pre-wrap">'+esc(e.improved)+'</div>';
+  if((e.pages||[]).length)h+='<h3>원고 사진</h3>'+e.pages.map(function(u,i){return '<img src="'+esc(u)+'" alt="원고 사진 '+(i+1)+'" style="width:100%;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;display:block">';}).join('');
+  $main.innerHTML=h;if(e.html)paper(e.html);};
 /* ── 이번 달 강좌 ── */
 V.courses=function(){top('이번 달 강좌',prevTitle());var h='<div class="card"><div class="k">이번 달 강좌</div><h2>지금 공부하는 강좌 '+D.courses.length+'개</h2><div class="sub">강좌를 누르면 1~7단계가 나와요.</div></div>';
   D.courses.forEach(function(c){var k=D.prog[c.id]||0;h+='<button class="item" data-a="lec" data-x="'+c.id+'"><b>'+esc(cTitle(c))+'</b><div class="m">'+esc(c.path||'')+'</div><div class="m" style="margin-top:6px">7단계 중 '+k+'개 끝</div><div class="bar"><i style="width:'+Math.round(k/7*100)+'%"></i></div></button>';});
@@ -263,15 +282,18 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-a]')
   if(a==='back'){if(S.stack.length>1){try{history.back();}catch(_){back();}}}
   else if(a==='home')home();
   else if(a==='reload')load();
-  else if(a==='redraw'){c.steps=null;c.body=null;draw();}
+  else if(a==='redraw'){c.steps=null;c.body=null;c.e=null;draw();}
   else if(a==='per'){S.per=x;draw();}
   else if(a==='ext')window.open(x,'_blank','noopener');
   else if(a==='old')go({v:'old',title:x});
   else if(a==='hw'){S.up=null;go({v:'hw',photo:x==='photo'});}
   else if(a==='courses')go({v:'courses'});
+  else if(a==='essay'){S.up=null;go({v:'essay'});}
+  else if(a==='essreload'){D.essays=null;D.essErr='';draw();}
+  else if(a==='essay1'){var ee=(D.essays||[]).filter(function(q){return q.id===+x;})[0]||{};go({v:'essay1',id:+x,title:ee.title||ee.book||''});}
   else if(a==='lec'){var cc=D.courses.filter(function(q){return q.id===+x;})[0]||{};go({v:'lec',id:+x,title:cTitle(cc),path:cc.path||'',hw:[]});}
   else if(a==='task'){var o=sched().filter(function(q){return q.day_id===+x;})[0];if(!o)return;
-    if(c.photo||o.kind==='글쓰기'){openUp(o);return;}
+    if(c.photo||c.v==='essay'||o.kind==='글쓰기'){openUp(o);return;}
     if(o.kind==='강좌'&&o.ref_id){var hw=hwSteps(o),cc2=D.courses.filter(function(q){return q.id===o.ref_id;})[0]||{};
       go({v:'lec',id:o.ref_id,title:o.label||cTitle(cc2),path:cc2.path||'',hw:hw});return;}
     if(o.link){window.open(o.link,'_blank','noopener');return;}
