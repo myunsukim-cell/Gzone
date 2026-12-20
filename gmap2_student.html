@@ -213,7 +213,8 @@ function GZAREANAME(){return GZAREANM[GZFOCUS.area]||'영역 확인 중';}
 <script>/* 2.0 진입 게이트 — sid+k(md5 토큰) 서버 검증. 실패 시 본문 비표시 (2026-09-04) */
 (function(){var m=(location.search||'').match(/[?&]sid=(\d+)/),k=(location.search||'').match(/[?&]k=([a-f0-9]{32})/);
  if(!m||!k){document.addEventListener('DOMContentLoaded',function(){document.body.innerHTML='<div style="font-family:sans-serif;padding:40px;text-align:center;color:#555"><h2>국존 학생 페이지</h2><p>이 페이지는 학원에서 보내드린 링크로만 열립니다.<br>링크가 만료되었거나 잘못되었으면 담당 선생님께 문의해 주세요.</p></div>';});return;}
- fetch('https://qcnsadcpsonuxnjyrlez.supabase.co/rest/v1/rpc/gz2_entry_check',{method:'POST',headers:{'apikey':'sb_publishable_stx8spRryf_4OWMFsW29Rw_XiDNfyb0','Authorization':'Bearer sb_publishable_stx8spRryf_4OWMFsW29Rw_XiDNfyb0','Content-Type':'application/json'},body:JSON.stringify({p_sid:+m[1],p_k:k[1]})}).then(function(r){return r.json();}).then(function(ok){if(ok!==true){document.body.innerHTML='<div style="font-family:sans-serif;padding:40px;text-align:center;color:#555"><h2>국존 학생 페이지</h2><p>링크가 맞지 않아요. 담당 선생님께 문의해 주세요.</p></div>';}}).catch(function(){});})();
+ /* [2026-12-20 MAP 채팅 540 · 국존 22:35 휴대폰 화면 「링크가 맞지 않아요」] 서버가 참도 거짓도 아닌 답(잠깐의 오류)을 주면 1.5초 뒤 다시 묻는다. 두 번 더 물어도 참이 아니면 그때 막는다. 거짓이면 바로 막는다. */
+ (function ask(n){fetch('https://qcnsadcpsonuxnjyrlez.supabase.co/rest/v1/rpc/gz2_entry_check',{method:'POST',headers:{'apikey':'sb_publishable_stx8spRryf_4OWMFsW29Rw_XiDNfyb0','Authorization':'Bearer sb_publishable_stx8spRryf_4OWMFsW29Rw_XiDNfyb0','Content-Type':'application/json'},body:JSON.stringify({p_sid:+m[1],p_k:k[1]})}).then(function(r){return r.json();}).then(function(ok){if(ok===true)return;if(ok!==false&&n<2){setTimeout(function(){ask(n+1);},1500);return;}document.body.innerHTML='<div style="font-family:sans-serif;padding:40px;text-align:center;color:#555"><h2>국존 학생 페이지</h2><p>링크가 맞지 않아요. 담당 선생님께 문의해 주세요.</p></div>';}).catch(function(){});})(0);})();
 </script>
 <!-- gzx-f158-student-page · 국존 학생 페이지 결선본 -->
 <meta charset="UTF-8">
@@ -5043,6 +5044,101 @@ html[data-t13] #v16 #v13home .grid.nar .c13 .sub13 button[data-sub13=ccur] b{fle
 /* 테스트 학생 646 · 652에게만 켠다. 국존 승인 뒤 모두에게 켠다 */if(/[?&]sid=(646|652)(&|$)/.test(location.search||''))document.documentElement.dataset.t13='1';
 document.addEventListener('click',function(e){if(!document.documentElement.dataset.t13)return;var c=e.target.closest&&e.target.closest('#v13home .grid.nar > .ch');if(!c)return;var i=[].indexOf.call(c.parentNode.children,c)-1;if(i>=0&&i<=2){var h=document.getElementById('v13home');if(h)h.dataset.sel13=String(i);}},true);
 </script>
+<style id="fix41css">/* [2026-12-20 MAP 채팅 540 · 국존 22:51 「이 인쇄 기능은 작은 아이콘으로 처리」 · 「이렇게 막 쌓아놓으면 어떻게 하냐. 오거나이저 버튼도 수업 업는 날 앞에 아이콘 처리하면?」 · 시안(테스트 학생 646 · 652만, 휴대폰 폭)] */
+#og43{display:none}
+@media(max-width:600px){
+html[data-t13] #v16 .v13top{position:absolute!important;left:-9999px!important;top:0!important;width:1px!important;height:1px!important;overflow:hidden!important;padding:0!important;border:0!important}
+html[data-t13] #og43{display:block;flex:none;width:36px;height:36px;margin-left:auto;border:1px solid #e4e7ec;border-radius:9px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23263f64' stroke-width='1.8' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='16' height='16' rx='2'/%3E%3Cpath d='M4 10h16M4 15h16M10 4v16'/%3E%3C/svg%3E") center/20px no-repeat;cursor:pointer;padding:0}
+html[data-t13] #og43[hidden]{display:none}
+html[data-t13] #v16info{white-space:nowrap!important;flex:none!important}
+html[data-t13] #v16name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-t13] #v16chips .sch.sel{order:0}
+html[data-t13] #og43+.vinfo,html[data-t13] #og43~#v16info{margin-left:8px!important}
+html[data-t13] #v16chips.vchips{flex-wrap:nowrap!important;overflow-x:auto!important;gap:4px!important;padding:6px 8px!important;position:relative}
+html[data-t13] #v16chips .sch{min-height:32px!important;font-size:12.5px!important;padding:0 9px!important;border-radius:16px!important;gap:3px!important}
+html[data-t13] #v16chips:not(.op43) .sch:is([data-i="4"],[data-i="19"],[data-i="20"],[data-i="5"]):not(.sel){font-size:0!important;min-width:32px;justify-content:center;padding:0 6px!important}
+html[data-t13] #v16chips:not(.op43) .sch[data-i="4"]:not(.sel)::after{content:"①";font-size:15px}
+html[data-t13] #v16chips:not(.op43) .sch[data-i="19"]:not(.sel)::after{content:"②";font-size:15px}
+html[data-t13] #v16chips:not(.op43) .sch[data-i="20"]:not(.sel)::after{content:"③";font-size:15px}
+html[data-t13] #v16chips:not(.op43) .sch[data-i="5"]:not(.sel)::after{content:"④";font-size:15px}
+html[data-t13] #v16chips:not(.op43) .sch:is([data-i="4"],[data-i="19"],[data-i="20"],[data-i="5"]):not(.sel) i{display:none}
+html[data-t13] #v16chips:not(.op43) .sch:not([data-i="1"]):not([data-i="4"]):not([data-i="19"]):not([data-i="20"]):not([data-i="5"]):not(.sel){display:none!important}
+html[data-t13] #v16chips:not(.op43){gap:3px!important;padding-left:6px!important;padding-right:44px!important}
+html[data-t13] #v16chips:not(.op43) .sch{font-size:12px!important;padding:0 7px!important}
+html[data-t13] #v16chips:not(.op43) .sch:is([data-i="4"],[data-i="19"],[data-i="20"],[data-i="5"]):not(.sel){min-width:28px!important;padding:0 3px!important}
+html[data-t13] #v16chips.op43{flex-wrap:wrap!important;overflow:visible!important}
+html[data-t13] #v16hd{position:relative}
+html[data-t13] #v16chips.vchips{padding-right:48px!important}
+html[data-t13] #mb43[hidden]{display:none}
+html[data-t13] #mb43{position:absolute;right:6px;z-index:3;box-shadow:-8px 0 6px #fff;min-width:32px;height:32px;border:1px solid #e4e7ec;border-radius:16px;background:#fff;color:#263f64;font:inherit;font-size:15px;font-weight:800;cursor:pointer;padding:0 8px}
+html[data-t13] .ppx .bs[data-lab43]{display:inline-flex!important;align-items:center;gap:4px!important;margin:0 10px 6px 0!important;width:auto!important;vertical-align:middle}
+html[data-t13] .ppx .bs[data-lab43]::before{content:attr(data-lab43);font-size:12px;color:#595959;margin-right:2px}
+html[data-t13] .ppx .bs[data-lab43] .b{font-size:0!important;width:32px!important;min-width:0!important;height:32px!important;min-height:0!important;padding:0!important;border-radius:8px!important;border:1px solid #e4e7ec!important;background-color:#fff!important;background-position:center!important;background-size:19px!important;background-repeat:no-repeat!important}
+html[data-t13] .ppx .bs[data-lab43] .b[data-pprint]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23263f64' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9V4h10v5'/%3E%3Crect x='4' y='9' width='16' height='8' rx='2'/%3E%3Cpath d='M7 14h10v6H7z'/%3E%3C/svg%3E")!important}
+html[data-t13] .ppx .bs[data-lab43] .b[data-ppdf]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23263f64' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7z'/%3E%3Cpath d='M14 3v4h4M12 11v6M9.5 14.5 12 17l2.5-2.5'/%3E%3C/svg%3E")!important}
+}</style>
+<script id="fix43js">/* [2026-12-20 MAP 채팅 540 · 국존 22:51 · 시안(테스트 학생 646 · 652만)] 「← 오거나이저」를 맨 윗줄의 그림 단추로, 단계 줄은 한 줄(오늘 과제 · ①②③④ · 지금 화면 · 나머지 펴기), 인쇄 단추는 그림 단추로 */
+(function(){if(!/[?&]sid=(646|652)(&|$)/.test(location.search||''))return;
+var ST={1:1,4:1,19:1,20:1,5:1};
+setInterval(function(){try{
+ var info=document.getElementById('v16info'),back=document.querySelector('#v13top button[data-v13=today]');
+ if(info&&back){var g=document.getElementById('og43');
+  if(!g){g=document.createElement('button');g.type='button';g.id='og43';g.title='오거나이저';g.setAttribute('aria-label','오거나이저');g.onclick=function(){var b=document.querySelector('#v13top button[data-v13=today]');if(b)b.click();};info.parentNode.insertBefore(g,info);}
+  var hm=document.getElementById('v13home'),ch=document.getElementById('v16chips');
+  g.hidden=!!(hm&&hm.offsetParent!==null)&&!(ch&&ch.offsetParent!==null);}
+ var c=document.getElementById('v16chips');
+ if(c&&c.querySelector('.sch')){
+  [].forEach.call(c.querySelectorAll('.sch'),function(b){if(b.classList.contains('st43')||b.classList.contains('mn43'))return;var i=+b.getAttribute('data-i'),t=(b.textContent||'').trim();
+   if(ST[i]&&i!==1){b.classList.add('st43');b.setAttribute('data-n43',t.charAt(0));b.title=t;}else if(!ST[i])b.classList.add('mn43');});}
+ if(c&&!document.getElementById('mb43')&&c.querySelector('.sch')){
+  var m=document.createElement('button');m.type='button';m.id='mb43';m.textContent=c.classList.contains('op43')?'접기':'▾';m.setAttribute('aria-label','나머지 화면 보기');
+  m.onclick=function(e){e.stopPropagation();var o=c.classList.toggle('op43');m.textContent=o?'접기':'▾';};c.parentNode.appendChild(m);}
+ var mb=document.getElementById('mb43');if(mb&&c){mb.hidden=(c.offsetParent===null);mb.style.top=(c.offsetTop+6)+'px';}
+ [].forEach.call(document.querySelectorAll('.ppx .bs'),function(bs){if(bs.getAttribute('data-lab43'))return;var p=bs.querySelector('.b[data-pprint]');if(!p)return;
+  [].forEach.call(bs.querySelectorAll('.b'),function(b){var t=(b.textContent||'').trim();b.title=t;b.setAttribute('aria-label',t);});
+  bs.setAttribute('data-lab43',(p.textContent||'').trim().replace(/\s*것?\s*인쇄$/,''));});
+}catch(e){}},400);})();</script>
+<style id="nc44css">/* [2026-12-20 MAP 채팅 540 · 국존 23:45 「수업 없는 날 가장 중요한 것이 무엇이겠나?」 · 23:46 「다시 시안 제시」 · 시안(테스트 학생 646 · 652만, 휴대폰 폭)] 수업 없는 날에는 맨 윗줄에 남은 과제 수를, 그 아래 한 줄에 과제(기한 빠른 순)와 과제 중간 확인 날을 놓는다. 수업 차례 ①②③④는 수업 있는 날에만 그 자리에 나온다. */
+#tk44{display:none}
+@media(max-width:600px){
+html[data-t13][data-nc44] #v16info{background:#263f64!important;color:#fff!important;font-weight:800!important;font-size:12.5px!important;border-radius:9px!important;padding:8px 10px!important;cursor:pointer}
+html[data-t13][data-nc44] #v16chips:not(.op43){display:none!important}
+html[data-t13][data-nc44] #tk44{display:flex;align-items:stretch;gap:5px;padding:6px 48px 6px 8px;border-top:1px solid #e4e7ec;overflow-x:auto;scrollbar-width:none;background:#fff}
+html[data-t13][data-nc44] #tk44.op{display:none}
+html[data-t13] #tk44 button{flex:1 1 0;min-width:0;text-align:left;font:inherit;border:1px solid #e4e7ec;border-radius:10px;background:#fff;padding:5px 9px;cursor:pointer;min-height:44px;color:#1c2b3a}
+html[data-t13] #tk44 button b{display:block;font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-t13] #tk44 button span{display:block;font-size:11.5px;color:#595959;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-t13] #tk44 button:not(.dn){flex:2.2 1 0;border-color:#263f64}
+html[data-t13] #tk44 button.dn{background:#f5f7fb}
+html[data-t13] #tk44 button.dn b{color:#595959;font-weight:600}
+html[data-t13] #tk44 .mid{flex:none;display:flex;flex-direction:column;justify-content:center;font-size:11.5px;color:#595959;background:#fff5e8;border-radius:10px;padding:4px 8px;line-height:1.35}
+html[data-t13] #tk44 .mid b{color:#db7000;font-size:13px}
+}</style>
+<script id="nc44js">(function(){if(!/[?&]sid=(646|652)(&|$)/.test(location.search||''))return;
+var W=['일','월','화','수','목','금','토'];function dl(d){var m=String(d||'').match(/(\d+)-(\d+)-(\d+)/);if(!m)return '';var t=new Date(+m[1],+m[2]-1,+m[3]);return (+m[2])+'/'+(+m[3])+'('+W[t.getDay()]+')';}
+function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function openTask(label){var b=document.querySelector('#hw13 button[data-sub13="wgoal3"]');if(!b)return;b.click();var n=0,t=setInterval(function(){var r=[].filter.call(document.querySelectorAll('#v13cv button[data-wk13="hwgo"]'),function(x){return (x.textContent||'').trim().indexOf(label)===0;})[0];if(r||++n>20){clearInterval(t);if(r)r.click();}},200);}
+var sig='';
+setInterval(function(){try{
+ var info=document.getElementById('v16info'),c=document.getElementById('v16chips'),ag=window.__ag,H=document.documentElement;
+ if(!info||!c)return;
+ var txt=(info.getAttribute('data-o44')||info.textContent||'').trim();
+ var nc=(txt==='수업 없는 날')&&ag&&ag.schedule&&ag.schedule.length;
+ if(!nc){if(H.hasAttribute('data-nc44')){H.removeAttribute('data-nc44');if(info.getAttribute('data-o44')){info.textContent=info.getAttribute('data-o44');info.removeAttribute('data-o44');info.onclick=null;}}return;}
+ var L=ag.schedule.slice().sort(function(a,b){var x=(a.status==='완료')-(b.status==='완료');return x||(String(a.date)<String(b.date)?-1:String(a.date)>String(b.date)?1:0);});
+ var left=L.filter(function(o){return o.status!=='완료';}).length;
+ H.setAttribute('data-nc44','1');
+ var want=left?('남은 과제 '+left+'개 ›'):'이번 주 과제 다 했어요';
+ if(info.textContent!==want){if(!info.getAttribute('data-o44'))info.setAttribute('data-o44',txt);info.textContent=want;}
+ info.onclick=function(){var b=document.querySelector('#hw13 button[data-sub13="wgoal3"]');if(b)b.click();};
+ var g=document.getElementById('tk44');if(!g){g=document.createElement('div');g.id='tk44';c.parentNode.insertBefore(g,c);
+  g.addEventListener('click',function(e){var b=e.target.closest('button[data-l44]');if(b)openTask(b.getAttribute('data-l44'));});}
+ g.className=c.classList.contains('op43')?'op':'';
+ var mid=ag.mid_check||ag.mid||'';
+ var s2=JSON.stringify([L.map(function(o){return [o.label,o.status,o.date];}),mid]);
+ if(s2!==sig){sig=s2;g.innerHTML=L.map(function(o){var d=o.status==='완료';return '<button type="button" class="'+(d?'dn':'')+'" data-l44="'+esc(o.label)+'"><b>'+(d?'✓ ':'')+esc(o.label)+'</b><span>'+esc(o.nature||o.kind||'')+' · '+(d?'끝냈어요':dl(o.date)+'까지')+'</span></button>';}).join('')+(mid?'<div class="mid">과제 중간 확인<b>'+dl(mid)+'</b></div>':'');}
+ var mb=document.getElementById('mb43');if(mb){mb.hidden=false;mb.style.top=((c.classList.contains('op43')?c:g).offsetTop+6)+'px';}
+}catch(e){}},400);})();</script>
 </body>
 
 </html>
