@@ -118,7 +118,7 @@ function back(){if(S.stack.length>1){S.stack.pop();draw();scrollTo(0,0);}}
 function home(){S.stack=[{v:'home'}];draw();scrollTo(0,0);}
 window.addEventListener('popstate',function(){back();});
 function top(title,backLabel){var h='';if(S.stack.length>1)h+='<button class="back" data-a="back">‹ '+esc(backLabel||'')+'</button><span class="ttl">'+esc(title||'')+'</span><button class="home" data-a="home" aria-label="오거나이저" title="오거나이저"></button>';else h+='<span class="logo">국존</span><span class="ttl">'+esc(D.me.name||title||'')+'</span>';$top.innerHTML=h;}
-function prevTitle(){var p=S.stack[S.stack.length-2];if(!p)return '';return p.v==='home'?'오거나이저':p.v==='hw'?'이번 주 과제':p.v==='courses'?'이번 달 강좌':p.v==='essay'?'글쓰기':p.v==='lec'?(p.title||'강좌'):p.v==='trend'?'성적 통계':p.v==='test'?(p.k==='r'?'② 복습 테스트':'③ 심화 테스트와 질문'):'';}
+function prevTitle(){var p=S.stack[S.stack.length-2];if(!p)return '';return p.v==='home'?'오거나이저':p.v==='hw'?'이번 주 과제':p.v==='courses'?'이번 달 강좌':p.v==='essay'?'글쓰기':p.v==='lec'?(p.title||'강좌'):p.v==='trend'?'성적 통계':p.v==='wgoal'?'이번 주 목표':p.v==='wown'?'언제까지 할지 고르기':p.v==='test'?(p.k==='r'?'② 복습 테스트':'③ 심화 테스트와 질문'):'';}
 var V={};
 function draw(){var c=cur();(V[c.v]||V.home)(c);}
 /* ── 처음 불러오기 ── */
@@ -144,7 +144,7 @@ V.home=function(){top('오거나이저');var L=sched(),all=L.length,dn=L.filter(
   var T={month:[['목표와<br>성장','',o('이번 달 목표')+o('공통 커리큘럼','내신 · 수능')+o('개별 커리큘럼','내신 · 수능')+o('자란 것 · 다음 목표')],
       ['공부 ·<br>강좌','',line('courses','내 강좌와 진도',D.courses.length+'개')+o('강좌 찾기')+o('다음에 공부할 것')],
       ['학습<br>통계','',line('trend','성적 통계','')+o('진학 정보')+o('월간 리포트')+o('점수와 출석')]],
-    week:[['목표와<br>성장','',o('이번 주 목표')+line('ext','자기주도 학습 시간 예약하기','네이버 예약','https://m.place.naver.com/place/1935106119/booking')],
+    week:[['목표와<br>성장','',line('wgoal','이번 주 목표','')+line('ext','자기주도 학습 시간 예약하기','네이버 예약','https://m.place.naver.com/place/1935106119/booking')],
       ['공부 ·<br>강좌','이번 주 과제 <b>'+pct+'%</b>',line('hw','내 강좌와 진도','남은 과제 '+(all-dn)+'개 · 끝낸 것 '+dn,'')+line('hw','사진 인증','과제를 한 사진 올리기','photo')+/* [2026-12-21 MAP 채팅 540 · 국존 02:44 「학생 페이지 글쓰기는 공부 강좌 사진 인증 칸을 나눠서 처리하면 좋겠음」] 「사진 인증」 줄 옆에 「글쓰기」 줄을 따로 둔다 */line('essay','글쓰기','원고지 사진 올리기 · 첨삭 확인')],
       ['오답<br>노트','',o('오늘의 문제 5장')+o('오답 통계')],
       ['학습<br>통계','',o('주간 리포트')+o('내 공부 습관')]],
@@ -439,6 +439,68 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-a]')
   else if(a==='mn'){M.n=Math.max(1,Math.min(60,M.n+(+x)));draw();}
   else if(a==='msub')tManSubmit(c);
 });
+/* ── 이번 주 목표 ──
+   [2026-12-21 MAP 채팅 540 · 국존 11:49 「승인 진행」(남은 줄)] 실물 학생 페이지의 「이번 주 목표」 화면을 글자 그대로 옮긴다: 오늘 할 과제 · 과제 중간 확인 날 · 끝낸 과제 · 「이번 주 전체 보기」(요일 줄 · 이번 주 목표 · 언제까지 할지 고르기 · 다른 학원 수업 시간 · 내가 담은 강좌 · 시험 범위 · 수업). 서버 함수는 실물과 같다(gz2_agree_auto · gz2_other_class_my · gz2_other_class_save · gz2_week_review · gz2_my_history · gz2_sheet_context · gz2_agree_stu_due). */
+var WNAT=function(k,st){st=Number(st)||0;return k==='강좌'?(st>=6?'문제풀이':st>=4?'정리':'강의'):({'복습테스트':'문제풀이','모의고사':'문제풀이','문항':'문제풀이','오답 재풀이':'문제풀이','독서':'책읽기','글쓰기':'글쓰기'}[k]||k);},
+  WNC={'강의':['#1E5A8A','#E3EEF7'],'정리':['#7A5A12','#F7EFD9'],'문제풀이':['#A4472F','#FBEAE4'],'책읽기':['#55606b','#EEF0F2'],'글쓰기':['#1F6B3F','#E3F1E8']},
+  WBT={'강의':'공부하기','정리':'공부하기','문제풀이':'문제 풀기','책읽기':'책 열기','글쓰기':'원고지 내기'},WDW='월화수목금토일';
+function wToday(){return String((D.ag&&D.ag.today)||new Date(Date.now()+9*36e5).toISOString().slice(0,10)).slice(0,10);}
+function wDl(d){var x=new Date(String(d).slice(0,10)+'T00:00:00Z');return (x.getUTCMonth()+1)+'/'+x.getUTCDate()+'('+'일월화수목금토'.charAt(x.getUTCDay())+')';}
+V.wgoal=function(c){top('이번 주 목표',prevTitle());var ag=D.ag,td=wToday();
+  var t0=new Date(td+'T00:00:00Z'),mon=new Date(t0.getTime()-((t0.getUTCDay()+6)%7)*864e5),days=[];for(var i=0;i<7;i++)days.push(new Date(mon.getTime()+i*864e5).toISOString().slice(0,10));
+  if(!c.z){if(c.e){$main.innerHTML='<div class="card"><p class="err">'+esc(c.e)+'</p><button class="btn" data-a="wretry">다시 불러오기</button></div>';return;}
+    $main.innerHTML='<div class="card"><h2>이번 주 목표</h2><div class="wait">불러오는 중…</div></div>';
+    if(!S.auto){S.auto=1;rpc('gz2_agree_auto').then(function(r){if(r&&r.ok&&r.checked>0)reloadAgree().then(function(){if(cur()===c)draw();});}).catch(function(){});}
+    var soft=function(f,b){return rpc(f,b).catch(function(){return null;});};
+    Promise.all([soft('gz2_other_class_my'),soft('gz2_week_review'),soft('gz2_my_history',{p_row:'exam'}),soft('gz2_my_history',{p_row:'goal'}),soft('gz2_sheet_context')]).then(function(z){if(z.every(function(x){return x==null;})){c.e='불러오지 못했어요';}else{c.oth=(z[0]&&z[0].ok&&z[0].rows)||[];c.z=z;}if(cur()===c)draw();});return;}
+  var z=c.z,wr=z[1]||{},ex=((z[2]||{}).exams)||[],gl=((z[3]||{}).goals)||[],sx=z[4]||{},sc=(ag&&ag.schedule)||[],its=(ag&&ag.items)||[],ls=wr.lesson||{},cs=D.courses;
+  var S1='font-size:12px;color:var(--muted);line-height:1.5',H3='font-size:13.5px;font-weight:700;margin:0 0 8px',BD='border-top:1px solid var(--line)';
+  var WS=sched(),LF=WS.filter(function(o){return o.status!=='완료';}),DNL=WS.filter(function(o){return o.status==='완료';});
+  var mid=(ag&&ag.mid)||(ag&&ag.due?new Date(new Date(String(ag.due).slice(0,10)+'T00:00:00Z').getTime()-3*864e5).toISOString().slice(0,10):'');
+  function trow(o,first){var it=its.filter(function(q){return q.id===o.item_id||q.label===o.label;})[0]||{},trk=(it.track==='내신'||it.track==='수능')?'<span style="display:inline-block;font-size:12px;font-weight:700;padding:1px 6px;border-radius:6px;margin-right:5px;color:#fff;background:'+(it.track==='내신'?'var(--navy)':'#1E5A8A')+'">'+it.track+'</span>':'',n=o.nature||WNAT(o.kind,o.step),cl=WNC[n]||['#4A5A2A','#EEF2E2'],ok=o.status==='완료',late=!ok&&String(o.date)<td;
+    return '<div style="padding:11px 0;'+BD+'"><div style="display:flex;gap:10px;align-items:center"><div style="flex:1;min-width:0"><div style="font-size:'+(first?'15px;font-weight:700':'13.5px')+';line-height:1.45">'+trk+'<span style="display:inline-block;font-size:12px;font-weight:700;padding:1px 6px;border-radius:6px;margin-right:5px;color:'+cl[0]+';background:'+cl[1]+'">'+esc(n)+'</span>'+esc(o.label||'')+'</div><div style="'+S1+'">'+(first?'<b style="color:var(--navy)">지금 할 차례</b> · ':'')+(Number(o.min)||0)+'분 · <b style="font-weight:700;color:'+(late?'#A33B2A':'var(--text)')+'">'+wDl(o.date)+'까지</b>'+(ok?' · 끝냈어요':late?' · 기한이 지났어요':'')+'</div></div><button class="btn'+(first?' p':'')+'" style="flex:none;min-width:92px;font-size:13.5px" data-a="task" data-x="'+o.day_id+'">'+(ok?'다시 보기':(WBT[n]||'하기'))+'</button></div>'+((S.up&&S.up.day===o.day_id)?upBox(o):'')+'</div>';}
+  var GK=['내신','수능','글쓰기','책읽기'],GM={};LF.forEach(function(o){var n=o.nature||WNAT(o.kind,o.step),g=(n==='글쓰기'||n==='책읽기')?n:((o.track==='내신'||o.track==='수능')?o.track:(n||'자료'));if(!GM[g]){GM[g]=[];if(GK.indexOf(g)<0)GK.push(g);}GM[g].push(o);});
+  var midBox=mid?'<div style="margin-top:6px;padding:9px 10px;border-radius:8px;background:#FFF5E3;font-size:13.5px;line-height:1.5;color:#5a3d06"><b>과제 중간 확인 날 '+wDl(mid)+'</b><br><span style="font-size:12px">이날까지 끝내지 못한 과제는 학원에 나와서 해요.</span></div>':'';
+  var todo='<div class="card"><div style="font-size:15px;font-weight:700;margin:0 0 2px">오늘 할 과제'+(WS.length?' <span style="font-size:12px;font-weight:400;color:var(--muted)">남은 것 '+LF.length+'개 · 끝낸 것 '+DNL.length+'개</span>':'')+'</div>'
+    +(LF.length?'<div style="'+S1+';margin-bottom:4px">진한 단추가 지금 할 것 하나예요. 누르면 바로 열려요.</div>'+GK.filter(function(g){return GM[g];}).map(function(g){return '<div style="margin-top:10px;font-size:13.5px;font-weight:700;color:var(--orange)">'+esc(g)+' <span style="font-weight:400;font-size:12px;color:var(--muted)">'+GM[g].length+'개</span></div>'+GM[g].map(function(o){return trow(o,o===LF[0]);}).join('');}).join('')
+      :'<div style="'+S1+';padding:8px 0">'+(WS.length?'이번 주 과제를 다 끝냈어요.':((ag&&(ag.status==='제안'||ag.status==='조정요청'))?(ag.status==='제안'?'선생님이 이번 주 과제 '+((ag.items||[]).length)+'개를 보냈어요. 오거나이저 맨 위의 「확인하기」를 눌러 「이대로 할게요」나 「조정할게요」를 고르면 여기에 나와요.':'조정을 보냈어요. 선생님이 답하면 과제가 여기에 나와요.'):'선생님과 정한 과제가 아직 없어요.'))+'</div>')
+    +(LF.length?midBox:'')
+    +(DNL.length?'<div style="margin-top:8px;'+BD+';padding-top:6px"><button data-a="wdone" aria-expanded="'+!!c.done+'" style="all:unset;display:block;width:100%;min-height:36px;line-height:36px;font-size:13.5px;font-weight:700;cursor:pointer;color:var(--muted)">'+(c.done?'▾':'▸')+' 끝낸 과제 '+DNL.length+'개</button>'+(c.done?DNL.map(function(o){return trow(o,false);}).join(''):'')+'</div>':'')+'</div>';
+  var h='<div style="font-size:18px;font-weight:700;margin:6px 0 2px">이번 주 목표</div><div style="'+S1+';margin-bottom:10px">'+wDl(days[0])+' ~ '+wDl(days[6])+'</div>'+todo
+    +'<button class="ln" data-a="wmore" aria-expanded="'+!!c.more+'" style="margin-bottom:10px"><span class="t"><b>이번 주 전체 보기</b><small>요일 · 목표 · 계획표 · 다른 학원 시간 · 담은 강좌 · 시험 범위 · 수업</small></span><span class="go">'+(c.more?'▴':'▾')+'</span></button>';
+  if(c.more){
+    var mark={},KC={a:['#1E4D3B','#DDEBE2'],b:['#8A5A00','#FFF1D6'],c:['#555A56','#EEECE6'],d:['#A33B2A','#FBEAE4']};function mk(d,t,k){if(!d)return;d=String(d).slice(0,10);(mark[d]=mark[d]||[]).push([t,k||'b']);}
+    mk(ls.date,'국어 수업','a');mk(ls.next,'국어 수업','a');var hc={};sc.forEach(function(o){var d=String(o.date).slice(0,10);hc[d]=(hc[d]||0)+1;});Object.keys(hc).forEach(function(d){mk(d,'과제 '+hc[d],'b');});(c.oth||[]).forEach(function(o){mk(days[o.d-1],o.subj+' '+o.st,'c');});ex.forEach(function(e){mk(e.date||e.exam_date,'시험','d');});
+    h+='<div style="margin-bottom:10px"><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px">'+days.map(function(d){var x=new Date(d+'T00:00:00Z'),m=mark[d]||[],on=d===td;return '<div style="border:1px solid '+(on?'var(--navy)':'var(--line)')+';border-radius:8px;padding:5px 2px;text-align:center;background:'+(on?'var(--accent)':'var(--surface)')+';min-height:58px;min-width:0"><div style="font-size:12px;font-weight:700;color:'+(on?'var(--navy)':'var(--text)')+'">'+'일월화수목금토'.charAt(x.getUTCDay())+'</div><div style="font-size:12px;color:var(--muted)">'+x.getUTCDate()+'</div>'+m.map(function(t){var k=KC[t[1]];return '<div style="font-size:12px;font-weight:700;line-height:1.3;margin:2px 2px 0;padding:1px 0;border-radius:4px;overflow-wrap:anywhere;color:'+k[0]+';background:'+k[1]+'">'+esc(t[0])+'</div>';}).join('')+'</div>';}).join('')+'</div><div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:12px;color:var(--muted)">'+[['a','국어 학원 시간'],['b','국어 공부 시간'],['c','다른 과목 학원']].map(function(x){return '<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:'+KC[x[0]][1]+';border:1px solid '+KC[x[0]][0]+'"></i>'+x[1]+'</span>';}).join('')+'</div></div>';
+    var open=gl.filter(function(g){return g.status==='open';})[0],how=String((ag&&ag.how)||'').trim();
+    h+='<div class="card"><div style="'+H3+'">이번 주 목표</div>'+(how?'<div style="font-size:13.5px;line-height:1.5">'+esc(how)+'</div><div style="'+S1+'">선생님이 이번 주 과제를 보내며 적은 공부 방법이에요'+((ag&&ag.due)?' · '+wDl(ag.due)+'까지':'')+'</div>':'<div style="'+S1+'">'+((ag&&sc.length)?'선생님이 이번 주 공부 방법을 따로 적지 않았어요. 아래 과제를 기한까지 해요.':'선생님이 이번 주 과제를 보내면 여기에 나와요.')+'</div>')+(open?'<div style="'+S1+';margin-top:8px">이번 달 목표: '+esc(open.label||'')+'</div>':'')
+      +[['이번 주 계획표','종이 한 장 · 목표와 시험 일정이 미리 찍혀요'],['오늘 계획표','종이 한 장 · 목표와 시험 일정이 미리 찍혀요'],['못 한 날','이유를 고르고 보내면 선생님 할 일에 올라가요']].map(function(x){return '<button class="ln" style="margin-top:6px" data-a="old" data-x="'+x[0]+'"><span class="t"><b>'+x[0]+'</b><small>'+x[1]+'</small></span><span class="go">›</span></button>';}).join('')+'</div>';
+    var own=ag&&ag.stu_due?String(ag.stu_due).slice(0,10):'';
+    if(LF.length&&sc.length)h+='<div class="card"><button class="ln" data-a="wown"><span class="t"><b>'+(own?'내가 정한 날 '+wDl(own):'언제까지 할지 고르기')+'</b></span><span class="go">›</span></button></div>';
+    var E0=(c.othE!=null&&c.oth)?c.oth[c.othE]:null,ot=(c.oth||[]).slice().sort(function(x,y){return x.d-y.d||(x.st<y.st?-1:1);}),I='min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13.5px;background:var(--surface);color:var(--text)';
+    h+='<div class="card"><div style="'+H3+'">다른 학원 수업 시간 <span style="color:var(--orange)">'+ot.length+'개</span></div>'+(ot.length?ot.map(function(o){var ix=c.oth.indexOf(o);return '<div style="display:flex;gap:8px;align-items:center;padding:7px 0;'+BD+'"><span style="flex:none;font-size:12px;color:var(--muted);width:52px">'+WDW.charAt(o.d-1)+'요일</span><span style="flex:1;font-size:13.5px">'+esc(o.subj)+'<span style="'+S1+'"> · '+esc(o.st)+' ~ '+esc(o.en)+'</span></span><button data-a="wothed" data-x="'+ix+'" style="flex:none;min-height:44px;padding:0 8px;border:0;background:none;font:inherit;font-size:12px;font-weight:700;color:var(--navy);cursor:pointer">고치기</button><button data-a="wothdel" data-x="'+ix+'" style="flex:none;min-height:44px;padding:0 8px;border:0;background:none;font:inherit;font-size:12px;color:#A33B2A;cursor:pointer">빼기</button></div>';}).join(''):'<div style="'+S1+'">영어 · 수학 · 과학처럼 다른 학원에 가는 요일과 시간을 적어 두면, 과제 할 날을 고를 때 겹치지 않게 볼 수 있어요.</div>')
+      +'<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px">'+(E0?'<div style="width:100%;font-size:12px;font-weight:700;color:var(--navy)">'+WDW.charAt(E0.d-1)+'요일 '+esc(E0.subj)+' 시간을 고치는 중이에요</div>':'')+'<select id="wos" aria-label="과목" style="'+I+'">'+['영어','수학','과학','그 밖'].map(function(x){return '<option'+(E0&&E0.subj===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select><select id="wod" aria-label="요일" style="'+I+'">'+WDW.split('').map(function(ch,i){return '<option value="'+(i+1)+'"'+(E0&&E0.d===i+1?' selected':'')+'>'+ch+'요일</option>';}).join('')+'</select><input type="time" id="wo1" aria-label="시작 시간" value="'+(E0?E0.st:'18:00')+'" style="'+I+'"><span style="'+S1+'">~</span><input type="time" id="wo2" aria-label="끝나는 시간" value="'+(E0?E0.en:'20:00')+'" style="'+I+'"><button data-a="wothadd" style="'+I+';font-weight:700;cursor:pointer">'+(E0?'고쳐 넣기':'넣기')+'</button>'+(E0?'<button data-a="wothno" style="'+I+';cursor:pointer">그만두기</button>':'')+'</div>'+(c.othM?'<div style="font-size:12px;color:#A33B2A;margin-top:6px">'+esc(c.othM)+'</div>':'')+'</div>';
+    h+='<div class="card"><div style="'+H3+'">내가 담은 강좌 <span style="color:var(--orange)">'+cs.length+'개</span></div>'+(cs.length?cs.map(function(k){var dn=Number(D.prog[String(k.id)]||0),op=Number(D.open[String(k.id)]||0);return '<button data-a="lec" data-x="'+k.id+'" style="display:flex;width:100%;gap:8px;align-items:center;min-height:44px;padding:7px 0;border:0;'+BD+';background:none;font:inherit;text-align:left;cursor:pointer;color:inherit"><span class="tag">'+esc(k.group||'')+'</span><span style="flex:1;min-width:0;font-size:13.5px;line-height:1.45">'+esc(cTitle(k))+'<span style="display:block;'+S1+'">'+esc(k.path||'')+(op?' · 끝낸 단계 '+dn+' / '+op:'')+'</span></span><span style="flex:none;color:var(--orange);font-size:15px">›</span></button>';}).join(''):'<div style="'+S1+'">담은 강좌가 아직 없어요.</div>')+'</div>';
+    var ex2=ex.filter(function(e){return !e.past;}).sort(function(x,y){return String(x.date)<String(y.date)?-1:1;}),sw=(sx&&sx.works)||[];
+    h+='<div class="card"><div style="'+H3+'">시험 범위</div>'+(ex2.length?ex2.map(function(e){return '<div style="padding:7px 0;'+BD+';font-size:13.5px;line-height:1.45">'+esc(e.name||'')+'<span style="'+S1+'"> · '+wDl(e.date)+'</span>'+(e.scope?'<div style="'+S1+'">'+esc(e.scope)+'</div>':'<div style="'+S1+'">범위가 아직 적히지 않았어요.</div>')+'</div>';}).join(''):'<div style="'+S1+'">다가오는 시험이 아직 없어요.</div>')+(sw.length?'<div style="padding:7px 0 0;'+BD+';margin-top:2px"><div style="'+S1+'">'+esc(sx.exam||'다음 시험')+'에 들어가는 작품 '+sw.length+'개</div>'+sw.map(function(w){return '<div style="font-size:13.5px;line-height:1.5">'+esc(w.title||'')+(w.area?'<span style="'+S1+'"> · '+esc(w.area)+'</span>':'')+'</div>';}).join('')+'</div>':'')+'</div>';
+    h+='<div class="card"><div style="'+H3+'">수업</div><div style="font-size:13.5px;line-height:1.5">'+(ls.next?'다음 수업 '+wDl(ls.next):'')+(!ls.next&&!ls.date?'수업 기록이 아직 없어요.':'')+'</div>'+(ls.date?'<div style="padding:7px 0;'+BD+';font-size:13.5px;line-height:1.5">지난 수업 '+wDl(ls.date)+(ls.hw_status?' · 과제 '+esc(ls.hw_status):'')+'</div>':'')+'<button class="ln" style="margin-top:6px" data-a="old" data-x="오늘 수업 정리"><span class="t"><b>오늘 수업 정리 쓰기</b></span><span class="go">›</span></button></div>';
+  }
+  $main.innerHTML=h;};
+V.wown=function(c){top('언제까지 할지 고르기',prevTitle());var td=wToday(),L=[];for(var i=0;i<3;i++)L.push(new Date(new Date(td+'T00:00:00Z').getTime()+i*864e5).toISOString().slice(0,10));
+  $main.innerHTML='<div class="card"><h2>언제까지 할지 고르기</h2><div class="sub" style="margin-bottom:10px">남은 과제를 끝낼 날을 골라요. 한 주에 한 번만 고를 수 있어요.<br>고른 날 다음 날까지 안 올리면 나와 부모님에게 알림이 가고, 과제 관리 시간에 학원에 나와서 해요.</div>'+L.map(function(d,i){return '<button class="ln" style="margin-bottom:6px" data-a="wowngo" data-x="'+d+'"'+(c.busy?' disabled':'')+'><span class="t"><b>'+wDl(d)+(i===0?' · 오늘':'')+'까지 할게요</b></span><span class="go">고르기 ›</span></button>';}).join('')+'<div style="font-size:12px;color:var(--orange);margin-top:8px">'+esc(c.msg||'')+'</div></div>';};
+document.addEventListener('click',function(e){var b=e.target.closest('[data-a]'),c=cur();if(!b||(c.v!=='wgoal'&&c.v!=='wown'))return;var a=b.getAttribute('data-a'),x=b.getAttribute('data-x');
+  if(a==='wmore'){c.more=!c.more;draw();}
+  else if(a==='wdone'){c.done=!c.done;draw();}
+  else if(a==='wretry'){c.e=null;c.z=null;draw();}
+  else if(a==='wown')go({v:'wown'});
+  else if(a==='wowngo'){c.busy=1;c.msg='';draw();rpc('gz2_agree_stu_due',{p_date:x}).then(function(r){c.busy=0;if(r&&r.ok){if(D.ag)D.ag.stu_due=x;c.msg='저장했어요. 이번 과제는 '+x.slice(5).replace('-','/')+'까지 하기로 했어요.';}else{if(r&&r.stu_due&&D.ag)D.ag.stu_due=String(r.stu_due).slice(0,10);c.msg=(r&&r.reason)||'저장하지 못했어요. 다시 눌러 주세요.';}if(cur()===c)draw();}).catch(function(){c.busy=0;c.msg='저장하지 못했어요. 다시 눌러 주세요.';if(cur()===c)draw();});}
+  else if(a==='wothed'){c.othE=+x;draw();}
+  else if(a==='wothno'){c.othE=null;draw();}
+  else if(a==='wothdel'){var dv=(c.oth||[])[+x];if(dv&&dv.id){b.disabled=true;rpc('gz2_other_class_save',{p_op:'del',p:{id:dv.id}}).then(function(r){if(r&&r.ok)c.oth=r.rows||[];c.othE=null;if(cur()===c)draw();}).catch(function(){if(cur()===c)draw();});}}
+  else if(a==='wothadd'){var g=function(i){return (document.getElementById(i)||{}).value||'';};if(!(g('wo1')&&g('wo2')&&g('wo1')<g('wo2'))){c.othM='끝나는 시간이 시작 시간보다 뒤여야 해요.';draw();return;}
+    var e0=(c.othE!=null&&c.oth)?c.oth[c.othE]:null,nv={subj:g('wos'),d:+g('wod'),st:g('wo1'),en:g('wo2')};if(e0&&e0.id)nv.id=e0.id;b.disabled=true;
+    rpc('gz2_other_class_save',{p_op:(e0&&e0.id)?'set':'add',p:nv}).then(function(r){if(r&&r.ok){c.oth=r.rows||[];c.othE=null;c.othM='';}else c.othM=(r&&r.reason)||'저장하지 못했어요. 다시 눌러 주세요.';if(cur()===c)draw();}).catch(function(){c.othM='저장하지 못했어요. 다시 눌러 주세요.';if(cur()===c)draw();});}
+});
 /* ── 성적 통계 ──
    [2026-12-21 MAP 채팅 540 · 국존 03:50 「승인 진행」(권고 「성적 통계 진행」)] 실물 학생 페이지의 「성적 통계」 화면(「내 국어 여정」 그림과 학기별 점수표)을 옮긴다. 아래 jyLevel부터 jyDetail까지는 실물의 코드를 글자 그대로 가져온 것이고, 서버에 묻는 줄(jyLoad)과 그림 상자를 찾는 이름 한 곳만 이 페이지에 맞췄다. 서버 함수는 실물과 같은 gz2_gpath_journey다. */
 (function(){var $=function(i){return document.getElementById(i);};var JY={d:null,sel:null};
@@ -554,6 +616,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-a]')
   else if(a==='hw'){S.up=null;go({v:'hw',photo:x==='photo'});}
   else if(a==='courses')go({v:'courses'});
   else if(a==='trend')go({v:'trend'});
+  else if(a==='wgoal')go({v:'wgoal'});
   else if(a==='test')go({v:'test',k:x});
   else if(a==='essay'){S.up=null;S.eu=null;D.essays=null;go({v:'essay'});}
   else if(a==='essreload'){D.essays=null;D.essErr='';draw();}
@@ -565,6 +628,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-a]')
     if(o.kind==='강좌'&&o.ref_id){var hw=hwSteps(o),cc2=D.courses.filter(function(q){return q.id===o.ref_id;})[0]||{};
       go({v:'lec',id:o.ref_id,title:o.label||cTitle(cc2),path:cc2.path||'',hw:hw});return;}
     if(o.link){window.open(o.link,'_blank','noopener');return;}
+    if(o.kind==='복습테스트'||o.kind==='문항'||o.kind==='모의고사'){go({v:'test',k:'r'});return;}
     openUp(o);}
   else if(a==='send')send();
   else if(a==='step')go({v:'step',lec:c,n:+x,part:0});
