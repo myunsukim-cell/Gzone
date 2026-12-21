@@ -92,6 +92,7 @@ video{width:100%;background:#000;border-radius:10px;display:block}
 #trend .jy-wk .s{font-weight:700;color:#1F5C40;background:#E3F1EA}
 #trend .jy-wk .z{font-size:10.5px;color:#8A2F23;border:1px dashed #C9A9A2;background:#fff}
 #trend .jy-wk .t{font-weight:800;color:#fff;background:#1E7A5A}
+.mini{font-size:12.5px;color:var(--muted);line-height:1.5}
 textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px;resize:vertical}
 </style></head><body>
 <div id="top"></div><div id="main"><div class="wait">불러오는 중…</div></div>
@@ -118,7 +119,7 @@ function back(){if(S.stack.length>1){S.stack.pop();draw();scrollTo(0,0);}}
 function home(){S.stack=[{v:'home'}];draw();scrollTo(0,0);}
 window.addEventListener('popstate',function(){back();});
 function top(title,backLabel){var h='';if(S.stack.length>1)h+='<button class="back" data-a="back">‹ '+esc(backLabel||'')+'</button><span class="ttl">'+esc(title||'')+'</span><button class="home" data-a="home" aria-label="오거나이저" title="오거나이저"></button>';else h+='<span class="logo">국존</span><span class="ttl">'+esc(D.me.name||title||'')+'</span>';$top.innerHTML=h;}
-function prevTitle(){var p=S.stack[S.stack.length-2];if(!p)return '';return p.v==='home'?'오거나이저':p.v==='hw'?'이번 주 과제':p.v==='courses'?'이번 달 강좌':p.v==='essay'?'글쓰기':p.v==='lec'?(p.title||'강좌'):p.v==='trend'?'성적 통계':p.v==='rec'?'최근 수업 기록':p.v==='rpts'?'주간 리포트':p.v==='wgoal'?'이번 주 목표':p.v==='wown'?'언제까지 할지 고르기':p.v==='test'?(p.k==='r'?'② 복습 테스트':'③ 심화 테스트와 질문'):'';}
+function prevTitle(){var p=S.stack[S.stack.length-2];if(!p)return '';return p.v==='home'?'오거나이저':p.v==='hw'?'이번 주 과제':p.v==='courses'?'이번 달 강좌':p.v==='essay'?'글쓰기':p.v==='lec'?(p.title||'강좌'):p.v==='trend'?'성적 통계':p.v==='att'?'점수와 출석':p.v==='habit'?'내 공부 습관':p.v==='tnote'?'선생님이 남긴 것':p.v==='mrep'?'월간 리포트':p.v==='msum'?'요약':p.v==='rec'?'최근 수업 기록':p.v==='rpts'?'주간 리포트':p.v==='wgoal'?'이번 주 목표':p.v==='wown'?'언제까지 할지 고르기':p.v==='test'?(p.k==='r'?'② 복습 테스트':'③ 심화 테스트와 질문'):'';}
 var V={};
 function draw(){var c=cur();(V[c.v]||V.home)(c);}
 /* ── 처음 불러오기 ── */
@@ -143,13 +144,13 @@ V.home=function(){top('오거나이저');var L=sched(),all=L.length,dn=L.filter(
   var o=function(t,sm){return line('old',t,sm||'',t);};
   var T={month:[['목표와<br>성장','',o('이번 달 목표')+o('공통 커리큘럼','내신 · 수능')+o('개별 커리큘럼','내신 · 수능')+o('자란 것 · 다음 목표')],
       ['공부 ·<br>강좌','',line('courses','내 강좌와 진도',D.courses.length+'개')+o('강좌 찾기')+o('다음에 공부할 것')],
-      ['학습<br>통계','',line('trend','성적 통계','')+o('진학 정보')+o('월간 리포트')+o('점수와 출석')]],
+      ['학습<br>통계','',line('trend','성적 통계','')+o('진학 정보')+line('mrep','월간 리포트','')+line('att','점수와 출석','')]],
     week:[['목표와<br>성장','',line('wgoal','이번 주 목표','')+line('ext','자기주도 학습 시간 예약하기','네이버 예약','https://m.place.naver.com/place/1935106119/booking')],
       ['공부 ·<br>강좌','이번 주 과제 <b>'+pct+'%</b>',line('hw','내 강좌와 진도','남은 과제 '+(all-dn)+'개 · 끝낸 것 '+dn,'')+line('hw','사진 인증','과제를 한 사진 올리기','photo')+/* [2026-12-21 MAP 채팅 540 · 국존 02:44 「학생 페이지 글쓰기는 공부 강좌 사진 인증 칸을 나눠서 처리하면 좋겠음」] 「사진 인증」 줄 옆에 「글쓰기」 줄을 따로 둔다 */line('essay','글쓰기','원고지 사진 올리기 · 첨삭 확인')],
       ['오답<br>노트','',o('오늘의 문제 5장')+o('오답 통계')],
-      ['학습<br>통계','',line('rpts','주간 리포트','')+o('내 공부 습관')]],
+      ['학습<br>통계','',line('rpts','주간 리포트','')+line('habit','내 공부 습관','')]],
     class:[['목표와<br>성장','',o('오늘 수업 목표','→ 출결 메시지')+o('오늘 수업 정리','→ 하원 메시지')+o('선생님과 정하는 중')],
-      ['공부 ·<br>강좌','오늘 빈틈 보완',line('rec','최근 수업 기록','')+line('test','② 복습 테스트','','r')+line('test','③ 심화 테스트와 질문','','d')+o('선생님이 남긴 것')],
+      ['공부 ·<br>강좌','오늘 빈틈 보완',line('rec','최근 수업 기록','')+line('test','② 복습 테스트','','r')+line('test','③ 심화 테스트와 질문','','d')+line('tnote','선생님이 남긴 것','')],
       ['오답<br>노트','',o('오늘 오답 노트')],
       ['학습<br>통계','',o('시험 뒤 진단')]]};
   T[S.per].forEach(function(r){h+=row(r[0],(r[1]?'<div class="cap">'+r[1]+'</div>':'')+r[2]);});
@@ -615,6 +616,148 @@ V.trend=function(c){top('성적 통계',prevTitle());
 document.addEventListener('click',function(e){var b=e.target.closest('[data-jy]');if(!b||cur().v!=='trend')return;JY.sel=+b.getAttribute('data-jy');jyPaint();});
 window.addEventListener('resize',function(){if(JY.d&&cur().v==='trend'&&$('jyBox'))jyPaint();});
 })();
+/* ── 선생님이 남긴 것 · 점수와 출석 · 내 공부 습관 · 월간 리포트 ──
+   [2026-12-21 MAP 채팅 540 · 국존 15:10 「선생님이 남긴 것 나누기 진행」] 실물 학생 페이지에서 「선생님이 남긴 것」 한 장에 이어져 있던 묶음을 오거나이저의 줄대로 나눈다: 「점수와 출석」 · 「내 공부 습관」(약점 지도 · 도전 · 공부법 · 영역별 기록 · 배지) · 「선생님이 남긴 것」(최근 주 한 줄 요약) · 「월간 리포트」 안의 「○월 요약」. 아래 Promise.all부터 묶음을 만드는 줄까지는 실물의 「내 기록」 코드를 글자 그대로 가져온 것이고(서버에 보내는 조회 글도 그대로다. 등록된 조회 꼴만 받는 gz2_student_read가 읽는다), 고친 곳은 넷이다: 묶음 네 개를 따로 담음 · 작은 글자(9.5~11.5픽셀)를 12.5픽셀로 · 「다음 일정」 줄을 뺌(새 페이지에 다음 수업 자료가 아직 없다) · 검은 테두리를 남색으로. */
+(function(){var BOOK=null,WAIT=null;
+var GZ_TERM={'범주 섞음':['종류 헷갈림'],'핵심어 바꿈':['핵심 낱말 바꿔치기'],'단어 바꿈':['낱말 바꿔치기'],'순서 바꿈':['순서 뒤바꿈'],
+ '범위 과장':['선지가 지문보다 크게 말함','크게 말함'],'처방':['다음엔 이렇게'],'미극복':['아직'],'극복':['잡음'],'확인보완 시간':['수업'],'본수업':['수업'],
+ /* [2026-10-22 국존 00:56 승인] 시험 범위 탭 「시험까지 남은 공부」 — 점검표 B1·B4. DB 값(gz_student_plan_card)은 그대로, 학생 화면 표시만 */
+ '최난도 단원 1차 진도 완주':['가장 어려운 단원부터 한 번 끝까지'],'2차 심화 + 문제 풀이 연습 + 나머지 단원 진도':['어려운 단원 한 번 더 · 문제 풀기 · 남은 단원 끝내기'],'전체 모의고사 + 틀린 문항 영역별 재분류':['실전처럼 풀어 보기 · 틀린 문제는 종류별로 모으기'],
+ '1구간 최난도 진도 완주':['1단계 학습진도'],'2구간 심화·문제풀이':['2단계 문제연습'],'3구간 총정리·실전':['3단계 실전·오답 보강'],'내신 직전':['시험 바로 앞'],'학교 진도 맞춤':['학교 진도에 맞춰'],
+ '시험일 미확정':['시험 날짜는 예상이에요 (학교 발표 전)'],'시험범위 미등록':['시험 범위는 예상이에요 (학교 발표 전)'],'학교 출제분포 없음 — 전국 통계 대체':['우리 학교 기출 자료가 없어서 전국 모의고사 자료로 보여 줘요'],'개인 진단 미실시':['진단 시험을 아직 안 봤어요'],'진도계획표 미발행':['선생님 진도 계획표가 아직 없어요']};
+var gzTerm=function(s,narrow){s=String(s==null?'':s).trim();var t=GZ_TERM[s];return t?((narrow&&t[1])?t[1]:t[0]):s;};
+function q(sql){return rpc('gz2_student_read',{p_sql:sql});}
+function sid(){return SK.p_sid;}
+var PID=0;function GZP(){return PID;}
+function bookLoad(){if(WAIT)return WAIT;
+  WAIT=q("select gz_student_focus("+sid()+") j").then(function(r){PID=Number((((r||[])[0]||{}).j||{}).plan_id||0);}).catch(function(){}).then(function(){
+  var C='border:1px solid var(--line);border-radius:11px;background:var(--surface);padding:12px 14px;margin-bottom:10px';
+  var CAP='font-size:13px;font-weight:800;color:var(--orange);margin-bottom:6px';
+  var mon=(new Date()).getMonth()+1;
+  return Promise.all([
+    q("select count(*) filter (where kind='세션' and step_range like 'lc%') un, coalesce(sum(session_total) filter (where kind='퀴즈'),0) qt, coalesce(sum(session_no) filter (where kind='퀴즈'),0) qc from study_plan_day where plan_id="+GZP()+" and status='완료' and date_trunc('month',plan_date)=date_trunc('month',current_date)"),
+    q("select a.status, (cl.session_type='REG') is_reg, count(*) n from attendance_logs a left join coaching_logs cl on cl.student_id=a.student_id and cl.log_date=a.att_date where a.student_id="+sid()+" group by 1,2"),
+    q("select acl_kr, count(*) n, sum(case when is_overcome then 1 else 0 end) ov from v_wrong_note where student_id="+sid()+" group by acl_kr order by 2 desc limit 5"),
+    q("select coalesce(sum(case when is_overcome then 1 else 0 end),0) ov from v_wrong_note where student_id="+sid()),
+    q("select clinic from v_wrong_note where student_id="+sid()+" and not is_overcome order by frog_id limit 1"),
+    q("select to_char(coalesce(test_date,'2026-01-01'),'MM/DD') d, test_code, total_score from v_student_entrance_summary where student_id="+sid()+" and total_score is not null order by test_date desc limit 3"),
+    q("select to_char(coalesce(er.exam_date, er.created_at::date),'MM/DD') d, coalesce(et.name,'지필평가') nm, er.raw_score from exam_results er left join exam_types et on et.id=er.exam_type_id where er.student_id="+sid()+" and er.raw_score is not null order by er.id desc limit 3"),
+    q("select to_char(date_trunc('week',log_date),'MM/DD') wk, max(log_date) mx, string_agg(distinct coalesce(hw_status,'—'),'·') hw, count(*) ses, bool_or(coalesce(teacher_memo,'')<>'') memo from coaching_logs where student_id="+sid()+" group by 1 order by 1 desc limit 5"),
+    q("select to_char(date_trunc('week',plan_date),'MM/DD') wk, count(*) filter (where kind='세션' and step_range like 'lc%') un, coalesce(sum(session_total) filter (where kind='퀴즈'),0) qt, count(*) filter (where kind='점검') chk from study_plan_day where plan_id="+GZP()+" and status='완료' group by 1 order by 1 desc limit 5"),
+    q("select to_char(date_trunc('week',created_at),'MM/DD') wk, string_agg(report_type,'·') rp from student_reports where student_id="+sid()+" and status='발송' group by 1"),
+    q("select count(*) n from study_plan_day where plan_id="+GZP()+" and kind='점검' and plan_date >= date_trunc('week', current_date)::date"),
+    q("select coalesce(max(c),0) mx, to_char(max(d) filter (where c=(select max(cnt) from (select count(*) cnt from study_plan_day where plan_id="+GZP()+" and kind='세션' and step_range like 'lc%' and status='완료' group by plan_date) t)),'MM/DD') md, coalesce(sum(c),0) tot from (select plan_date d, count(*) c from study_plan_day where plan_id="+GZP()+" and kind='세션' and step_range like 'lc%' and status='완료' group by plan_date) x"),
+    q("select count(*) filter (where session_no=session_total and session_total>0) perfect from study_plan_day where kind='퀴즈'")
+  ]).then(function(R){
+    var m=(R[0]||[])[0]||{}, atr=R[1]||[], wmap=R[2]||[], ov=Number(((R[3]||[])[0]||{}).ov||0), clinic=((R[4]||[])[0]||{}).clinic||'',
+        ked=R[5]||[], ers=R[6]||[], wkC=R[7]||[], wkS=R[8]||[], wkR=R[9]||[], wkchk=Number(((R[10]||[])[0]||{}).n||0), hi=(R[11]||[])[0]||{}, perf=Number(((R[12]||[])[0]||{}).perfect||0);
+    var qt=Number(m.qt||0), qc=Number(m.qc||0);
+    var att={reg:0, hw:0, abs:0, sup:0};
+    atr.forEach(function(a){var n=Number(a.n);
+      if(a.status==='출'){ if(a.is_reg)att.reg+=n; else att.hw+=n; }
+      else if(a.status==='결')att.abs+=n; else if(a.status==='보충')att.sup+=n;});
+    var wrongRate=qt>0?Math.round(100*(1-qc/qt)):null;
+    var P={};
+    /* 0 이번 달 나 */
+    P.sum='<div style="'+C+';border:2px solid var(--navy)"><div style="'+CAP+'">'+mon+'월 요약</div>'
+      +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">'
+      +[[m.un||0,'공부한 단원'],[qt,'푼 문제'],[(att.reg+att.hw)+'회','출석'],[ov,'잡은 것']].map(function(x){return '<b style="border:1px solid #ded7c3;border-radius:9px;background:#fff;text-align:center;padding:8px 2px;font-size:12.5px;color:#98a49e;font-weight:400"><s style="text-decoration:none;display:block;font-family:\'Noto Serif KR\',serif;font-size:19px;font-weight:900;color:#12211a">'+x[0]+'</s>'+x[1]+'</b>';}).join('')
+      +'</div>'
+      +'<div class="mini" style="margin-top:5px">잡은 것은 틀렸던 종류 문제를 다시 5번 맞히면 1개예요</div>'
+      +(wrongRate!==null?('<div style="font-size:12.5px;margin-top:4px">전체 오답률 <b>'+wrongRate+'%</b> <span class="mini">(푼 '+qt+'문제 기준)</span></div>'):'<div class="mini" style="margin-top:2px">오답률은 퀴즈를 풀기 시작하면 여기에 떠요</div>')
+      +'<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">'
+      +'<span style="background:#fdf9ee;border:1px solid #e8d9a8;border-radius:15px;padding:4px 11px;font-size:12.5px">📚 교안 <b>'+(hi.tot||0)+'단원</b></span>'
+      +'<span style="background:#fdf9ee;border:1px solid #e8d9a8;border-radius:15px;padding:4px 11px;font-size:12.5px">🏅 하루 최다 <b>'+(hi.mx||0)+'단원</b></span>'
+      +'</div>'
+      +'</div>';
+    /* 2 내 공부 모습 */
+    var maxn=Math.max.apply(null,wmap.map(function(x){return Number(x.n)}).concat([1]));
+    var rows=wmap.map(function(x){var w=Math.round(Number(x.n)/maxn*100); var ow=Math.round(Number(x.ov)/maxn*100);
+      return '<div style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin:5px 0"><em style="width:70px;font-style:normal;text-align:right;color:#4a5550;flex:none">'+x.acl_kr+'</em>'
+        +'<div style="flex:1;height:13px;background:#f2efe6;border-radius:7px;position:relative"><div style="position:absolute;left:0;top:0;bottom:0;width:'+w+'%;background:#a33;border-radius:7px"></div>'
+        +(ow?'<div style="position:absolute;left:0;top:0;bottom:0;width:'+ow+'%;background:#2c6e49;border-radius:7px"></div>':'')+'</div><span>'+x.n+'</span></div>';}).join('');
+    P.hab='<div style="'+C+'"><div style="'+CAP+'">내 공부 습관</div>'
+      +'<div style="font-size:12.5px;font-weight:800">내 약점 지도 <span class="mini" style="font-weight:400">막대=틀린 수 · 초록=잡음</span></div>'+rows
+      +((wmap[0])?('<div style="background:#fff6ee;border:1.5px solid #d4884a;border-radius:9px;padding:7px 10px;margin-top:7px;display:flex;gap:8px;align-items:center;font-size:12.5px">'
+        +'<span style="font-size:15px">🔥</span><b>도전 — '+gzTerm(wmap[0].acl_kr,1)+' 잡기</b>'
+        +'<span style="color:#7a5a3a;font-size:12.5px">5번 맞히면 배지</span>'
+        +'<span style="margin-left:auto;font-size:12px;letter-spacing:2px">'+('●'.repeat(Number(wmap[0].ov)||0))+('○'.repeat(5-(Number(wmap[0].ov)||0)))+' <b style="font-size:12.5px">'+wmap[0].ov+'/5</b></span></div>'):'')
+      +(clinic?('<div style="font-size:12.5px;background:#fffef8;border:1px solid #eee3c9;border-radius:7px;padding:6px 9px;margin-top:5px">💊 나에게 필요한 공부법 — '+clinic.slice(0,64)+'</div>'):'')
+      +'<div id="gzAreaChips"></div>'  /* [seq 339] 고정 글자(문학✓·문법✓·독서·화작 아직) 제거 → gz2_student_areas 실기록 */
+      +'<div style="display:flex;gap:10px;align-items:center;margin-top:9px"><span style="font-size:12.5px;font-weight:800">공부법 지킴(이번 주)</span>'
+      +'<div style="flex:1;height:10px;background:#f2efe6;border-radius:6px;position:relative"><div style="position:absolute;left:0;top:0;bottom:0;width:'+Math.min(wkchk*20,100)+'%;background:#2c6e49;border-radius:6px"></div></div><b style="font-size:12px">'+wkchk+'회</b></div>'
+      +'<div style="display:flex;gap:5px;align-items:center;margin-top:8px;flex-wrap:wrap"><span style="font-size:12.5px;color:#98a49e;font-weight:800;margin-right:2px">배지</span>'
+      +[[Number(hi.tot)>=1,'첫 단원','📖'],[Number(hi.tot)>=10,'10단원','🏆'],[perf>=1,'퀴즈 만점','💯'],[ov>=1,'첫 잡음','⚔️']].map(function(bg){
+        return bg[0]?('<span style="display:inline-flex;align-items:center;gap:4px;background:linear-gradient(145deg,#f6e3a4,#e6c05a);border-radius:13px;padding:3px 10px;font-size:12.5px;font-weight:800;color:#6d4d00">'+bg[2]+' '+bg[1]+'</span>')
+        :('<span style="display:inline-flex;align-items:center;gap:4px;background:#f0ede4;border:1px dashed #c4bda8;border-radius:13px;padding:3px 10px;font-size:12.5px;color:#a8a190">🔒 '+bg[1]+'</span>');}).join('')
+      +'</div></div>';
+    /* 3 점수와 출석 */
+    var tl='';
+    ked.forEach(function(k){ tl+='<tr><td><b>'+k.d+'</b></td><td>월례평가 '+k.test_code+'</td><td style="text-align:right"><b>'+k.total_score+'점</b></td></tr>'; });
+    ers.forEach(function(e){ tl+='<tr><td><b>'+e.d+'</b></td><td>'+e.nm+'</td><td style="text-align:right"><b>'+e.raw_score+'점</b></td></tr>'; });
+    P.att='<div style="'+C+'"><div style="'+CAP+'">점수와 출석</div>'
+      +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:7px">'
+      +[[att.reg,'확인 보완(정규)'],[att.hw,'과제 관리'],[att.abs,'결석'],[att.sup,'보충']].map(function(x){return '<b style="border:1px solid #ded7c3;border-radius:9px;background:#fff;text-align:center;padding:7px 2px;font-size:12.5px;color:#98a49e;font-weight:400"><s style="text-decoration:none;display:block;font-size:17px;font-weight:900;color:#12211a">'+x[0]+'</s>'+x[1]+'</b>';}).join('')
+      +'</div>'
+      +'<div style="font-size:12.5px;background:#fdf7f6;border:1px solid #e6c3bd;border-radius:7px;padding:6px 9px;color:#7a3b34">결석한 수업은 그 달 안에 보충하지 않으면 이월·차감되지 않아요</div>'
+      +'<div class="mini" style="margin-top:3px">출석은 그날 수업 기록에 따라 정해져요</div>'
+      +'<table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-top:7px">'+(tl||'<tr><td class="mini">시험 기록이 등록되면 여기에</td></tr>')+'</table>'
+      +'<div class="mini" style="margin-top:5px">점이 3개가 되면 선그래프가 그려져요 · 내신·모의 점수는 기록이 시작되면 여기에</div>'
+      +'</div>';
+    /* 1 통장 — [수업+자습+받은 것] 주 통합 + 주 펼침 */
+    var wkMap={};
+    wkC.forEach(function(w){wkMap[w.wk]=wkMap[w.wk]||{}; wkMap[w.wk].c=w;});
+    wkS.forEach(function(w){wkMap[w.wk]=wkMap[w.wk]||{}; wkMap[w.wk].s=w;});
+    wkR.forEach(function(w){wkMap[w.wk]=wkMap[w.wk]||{}; wkMap[w.wk].r=w;});
+    var keys=Object.keys(wkMap).sort().reverse().slice(0,5);
+    var bk=keys.map(function(k){var x=wkMap[k]; var parts=[];
+      if(x.c)parts.push('수업 '+x.c.ses+'회 · 과제 '+x.c.hw);
+      if(x.s&&(Number(x.s.un)||Number(x.s.qt)||Number(x.s.chk)))parts.push('자습 단원 '+x.s.un+' · 문제 '+x.s.qt+' · 지킴 '+x.s.chk);
+      if(x.r)parts.push('📬 '+x.r.rp);
+      return '<div class="gzWkRow" data-wk="'+k+'" style="cursor:pointer"><div style="display:flex;gap:8px;align-items:flex-start;font-size:12.5px;padding:6px 0;border-bottom:1px dashed #eee"><b style="flex:none">'+k+' 주</b><span style="color:#4a5550">'+(parts.join(' | ')||'기록 없음')+'</span><span class="mini" style="margin-left:auto">'+((x.c&&x.c.memo)?'선생님이 남긴 기록 · ':'')+'펼치기 ▾</span></div><div class="gzWkDet" style="display:none;background:#fbfaf6;border:1px solid #eee;border-radius:8px;padding:8px 10px;margin:4px 0;font-size:12.5px"></div></div>';}).join('');
+    P.wk='<div style="'+C+'"><div style="'+CAP+'">최근 주 한 줄 요약</div>'
+      +(bk||'<div class="mini">기록이 쌓이면 여기에</div>')
+      +'<div class="mini" style="margin-top:4px">한 줄에 수업·자습·받은 것 · 한 주를 누르면 교시 기록과 선생님이 남긴 기록가 펼쳐져요</div></div>';
+    BOOK={P:P};return BOOK;
+  });});
+  WAIT.catch(function(){WAIT=null;});return WAIT;}
+function need(c,fn){if(BOOK){fn(BOOK);return;}if(c.e){$main.innerHTML='<div class="card"><p class="err">'+esc(c.e)+'</p><button class="btn" data-a="bretry">다시 불러오기</button></div>';return;}
+  $main.innerHTML='<div class="wait">불러오는 중…</div>';bookLoad().then(function(){if(cur()===c)draw();}).catch(function(e){c.e=(e&&e.message)||'불러오지 못했어요';if(cur()===c)draw();});}
+V.att=function(c){top('점수와 출석',prevTitle());need(c,function(B){$main.innerHTML='<h2 style="margin:6px 0 10px;font-size:18px">점수와 출석</h2>'+B.P.att;});};
+V.habit=function(c){top('내 공부 습관',prevTitle());need(c,function(B){$main.innerHTML='<h2 style="margin:6px 0 10px;font-size:18px">내 공부 습관</h2>'+B.P.hab;
+  rpc('gz2_student_areas').then(function(j){var el=document.getElementById('gzAreaChips');if(!el||cur()!==c)return;if(!j||!j.ok||!j.any){el.innerHTML='';return;}
+    el.innerHTML='<div style="font-size:12.5px;font-weight:800;margin:8px 0 3px">영역별 기록 <span style="font-weight:400;color:var(--muted)">공부한 단원·틀린 문항 기준</span></div>'
+      +(j.areas||[]).map(function(a){var on=a.studied>0,w=a.wrong>0;var txt=a.label+(on?' ✓ 공부 '+a.studied:'')+(w?' · 오답 '+a.wrong+(a.overcome?'(잡음 '+a.overcome+')':''):'')+(!on&&!w?' — 아직 기록 없음':'');
+        var st=on?'background:#eef6f0;border:1.5px solid #2c6e49;color:#2c6e49':(w?'background:#fdf7f6;border:1.5px solid #e6c3bd;color:#a33':'background:#fff;border:1.5px dashed #b9b19a;color:#98a49e');
+        return '<span style="display:inline-block;font-size:12.5px;border-radius:11px;padding:3px 10px;margin:0 3px 3px 0;font-weight:800;'+st+'">'+esc(txt)+'</span>';}).join('');}).catch(function(){});});};
+V.tnote=function(c){top('선생님이 남긴 것',prevTitle());need(c,function(B){$main.innerHTML='<h2 style="margin:6px 0 10px;font-size:18px">선생님이 남긴 것</h2>'+B.P.wk+'<button class="ln" data-a="rec"><span class="t"><b>최근 수업 기록</b><small>선생님이 적은 수업 내용</small></span><span class="go">›</span></button>';});};
+V.msum=function(c){top(((new Date()).getMonth()+1)+'월 요약',prevTitle());need(c,function(B){$main.innerHTML=B.P.sum;});};
+V.mrep=function(c){top('월간 리포트',prevTitle());if(!recLoad(c))return;var M=(new Date(Date.now()+9*36e5).getUTCMonth()+1)+'월',RM=(D.rec.reports||[]).filter(function(o){return rptKind(o.type)==='m';});
+  $main.innerHTML='<h2 style="margin:6px 0 10px;font-size:18px">월간 리포트</h2><button class="ln" style="margin-bottom:6px" data-a="old" data-x="'+M+' 성장 지도"><span class="t"><b>'+M+' 성장 지도</b></span><span class="go">보기 ›</span></button><button class="ln" style="margin-bottom:6px" data-a="msum"><span class="t"><b>'+M+' 요약</b></span><span class="go">보기 ›</span></button><div style="font-size:13.5px;font-weight:700;margin:14px 0 6px">월례 리포트</div>'+(RM.length?RM.map(function(o){return '<button class="ln" style="margin-bottom:6px" data-a="rpt" data-x="'+esc(o.id+'|'+o.t)+'"><span style="color:var(--muted);font-size:13.5px;margin-right:8px">'+esc(String(o.issued||'').slice(0,10))+'</span><span class="t"><b>'+esc(o.type||'')+'</b></span><span class="go">열기 ›</span></button>';}).join(''):'<div class="wait">월례평가 결과가 나오면 여기에 나와요</div>');};
+document.addEventListener('click',function(ev){var c=cur(),b=ev.target.closest('[data-a]');
+  if(b){var a=b.getAttribute('data-a');if(a==='bretry'){c.e=null;draw();return;}if(a==='msum'&&c.v==='mrep'){go({v:'msum'});return;}}
+  if(c.v!=='tnote'||!BOOK)return;var row=ev.target.closest('.gzWkRow');if(!row)return;
+  var det=row.querySelector('.gzWkDet');var wk=row.getAttribute('data-wk');
+  if(det.style.display!=='none'){det.style.display='none';return;}
+  det.style.display='block';
+  if(det.getAttribute('data-loaded')){return;}
+  det.innerHTML='<span class="mini">불러오는 중…</span>';
+  Promise.all([
+        q("select to_char(log_date,'MM/DD') d, session_type, coalesce(hw_status,'—') hw, coalesce(period_1,'') p1, coalesce(period_2,'') p2, coalesce(period_3,'') p3, coalesce(teacher_memo,'') tm from coaching_logs where student_id="+sid()+" and to_char(date_trunc('week',log_date),'MM/DD')='"+wk+"' order by log_date"),
+        q("select to_char(plan_date,'MM/DD') d, count(*) filter (where kind='세션' and step_range like 'lc%') un, coalesce(sum(session_total) filter (where kind='퀴즈'),0) qt, count(*) filter (where kind='점검') chk from study_plan_day where plan_id="+GZP()+" and status='완료' and to_char(date_trunc('week',plan_date),'MM/DD')='"+wk+"' group by plan_date order by plan_date")
+      ]).then(function(RR){
+        var cls=RR[0]||[], days=RR[1]||[]; var h='';
+        cls.forEach(function(c){
+          h+='<div style="margin-bottom:7px"><b>'+c.d+' 수업</b> <span class="mini">('+(c.session_type==='REG'?'확인 보완':c.session_type)+' · 과제 '+c.hw+')</span>';
+          (c.session_type==='HW'?[['과제 진도',c.p1],['보완',c.p2],['정리',c.p3]]:[['심화평가1',c.p1],['보완',c.p2],['심화평가2 · 정리',c.p3]]).forEach(function(pp){ if(pp[1])h+='<div style="padding:2px 0 0 8px">'+pp[0]+' — '+pp[1]+'</div>'; });
+          if(c.tm)h+='<div style="background:#fffef8;border:1px solid #eee3c9;border-radius:6px;padding:5px 8px;margin-top:4px">💬 선생님 — '+c.tm+'</div>';
+          h+='</div>';});
+        days.forEach(function(dd){ if(Number(dd.un)||Number(dd.qt)||Number(dd.chk))h+='<div>'+dd.d+' 자습 — 단원 '+dd.un+' · 문제 '+dd.qt+' · 지킴 '+dd.chk+'</div>'; });
+        det.innerHTML=h||'<span class="mini">상세 기록 없음</span>';
+        det.setAttribute('data-loaded','1');
+      }).catch(function(){/* 실물에서도 이 두 조회는 서버에 등록되지 않아 열리지 않는다(12-21 확인). 끝없이 기다리게 두지 않는다 */det.innerHTML='<span class="mini">이 주의 자세한 기록을 불러오지 못했어요</span>';});
+});
+})();
 /* ── 누르기 ── */
 document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a'),x=b.getAttribute('data-x'),c=cur();
   if(a==='back'){if(S.stack.length>1){try{history.back();}catch(_){back();}}}
@@ -629,6 +772,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-a]')
   else if(a==='trend')go({v:'trend'});
   else if(a==='wgoal')go({v:'wgoal'});
   else if(a==='rec')go({v:'rec'});
+  else if(a==='att'||a==='habit'||a==='tnote'||a==='mrep')go({v:a});
   else if(a==='rpts')go({v:'rpts'});
   else if(a==='rpt'){var rp=String(x).split('|');go({v:'rpt',id:rp[0],t:rp.slice(1).join('|')});}
   else if(a==='test')go({v:'test',k:x});
