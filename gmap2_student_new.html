@@ -118,7 +118,7 @@ function back(){if(S.stack.length>1){S.stack.pop();draw();scrollTo(0,0);}}
 function home(){S.stack=[{v:'home'}];draw();scrollTo(0,0);}
 window.addEventListener('popstate',function(){back();});
 function top(title,backLabel){var h='';if(S.stack.length>1)h+='<button class="back" data-a="back">‹ '+esc(backLabel||'')+'</button><span class="ttl">'+esc(title||'')+'</span><button class="home" data-a="home" aria-label="오거나이저" title="오거나이저"></button>';else h+='<span class="logo">국존</span><span class="ttl">'+esc(D.me.name||title||'')+'</span>';$top.innerHTML=h;}
-function prevTitle(){var p=S.stack[S.stack.length-2];if(!p)return '';return p.v==='home'?'오거나이저':p.v==='hw'?'이번 주 과제':p.v==='courses'?'이번 달 강좌':p.v==='essay'?'글쓰기':p.v==='lec'?(p.title||'강좌'):p.v==='trend'?'성적 통계':p.v==='wgoal'?'이번 주 목표':p.v==='wown'?'언제까지 할지 고르기':p.v==='test'?(p.k==='r'?'② 복습 테스트':'③ 심화 테스트와 질문'):'';}
+function prevTitle(){var p=S.stack[S.stack.length-2];if(!p)return '';return p.v==='home'?'오거나이저':p.v==='hw'?'이번 주 과제':p.v==='courses'?'이번 달 강좌':p.v==='essay'?'글쓰기':p.v==='lec'?(p.title||'강좌'):p.v==='trend'?'성적 통계':p.v==='rec'?'최근 수업 기록':p.v==='rpts'?'주간 리포트':p.v==='wgoal'?'이번 주 목표':p.v==='wown'?'언제까지 할지 고르기':p.v==='test'?(p.k==='r'?'② 복습 테스트':'③ 심화 테스트와 질문'):'';}
 var V={};
 function draw(){var c=cur();(V[c.v]||V.home)(c);}
 /* ── 처음 불러오기 ── */
@@ -147,9 +147,9 @@ V.home=function(){top('오거나이저');var L=sched(),all=L.length,dn=L.filter(
     week:[['목표와<br>성장','',line('wgoal','이번 주 목표','')+line('ext','자기주도 학습 시간 예약하기','네이버 예약','https://m.place.naver.com/place/1935106119/booking')],
       ['공부 ·<br>강좌','이번 주 과제 <b>'+pct+'%</b>',line('hw','내 강좌와 진도','남은 과제 '+(all-dn)+'개 · 끝낸 것 '+dn,'')+line('hw','사진 인증','과제를 한 사진 올리기','photo')+/* [2026-12-21 MAP 채팅 540 · 국존 02:44 「학생 페이지 글쓰기는 공부 강좌 사진 인증 칸을 나눠서 처리하면 좋겠음」] 「사진 인증」 줄 옆에 「글쓰기」 줄을 따로 둔다 */line('essay','글쓰기','원고지 사진 올리기 · 첨삭 확인')],
       ['오답<br>노트','',o('오늘의 문제 5장')+o('오답 통계')],
-      ['학습<br>통계','',o('주간 리포트')+o('내 공부 습관')]],
+      ['학습<br>통계','',line('rpts','주간 리포트','')+o('내 공부 습관')]],
     class:[['목표와<br>성장','',o('오늘 수업 목표','→ 출결 메시지')+o('오늘 수업 정리','→ 하원 메시지')+o('선생님과 정하는 중')],
-      ['공부 ·<br>강좌','오늘 빈틈 보완',o('최근 수업 기록')+line('test','② 복습 테스트','','r')+line('test','③ 심화 테스트와 질문','','d')+o('선생님이 남긴 것')],
+      ['공부 ·<br>강좌','오늘 빈틈 보완',line('rec','최근 수업 기록','')+line('test','② 복습 테스트','','r')+line('test','③ 심화 테스트와 질문','','d')+o('선생님이 남긴 것')],
       ['오답<br>노트','',o('오늘 오답 노트')],
       ['학습<br>통계','',o('시험 뒤 진단')]]};
   T[S.per].forEach(function(r){h+=row(r[0],(r[1]?'<div class="cap">'+r[1]+'</div>':'')+r[2]);});
@@ -439,6 +439,16 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-a]')
   else if(a==='mn'){M.n=Math.max(1,Math.min(60,M.n+(+x)));draw();}
   else if(a==='msub')tManSubmit(c);
 });
+/* ── 최근 수업 기록 · 주간 리포트 ──
+   [2026-12-21 MAP 채팅 540 · 국존 14:56 「수업 기록 진행」] 실물 학생 페이지의 「최근 수업 기록」과 「주간 리포트」 화면을 글자 그대로 옮긴다. 둘 다 실물과 같은 서버 함수 gz2_stu_records 하나를 읽는다. 리포트는 실물처럼 rpt.html을 화면 안에 연다. */
+function recLoad(c){if(D.rec)return true;if(c.e){$main.innerHTML='<div class="card"><p class="err">'+esc(c.e)+'</p><button class="btn" data-a="redraw">다시 불러오기</button></div>';return false;}
+  $main.innerHTML='<div class="wait">불러오는 중…</div>';rpc('gz2_stu_records').then(function(j){D.rec=(j&&j.ok)?j:{recent:[],reports:[]};if(cur()===c)draw();}).catch(function(e){c.e=(e&&e.message)||'불러오지 못했어요';if(cur()===c)draw();});return false;}
+function rptKind(t){return /월례|통합진단|KED/.test(t||'')?'m':/내신|PAT|시험/.test(t||'')?'e':'w';}
+V.rec=function(c){top('최근 수업 기록',prevTitle());if(!recLoad(c))return;var L=D.rec.recent||[];
+  $main.innerHTML='<h2 style="margin:6px 0 4px;font-size:18px">최근 수업 기록</h2><div class="sub" style="margin-bottom:10px">선생님이 적은 수업 내용이에요. 최근 4주 치예요.</div>'+(L.length?L.map(function(o){var p=o.parts||{};return '<div class="card" style="padding:10px 12px;margin-bottom:8px"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><b style="font-size:13.5px">'+esc(String(o.date).slice(5).replace('-','/'))+'</b>'+(p.hw?'<span class="tag">과제 '+esc(p.hw)+'</span>':(o.hw?'<span class="tag">과제 '+esc(o.hw)+'</span>':''))+(p.tests?'<span class="tag" style="background:#FFF1D6;color:#8A5A00">'+esc(p.tests)+'</span>':'')+'</div><div style="font-size:13.5px;line-height:1.5;margin-top:6px">'+esc(p.note||o.note||'')+'</div></div>';}).join(''):'<div class="wait">최근 4주 수업 기록이 아직 없어요</div>');};
+V.rpts=function(c){top('주간 리포트',prevTitle());if(!recLoad(c))return;var R=(D.rec.reports||[]).filter(function(o){return rptKind(o.type)==='w';});
+  $main.innerHTML='<h2 style="margin:6px 0 10px;font-size:18px">주간 리포트</h2>'+(R.length?R.map(function(o){return '<button class="ln" style="margin-bottom:6px" data-a="rpt" data-x="'+esc(o.id+'|'+o.t)+'"><span style="color:var(--muted);font-size:13.5px;margin-right:8px">'+esc(String(o.issued||'').slice(0,10))+'</span><span class="t"><b>'+esc(o.type||'')+'</b></span><span class="go">열기 ›</span></button>';}).join(''):'<div class="wait">이번 주 리포트는 주말에 나와요</div>');};
+V.rpt=function(c){top('리포트',prevTitle());$main.innerHTML='<iframe title="리포트" style="display:block;width:100%;height:calc(100vh - 70px);border:0;background:#fff" src="'+esc(new URL('rpt.html?id='+encodeURIComponent(c.id)+'&t='+encodeURIComponent(c.t),location.href).href)+'"></iframe>';};
 /* ── 이번 주 목표 ──
    [2026-12-21 MAP 채팅 540 · 국존 11:49 「승인 진행」(남은 줄)] 실물 학생 페이지의 「이번 주 목표」 화면을 글자 그대로 옮긴다: 오늘 할 과제 · 과제 중간 확인 날 · 끝낸 과제 · 「이번 주 전체 보기」(요일 줄 · 이번 주 목표 · 언제까지 할지 고르기 · 다른 학원 수업 시간 · 내가 담은 강좌 · 시험 범위 · 수업). 서버 함수는 실물과 같다(gz2_agree_auto · gz2_other_class_my · gz2_other_class_save · gz2_week_review · gz2_my_history · gz2_sheet_context · gz2_agree_stu_due). */
 var WNAT=function(k,st){st=Number(st)||0;return k==='강좌'?(st>=6?'문제풀이':st>=4?'정리':'강의'):({'복습테스트':'문제풀이','모의고사':'문제풀이','문항':'문제풀이','오답 재풀이':'문제풀이','독서':'책읽기','글쓰기':'글쓰기'}[k]||k);},
@@ -452,7 +462,7 @@ V.wgoal=function(c){top('이번 주 목표',prevTitle());var ag=D.ag,td=wToday()
     $main.innerHTML='<div class="card"><h2>이번 주 목표</h2><div class="wait">불러오는 중…</div></div>';
     if(!S.auto){S.auto=1;rpc('gz2_agree_auto').then(function(r){if(r&&r.ok&&r.checked>0)reloadAgree().then(function(){if(cur()===c)draw();});}).catch(function(){});}
     var soft=function(f,b){return rpc(f,b).catch(function(){return null;});};
-    Promise.all([soft('gz2_other_class_my'),soft('gz2_week_review'),soft('gz2_my_history',{p_row:'exam'}),soft('gz2_my_history',{p_row:'goal'}),soft('gz2_sheet_context')]).then(function(z){if(z.every(function(x){return x==null;})){c.e='불러오지 못했어요';}else{c.oth=(z[0]&&z[0].ok&&z[0].rows)||[];c.z=z;}if(cur()===c)draw();});return;}
+    Promise.all([soft('gz2_other_class_my'),soft('gz2_week_review'),soft('gz2_my_history',{p_row:'exam'}),soft('gz2_my_history',{p_row:'goal'}),soft('gz2_sheet_context'),(D.rec?Promise.resolve(D.rec):soft('gz2_stu_records'))]).then(function(z){if(z[5]&&z[5].ok!==false&&!D.rec)D.rec=z[5];if(z.slice(0,5).every(function(x){return x==null;})){c.e='불러오지 못했어요';}else{c.oth=(z[0]&&z[0].ok&&z[0].rows)||[];c.z=z;}if(cur()===c)draw();});return;}
   var z=c.z,wr=z[1]||{},ex=((z[2]||{}).exams)||[],gl=((z[3]||{}).goals)||[],sx=z[4]||{},sc=(ag&&ag.schedule)||[],its=(ag&&ag.items)||[],ls=wr.lesson||{},cs=D.courses;
   var S1='font-size:12px;color:var(--muted);line-height:1.5',H3='font-size:13.5px;font-weight:700;margin:0 0 8px',BD='border-top:1px solid var(--line)';
   var WS=sched(),LF=WS.filter(function(o){return o.status!=='완료';}),DNL=WS.filter(function(o){return o.status==='완료';});
@@ -483,7 +493,8 @@ V.wgoal=function(c){top('이번 주 목표',prevTitle());var ag=D.ag,td=wToday()
     h+='<div class="card"><div style="'+H3+'">내가 담은 강좌 <span style="color:var(--orange)">'+cs.length+'개</span></div>'+(cs.length?cs.map(function(k){var dn=Number(D.prog[String(k.id)]||0),op=Number(D.open[String(k.id)]||0);return '<button data-a="lec" data-x="'+k.id+'" style="display:flex;width:100%;gap:8px;align-items:center;min-height:44px;padding:7px 0;border:0;'+BD+';background:none;font:inherit;text-align:left;cursor:pointer;color:inherit"><span class="tag">'+esc(k.group||'')+'</span><span style="flex:1;min-width:0;font-size:13.5px;line-height:1.45">'+esc(cTitle(k))+'<span style="display:block;'+S1+'">'+esc(k.path||'')+(op?' · 끝낸 단계 '+dn+' / '+op:'')+'</span></span><span style="flex:none;color:var(--orange);font-size:15px">›</span></button>';}).join(''):'<div style="'+S1+'">담은 강좌가 아직 없어요.</div>')+'</div>';
     var ex2=ex.filter(function(e){return !e.past;}).sort(function(x,y){return String(x.date)<String(y.date)?-1:1;}),sw=(sx&&sx.works)||[];
     h+='<div class="card"><div style="'+H3+'">시험 범위</div>'+(ex2.length?ex2.map(function(e){return '<div style="padding:7px 0;'+BD+';font-size:13.5px;line-height:1.45">'+esc(e.name||'')+'<span style="'+S1+'"> · '+wDl(e.date)+'</span>'+(e.scope?'<div style="'+S1+'">'+esc(e.scope)+'</div>':'<div style="'+S1+'">범위가 아직 적히지 않았어요.</div>')+'</div>';}).join(''):'<div style="'+S1+'">다가오는 시험이 아직 없어요.</div>')+(sw.length?'<div style="padding:7px 0 0;'+BD+';margin-top:2px"><div style="'+S1+'">'+esc(sx.exam||'다음 시험')+'에 들어가는 작품 '+sw.length+'개</div>'+sw.map(function(w){return '<div style="font-size:13.5px;line-height:1.5">'+esc(w.title||'')+(w.area?'<span style="'+S1+'"> · '+esc(w.area)+'</span>':'')+'</div>';}).join('')+'</div>':'')+'</div>';
-    h+='<div class="card"><div style="'+H3+'">수업</div><div style="font-size:13.5px;line-height:1.5">'+(ls.next?'다음 수업 '+wDl(ls.next):'')+(!ls.next&&!ls.date?'수업 기록이 아직 없어요.':'')+'</div>'+(ls.date?'<div style="padding:7px 0;'+BD+';font-size:13.5px;line-height:1.5">지난 수업 '+wDl(ls.date)+(ls.hw_status?' · 과제 '+esc(ls.hw_status):'')+'</div>':'')+'<button class="ln" style="margin-top:6px" data-a="old" data-x="오늘 수업 정리"><span class="t"><b>오늘 수업 정리 쓰기</b></span><span class="go">›</span></button></div>';
+    var rcL=((D.rec||{}).recent||[]).slice(0,3);
+    h+='<div class="card"><div style="'+H3+'">수업</div><div style="font-size:13.5px;line-height:1.5">'+(ls.next?'다음 수업 '+wDl(ls.next):'')+(!ls.next&&!rcL.length&&!ls.date?'수업 기록이 아직 없어요.':'')+'</div>'+(rcL.length?rcL.map(function(o){var p=o.parts||{};return '<div style="padding:7px 0;'+BD+'"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><b style="font-size:13.5px">'+wDl(o.date)+'</b>'+((p.hw||o.hw)?'<span class="tag">과제 '+esc(p.hw||o.hw)+'</span>':'')+(p.tests?'<span class="tag" style="background:#FFF1D6;color:#8A5A00">'+esc(p.tests)+'</span>':'')+'</div>'+((p.note||o.note)?'<div style="font-size:13.5px;line-height:1.5;margin-top:4px">'+esc(p.note||o.note)+'</div>':'')+'</div>';}).join(''):(ls.date?'<div style="padding:7px 0;'+BD+';font-size:13.5px;line-height:1.5">지난 수업 '+wDl(ls.date)+(ls.hw_status?' · 과제 '+esc(ls.hw_status):'')+'</div>':''))+'<button class="ln" style="margin-top:6px" data-a="old" data-x="오늘 수업 정리"><span class="t"><b>오늘 수업 정리 쓰기</b></span><span class="go">›</span></button></div>';
   }
   $main.innerHTML=h;};
 V.wown=function(c){top('언제까지 할지 고르기',prevTitle());var td=wToday(),L=[];for(var i=0;i<3;i++)L.push(new Date(new Date(td+'T00:00:00Z').getTime()+i*864e5).toISOString().slice(0,10));
@@ -617,6 +628,9 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-a]')
   else if(a==='courses')go({v:'courses'});
   else if(a==='trend')go({v:'trend'});
   else if(a==='wgoal')go({v:'wgoal'});
+  else if(a==='rec')go({v:'rec'});
+  else if(a==='rpts')go({v:'rpts'});
+  else if(a==='rpt'){var rp=String(x).split('|');go({v:'rpt',id:rp[0],t:rp.slice(1).join('|')});}
   else if(a==='test')go({v:'test',k:x});
   else if(a==='essay'){S.up=null;S.eu=null;D.essays=null;go({v:'essay'});}
   else if(a==='essreload'){D.essays=null;D.essErr='';draw();}
