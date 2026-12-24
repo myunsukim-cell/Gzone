@@ -544,7 +544,7 @@ function progH(){const p=C.prog;if(C.progErr)return '<div class="card"><div clas
   +'<details class="w4"><summary>지난 4주 기록</summary><table><tr><th></th>'+wk.map(x=>'<th>'+E(String(x.w0).slice(5))+'~</th>').join('')+'</tr>'+[['출석','att'],['과제','hw'],['성과','score']].map(r=>'<tr><td>'+r[0]+'</td>'+wk.map(x=>'<td>'+E(x[r[1]]!=null&&x[r[1]]!==''?x[r[1]]:'—')+'</td>').join('')+'</tr>').join('')+'</table></details></div>';}
 /* 카드 맨 위 「일정 조정…」 — 지각 · 결석 · 조퇴 · 시간 변경 · 규칙 위반 · 퇴원. 저장 함수와 학부모 확인 문자(gz2_sar_request)는 지금 화면과 같다 */
 const AJ={sid:0,open:false};
-const AJT=[['late','지각'],['abs','결석'],['early','조퇴'],['shift','시간 변경'],['viol','규칙 위반'],['wd','퇴원']],VK=['무단결석','무단지각','무단조퇴','무단시간변경'],NMK={k1:'확인보완수업',k2:'과제관리시간'};
+const AJT=[['late','지각'],['abs','결석'],['early','조퇴'],['shift','시간 변동'],['viol','규칙 위반'],['wd','퇴원']],VK=['무단결석','무단지각','무단조퇴','무단시간변경'],NMK={k1:'확인보완수업',k2:'과제관리시간'};
 const LK={k1:[[180,'3시간'],[150,'2시간 30분'],[120,'2시간']],k2:[[60,'1시간'],[90,'1시간 30분'],[120,'2시간'],[180,'3시간']]};
 function adjReset(sid){Object.assign(AJ,{sid,open:false,tab:'shift',busy:false,msg0:'',good:true,done:null,rows:[],pk:'',kind:'1회 변경',to:'',time:'',len:0,gk:'',from:'',why:'',etc:'',etcSend:false,etcOpen:false,hist:null,pick:null,later:false,why2:'학부모 답 기다리는 중',due:'',msg:'',touched:false,send:true,dd:'',dt:'',vk:VK[0],vev:'',wdOn:localDate(),wdWhy:'',sure:''});Object.assign(SC,{open:false,toc:null,on:new Set(),extra:[],add:'',msg:'',busy:false});Object.assign(MO,{why:'',msg:'',good:true,open:{}});}
 function canWd(){return ['원장','데스크','관리자'].includes((window.__GZ_ME||{}).role);}
