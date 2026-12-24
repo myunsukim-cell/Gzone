@@ -3492,10 +3492,8 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
   window.gzOpenMock=mkOpen;
   window.gzOpenSg=function(){var L=$('v13sg');if(!L){L=document.createElement('div');L.id='v13sg';L.innerHTML='<div class="sgbar"><button type="button" id="v13sgx">← 오거나이저</button><b>이번 달 강좌</b><span>내 강좌 보기 · 새 강좌 신청</span></div><div class="sgload" id="v13sgl">강좌 불러오는 중…</div><iframe id="v13sgf" title="이번 달 강좌"></iframe>';document.body.appendChild(L);$('v13sgx').onclick=function(){L.hidden=true;document.body.style.overflow='';};}
     L.hidden=false;document.body.style.overflow='hidden';visit(14);var f=$('v13sgf');if(f.dataset.ok)return;
-    fetch('https://qcnsadcpsonuxnjyrlez.supabase.co/storage/v1/object/public/apps/sugang.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
-      var qs='?mode=student&sid='+SK.sid+'&k='+SK.k; t=t.replace(/<head[^>]*>/i,function(x){return x+'<script>window.__SG_QS='+JSON.stringify(qs)+';<\/script><style>.app-header,.big-stats{display:none!important}</style>';});
-      f.srcdoc=t;f.dataset.ok='1';f.onload=function(){var l=$('v13sgl');if(l)l.hidden=true;};
-    }).catch(function(){var l=$('v13sgl');if(l)l.textContent='강좌를 불러오지 못했어요. 「← 오거나이저」를 누르고 다시 열어 주세요.';});};
+    /* [2026-12-24 MAP 채팅 540 · 국존 03:47 「승인」] 「강좌 찾기」는 새 파일 gmap2_student_sugang.html을 연다(옛 수강신청 sugang.html 대신). 닫으면 다시 열 때 새로 읽는다 */
+    f.onload=function(){var l=$('v13sgl');if(l)l.hidden=true;};f.src='gmap2_student_sugang.html?e=1&sid='+encodeURIComponent(SK.sid)+'&k='+encodeURIComponent(SK.k);f.dataset.ok='1';};
   /* [채팅 63 2026-10-31 국존 20:42 「순서대로 진행」] ① 이번 달 강좌 = 승인 목업(10/20 mock_student_lesson_2screen) — 내 강좌 → 강좌 한 장 → 공부 화면
      ② 줄마다 「이번 달 시작」 칸 안에서 이번 것과 지난 것 보기(gz2_my_history). 학생 링크 열쇠로만 읽고 쓴다. */
   var CV={list:null,prog:null,grp:'전체',old:false,lec:null,meta:null,steps:null,done:[],step:null,part:0,tab:'v',big:false,body:null};
