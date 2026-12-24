@@ -399,6 +399,17 @@ h4{margin:0 0 8px;color:var(--navy);font-size:16px}
 .s4t .go{width:100%;margin-top:10px;background:var(--navy);color:#fff;border:0;border-radius:10px;padding:10px;font:inherit;font-weight:700;cursor:pointer}.s4t .go:disabled{opacity:.5}.s4t .ob{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
 .s4t .msg2{color:var(--orange);font-size:13px;margin-top:6px}.s4t .okm{background:var(--accent);border-radius:8px;padding:8px 10px;margin-top:8px;font-size:13px;line-height:1.5}
 @media(max-width:700px){.s4t .dt{grid-template-columns:minmax(0,1fr)}.o7r{grid-template-columns:minmax(0,1fr)}}
+.ataall{margin-top:6px;min-height:40px;font-size:13px;color:#263f64;border-style:dashed;flex:1 1 60%}.ataabs{margin-top:6px;min-height:40px;font-size:13px;border-style:dashed;flex:0 0 auto;color:#b35a00;border-color:#db7000}.ataabs.pri{color:#fff}.atpick{outline:2px solid #db7000;outline-offset:2px}.atpick .at{border-color:#db7000}
+.wk7{table-layout:fixed}.wk7 td{overflow:hidden}.wk7 .gm{grid-template-columns:1fr!important}.wk7 .gb:not(.open) .gm{display:none}.wk7 .ataall,.wk7 .ataabs{flex:1 1 100%}
+.wk7 .sl .s{white-space:normal;flex-wrap:wrap;overflow:hidden}.wk7 .sl .s small{display:inline;white-space:normal;flex:1 1 auto}.wk7 .sl .s .tn{display:inline}
+.wk7 .gb{box-sizing:border-box;max-width:100%;min-width:0;overflow:hidden}.wk7 .gb>*{min-width:0;max-width:100%}.wk7 .gb button{white-space:normal}.wk7 .gb .grp{width:100%;overflow-wrap:anywhere}
+.wk7 .cell{display:block!important;min-width:0}.wk7 .gb{min-width:0!important;width:100%!important;flex:none}
+.wk7 td div{grid-template-columns:1fr!important;min-width:0;max-width:100%;box-sizing:border-box}.wk7 td button{min-width:0!important;max-width:100%;box-sizing:border-box}.wk7 .ataall,.wk7 .ataabs{white-space:normal;flex:1 1 100%}
+.tc .gm{grid-template-columns:repeat(auto-fill,minmax(158px,1fr))!important}
+.sdbox{background:#fff;border:1px solid #dfe5ee;border-radius:14px;padding:14px 16px;margin:12px 0}.sdbox h3{margin:0 0 8px;font-size:16px;color:#263f64;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sdbox h3 small{font-weight:500;color:#5b6676;font-size:13px}.sdbox h3 .b{margin-left:auto;min-height:36px}
+#chgBox{border:2px solid #db7000;background:#fff8f1}#chgBox h3{color:#b35a00}.sdm{border-top:1px dashed #e7c9a6;padding:10px 0}.sdm small{margin-left:8px;color:#5b6676}.sdm p{margin:6px 0;font-size:14px;line-height:1.55;white-space:pre-wrap}.sdb{display:flex;gap:8px;flex-wrap:wrap}.sdb .b{min-height:40px}
+.sdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:8px 0 14px}.sdc{border:1px solid #dfe5ee;border-radius:12px;padding:10px;background:#f5f7fb;display:flex;flex-direction:column;gap:6px;min-width:0}.sdc.sdgone{background:#fff8f1;border-color:#e7c9a6}.sdc .s{width:100%;text-align:left}.sdk{display:flex;flex-direction:column;gap:2px;font-size:13px;color:#33415a}.sdk small{color:#5b6676}.sdk .warn,.sdc .warn{color:#b35a00}.st{font-style:normal;font-size:13px}.st.s{color:#1c6b45}.st.w{color:#b35a00}.st.x{color:#7a8494}
+@media(max-width:520px){.sdg{grid-template-columns:1fr}}
 </style></head><body>
 <div class="app">
 <nav class="rail"><b>국존 G-MAP 수업</b>
@@ -1043,13 +1054,27 @@ async function stepNext(n){w2Keep();LS.busy=true;LS.msg='';lsCollect();drawStep(
  LS.good=true;LS.msg=r.same?'':STEPS[LS.step-1]+' 기록을 저장했습니다.';LS.step=n;drawStep();}
 function toast(m){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t);}t.textContent=m;t.hidden=false;clearTimeout(window._tt);window._tt=setTimeout(()=>{t.hidden=true;},3500);}
 async function attTap(t){const sid=+t.dataset.att,date=t.dataset.date,st=t.dataset.st,cur=t.dataset.cur;if(t.classList.contains('busy'))return;
- if(cur==='결'){toast('결석으로 적힌 학생입니다. 결석은 학생 카드에서 고칩니다.');return;}
+ const nb=t.nextElementSibling,nm=(nb&&nb.dataset&&nb.dataset.n)||'';
+ /* 결석은 시간표 칸에서 바로 적지 않는다 — 결석이 적히면 DB가 학부모 결석 알림을 보낼 목록에 올리고 1분 안에 알림톡으로 나간다. 잘못 눌러도 나가지 않게, 결석은 「결석」 창의 저장 단추로만 적는다 */
+ if(cur==='결'){if(date===localDate())attAbs(sid,nm);else toast('결석으로 적힌 학생입니다. 지난 날의 결석은 학생 카드에서 고칩니다.');return;}
+ if(ATTP&&t.closest('.cell')===ATTP){attPick(null);if(date!==localDate()){toast('결석 창은 오늘 수업에만 엽니다. 지난 날의 결석은 학생 카드에서 적습니다.');return;}attAbs(sid,nm);return;}
  const next=cur==='출'?'':'출';t.classList.add('busy');
  try{const r=await rpc('gz_att_set',{p:{student_id:sid,status:next,date:date,start_time:st}});if(!r||r.ok===false)throw new Error((r&&r.error)||'');
   ATTW[date]=ATTW[date]||{};ATTW[date][sid+'@'+st]=next;if(!next)delete ATTW[date][sid];
   t.dataset.cur=next;t.classList.toggle('o',next==='출');t.textContent=next==='출'?'출석':'';
+  attAllFix();
  }catch(e){toast((next?'출석을 저장하지 못했습니다.':'출석을 지우지 못했습니다.')+' 다시 눌러 주십시오. '+e.message);}
  t.classList.remove('busy');}
+/* 오늘 결석 — 학생 카드의 「일정 조정…」 「결석」을 연다. 대체 수업 날짜를 고르거나 「나중에 정하기」를 골라 저장해야 출결 · 대체 일정 · 학부모 문자가 적힌다(gz2_absence_makeup) */
+function attAbs(sid,name){toast('결석 창을 열었습니다. 아래 저장 단추를 눌러야 결석이 적히고 학부모 문자가 나갑니다. 잘못 눌렀으면 「닫기」를 누르십시오.');const p=openCard(sid,name);let n=0;Promise.resolve(p).then(()=>{const go=()=>{if(C.sid!==sid)return;const o=document.querySelector('#cd [data-aj="open"]');if(!o){if(++n<40)setTimeout(go,150);return;}if(!AJ.open)o.click();const b=document.querySelector('#cd [data-aj="tab:abs"]');if(b){b.click();const x=$('cAdj');if(x)x.scrollIntoView({block:'center'});}else if(++n<40)setTimeout(go,150);};setTimeout(go,80);});}
+/* 칸마다 「결석…」 — 국존 2026-11-22 20:03 「결석을 하려면 일정변경으로 들어가서, 결석 체크 후 다른 날 언제 올 수 있는지 일정 변경을 해야 함」(노트 31330) */
+let ATTP=null;function attPick(c){if(ATTP)ATTP.classList.remove('atpick');ATTP=(c&&c!==ATTP)?c:null;if(ATTP){ATTP.classList.add('atpick');toast('결석한 학생의 이름 왼쪽 칸을 누르십시오. 그만두려면 「결석…」을 다시 누르십시오.');}document.querySelectorAll('#grid button[data-attabs]').forEach(b=>b.classList.toggle('pri',b.closest('.cell')===ATTP));}
+function attAllFix(){document.querySelectorAll('#grid .cell').forEach(c=>{const T=[...c.querySelectorAll('button[data-att]')].some(b=>b.dataset.date===localDate());let x=c.querySelector('button[data-attabs]');if(T&&!x){x=document.createElement('button');x.className='b ataabs';x.dataset.attabs='1';x.textContent='결석…';c.appendChild(x);}else if(!T&&x)x.remove();const L=[...c.querySelectorAll('button[data-att][data-cur=""]')].filter(b=>b.dataset.date===localDate());let a=c.querySelector('button[data-attall]');if(L.length>1){if(!a){a=document.createElement('button');a.className='b ataall';a.dataset.attall='1';c.insertBefore(a,c.querySelector('button[data-attabs]'));}a.textContent='남은 학생 '+L.length+'명 전원 출석';}else if(a)a.remove();});}
+new MutationObserver(()=>{ATTP=null;clearTimeout(attAllFix.t);attAllFix.t=setTimeout(attAllFix,60);}).observe(document.getElementById('grid'),{childList:true});
+/* 칸마다 「남은 학생 전원 출석」 — 오늘 칸에서 아직 아무것도 안 적힌 학생만 출석으로 */
+async function attAll(t){const c=t.closest('.cell');if(!c||t.disabled)return;const L=[...c.querySelectorAll('button[data-att][data-cur=""]')].filter(b=>b.dataset.date===localDate());t.disabled=true;let bad=0;
+ for(const b of L){try{const r=await rpc('gz_att_set',{p:{student_id:+b.dataset.att,status:'출',date:b.dataset.date,start_time:b.dataset.st}});if(!r||r.ok===false)throw 0;ATTW[b.dataset.date]=ATTW[b.dataset.date]||{};ATTW[b.dataset.date][b.dataset.att+'@'+b.dataset.st]='출';b.dataset.cur='출';b.classList.add('o');b.textContent='출석';}catch(e){bad++;}}
+ t.disabled=false;attAllFix();toast(bad?bad+'명은 저장하지 못했습니다. 다시 눌러 주십시오.':L.length+'명을 출석으로 적었습니다.');}
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.dataset.cl!==undefined){clClick(t);return;}
  if(t.dataset.cg){DY.gk='';clOpen('list',t.dataset.cg,t.dataset.cgs);return;}
@@ -1059,6 +1084,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(t.dataset.v==='pay'){pyShow();return;}
  if(t.id==='btnNew'){if(canWd()){rsShow('new');SV.P=svNew();}else toast('신규 학생은 「반·학생 관리」에서 반을 고르고 「학생 넣기」로 등록을 요청합니다.');return;}
  if(t.dataset.mk){mkClick(t.dataset.mk);return;}
+ if(t.dataset.attall){attAll(t);return;}
+ if(t.dataset.attabs){attPick(t.closest('.cell'));return;}
  if(t.dataset.att){attTap(t);return;}
  if(t.dataset.aj){adjClick(t);return;}
  if(t.dataset.sc){scopeClick(t);return;}
@@ -2466,4 +2493,37 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-fs]');if(t
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.fa)faPick(t.dataset.fa,t.dataset.slot,t.value);else if(t&&t.dataset&&t.dataset.agc){AG.ck[t.dataset.agc]=t.checked;const q=($('asQ')||{}).value;fsDraw();if($('asQ')&&q!=null)$('asQ').value=q;}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='asQ')asSearch();});
 boot();
-</script></body></html>
+</script><script>
+/* 「주 전체」 칸 겹침 고침 — 12-22 승인판(노트 43452)의 흠을 고친 것 */
+const _drawGrid=drawGrid;drawGrid=function(){_drawGrid();sdWeekFix();if(typeof sdDragFix==='function')sdDragFix();};
+/* 「주 전체」는 반 명단을 접어 두고 오늘 칸만 펴 둔다(반 이름을 누르면 펴진다) */
+function sdWeekFix(){const tb=document.querySelector('#grid table.wk7');if(!tb)return;const ths=[...tb.querySelectorAll('thead th')],ti=ths.findIndex(x=>x.classList.contains('today'));tb.querySelectorAll('tbody tr').forEach(tr=>{[...tr.children].forEach((td,i)=>{if(i===ti){td.classList.add('tdy');td.querySelectorAll('.gb').forEach(g=>g.classList.add('open'));}});});}
+/* 아래 조각(확인 문자 · 오늘 등원 · 끌어 옮기기)이 함께 쓰는 것 */
+const SD={chg:[],sent:{},inr:null,na:[],f:'',t:0,busy:false,drag:null};
+function sdBox(id,after){let b=$(id);if(!b){b=document.createElement('section');b.id=id;b.className='sdbox';b.hidden=true;after.after(b);}return b;}
+function sdAdj(sid,name){const p=openCard(sid,name);let n=0;Promise.resolve(p).then(()=>{const go=()=>{if(C.sid!==sid)return;const o=document.querySelector('#cd [data-aj="open"]');if(o){if(!AJ.open)o.click();const c=$('cAdj');if(c)c.scrollIntoView({block:'center'});}else if(++n<40)setTimeout(go,150);};setTimeout(go,80);});}
+function sdTick(){if(typeof chgLoad==='function')chgLoad();if(typeof inLoad==='function')inLoad();}
+(function w(){if(TT){sdTick();if(typeof sdDragFix==='function')sdDragFix();}else setTimeout(w,300);})();
+setInterval(()=>{if(!$('tt').hidden&&!document.hidden)sdTick();},60000);
+new MutationObserver(()=>{if(!$('tt').hidden&&Date.now()-SD.t>5000){SD.t=Date.now();sdTick();}}).observe($('tt'),{attributes:true,attributeFilter:['hidden']});
+/* ① 확인 문자 */
+function chgDraw(){const b=sdBox('chgBox',$('todo')),C=SD.chg.filter(x=>!SD.sent[x.id]);b.hidden=!C.length;if(!C.length)return;
+ b.innerHTML='<h3>일정 변동 확인 문자 '+C.length+'건 <small>학부모에게 보내 주십시오</small></h3><div class="mini">시간표에는 이미 반영됐습니다. 「복사」해서 카카오톡으로 보내고 「보냈어요」를 누르면 여기서 사라집니다.</div>'
+  +C.map(x=>'<div class="sdm"><div><b>'+E(x.name)+'</b><small>'+E(x.at||'')+' · '+E(x.phone||'번호 없음')+'</small></div><p>'+E(x.body)+'</p><div class="sdb"><button class="b" data-sd="copy:'+x.id+'">복사</button><button class="b pri" data-sd="sent:'+x.id+'">보냈어요</button></div></div>').join('');}
+async function chgLoad(){try{const r=await rpc('gz2_sched_msg_today',{});SD.chg=(r&&r.rows)||[];}catch(e){SD.chg=SD.chg||[];}chgDraw();}
+document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t||!t.dataset.sd)return;const a=t.dataset.sd,i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1);
+ if(k==='copy'){const o=SD.chg.find(x=>String(x.id)===v);try{await navigator.clipboard.writeText(o.body);t.textContent='복사했습니다';}catch(_){toast('복사하지 못했습니다. 문구를 길게 눌러 복사해 주십시오.');}}
+ else if(k==='sent'){t.disabled=true;try{const r=await rpc('gz2_notify_mark',{p_id:+v,p_status:'발송',p_by:(window.__GZ_ME||{}).name||'교사'});if(r&&r.ok===false)throw 0;SD.sent[v]=1;chgDraw();}catch(_){t.disabled=false;toast('적지 못했습니다. 다시 눌러 주십시오.');}}
+},true);
+/* 오거나이저 같은 다른 화면이 sessionStorage gz_open_view에 남긴 자리 이름을 읽어 이 화면의 같은 자리를 연다(한 번 쓰고 지움).
+   na = 아직 안 온 학생 · sar = 바로 반영한 일정 변동 · board = 과제 전체판 · roster = 학생 명단 · menu = 반·학생 관리 · new = 신규 학생
+   att = 전체 시간표(출석 칸) · rail = 전체 시간표(선생님 줄) · tab:4 = 전체 시간표 · week:N = N주 옮김. 그 밖의 값은 옛 화면 몫이라 건드리지 않는다 */
+(function(){let v=null;try{v=sessionStorage.getItem('gz_open_view');}catch(_){return;}if(!v)return;
+ const M={na:()=>fpOpen('na'),sar:()=>fpOpen('sar'),board:()=>hwShow(),roster:()=>rsShow('all'),menu:()=>clOpen('list'),'new':()=>$('btnNew').click(),
+  att:()=>{pane('tt');DAY=((new Date().getDay()+6)%7)+1;drawDays();drawGrid();toast('출결은 시간표에서 학생 이름 옆 칸을 눌러 적습니다. 누르면 「출석」, 다시 누르면 지워집니다.');},
+  rail:()=>{pane('tt');toast('선생님 이름을 누르면 그 선생님의 일정만 보입니다.');},'tab:4':()=>pane('tt')};
+ let f=M[v];if(!f&&/^week:-?\d+$/.test(v)){const n=+v.slice(5)||0;f=()=>{pane('tt');WEEK+=n;loadWeek();};}
+ if(!f)return;try{sessionStorage.removeItem('gz_open_view');}catch(_){}
+ let n=0;const go=()=>{if(TT){try{f();}catch(e){toast('그 자리를 열지 못했습니다. 위 단추로 열어 주십시오.');}}else if(++n<80)setTimeout(go,250);};setTimeout(go,300);})();
+</script>
+</body></html>
