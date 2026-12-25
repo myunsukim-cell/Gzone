@@ -2517,11 +2517,13 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
 },true);
 /* 오거나이저 같은 다른 화면이 sessionStorage gz_open_view에 남긴 자리 이름을 읽어 이 화면의 같은 자리를 연다(한 번 쓰고 지움).
    na = 아직 안 온 학생 · sar = 바로 반영한 일정 변동 · board = 과제 전체판 · roster = 학생 명단 · menu = 반·학생 관리 · new = 신규 학생
-   att = 전체 시간표(출석 칸) · rail = 전체 시간표(선생님 줄) · tab:4 = 전체 시간표 · week:N = N주 옮김. 그 밖의 값은 옛 화면 몫이라 건드리지 않는다 */
+   att = 전체 시간표(출석 칸) · rail = 전체 시간표(선생님 줄) · tab:4 = 전체 시간표 · week:N = N주 옮김 · mk = 보강 달력 · adj = 전체 시간표(일정 조정 안내). 그 밖의 값은 옛 화면 몫이라 건드리지 않는다 */
 (function(){let v=null;try{v=sessionStorage.getItem('gz_open_view');}catch(_){return;}if(!v)return;
  const M={na:()=>fpOpen('na'),sar:()=>fpOpen('sar'),board:()=>hwShow(),roster:()=>rsShow('all'),menu:()=>clOpen('list'),'new':()=>$('btnNew').click(),
   att:()=>{pane('tt');DAY=((new Date().getDay()+6)%7)+1;drawDays();drawGrid();toast('출결은 시간표에서 학생 이름 옆 칸을 눌러 적습니다. 누르면 「출석」, 다시 누르면 지워집니다.');},
-  rail:()=>{pane('tt');toast('선생님 이름을 누르면 그 선생님의 일정만 보입니다.');},'tab:4':()=>pane('tt')};
+  rail:()=>{pane('tt');toast('선생님 이름을 누르면 그 선생님의 일정만 보입니다.');},'tab:4':()=>pane('tt'),
+  mk:()=>{pane('tt');const b=document.querySelector('#days [data-d="8"],[data-d="8"]');if(b)b.click();},
+  adj:()=>{pane('tt');toast('일정 조정은 시간표에서 학생 이름을 눌러 학생 카드의 「일정 조정…」에서 합니다.');}};
  let f=M[v];if(!f&&/^week:-?\d+$/.test(v)){const n=+v.slice(5)||0;f=()=>{pane('tt');WEEK+=n;loadWeek();};}
  if(!f)return;try{sessionStorage.removeItem('gz_open_view');}catch(_){}
  let n=0;const go=()=>{if(TT){try{f();}catch(e){toast('그 자리를 열지 못했습니다. 위 단추로 열어 주십시오.');}}else if(++n<80)setTimeout(go,250);};setTimeout(go,300);})();
