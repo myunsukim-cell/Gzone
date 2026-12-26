@@ -416,7 +416,7 @@ h4{margin:0 0 8px;color:var(--navy);font-size:16px}
 </style></head><body>
 <div class="app">
 <nav class="rail"><b>국존 G-MAP 수업</b>
-<button class="on" data-nav="4">수업</button><button data-nav="3">수업준비 ↗</button><button data-nav="3p">시험범위 ↗</button><button data-nav="C">개념 ↗</button><button data-nav="T">교사 시험 ↗</button>
+<button class="on" data-nav="4">수업</button><button data-nav="rpt">학부모</button><button data-nav="3">수업준비 ↗</button><button data-nav="3p">시험범위 ↗</button><button data-nav="C">개념 ↗</button><button data-nav="T">교사 시험 ↗</button>
 <button class="out" data-nav="home">홈페이지 ↗</button></nav>
 <main id="tt">
 <div class="top"><div class="wk"><button class="b" id="wkPrev">◀ 지난주</button><span id="wkLab"></span><button class="b" id="wkNext">다음주 ▶</button></div>
@@ -2004,7 +2004,7 @@ const TODOGO={card:['① 과제 확인부터 적기','[data-step="1"]'],prog:['�
 function todoRowH(r){const n=r.name||r.n||'';return '<div class="tdr"><button class="who" data-sid="'+(r.sid||'')+'" data-n="'+E(n)+'"><b>'+E(n)+'</b><small>'+E(r.t||'')+'</small></button>'+(r.items||[]).map(i=>'<button class="go" data-tg="'+E(i.c||'')+'" data-ts="'+(r.sid||'')+'" data-tn="'+E(n)+'" title="'+E((TODOGO[i.c]||[''])[0])+'">'+E(i.l)+((TODOGO[i.c]||[])[1]==='old'?' ↗':' ›')+'</button>').join('')+'</div>';}
 function todoGo(c,sid,name){const g=TODOGO[c]||['',''];if(g[1]==='old'){if(!window.parent||window.parent===window){toast('강좌 배정은 아직 옛 선생님 화면의 학생 카드에 있습니다. G-MAP 2.0에 로그인한 화면 안에서 눌러 주십시오.');return;}try{sessionStorage.setItem('gz_open_coach',String(sid));}catch(e){}window.parent.postMessage({gmap2:'open',f:'gmap2_shell.html'},'*');return;}const p=openCard(sid,name);if(!g[1])return;let n=0;Promise.resolve(p).then(()=>{const go=()=>{if(C.sid!==sid||$('cd').hidden)return;const b=document.querySelector('#cd '+g[1]);if(b){b.click();b.scrollIntoView({block:'start'});toast(g[0]);}else if(++n<40)setTimeout(go,150);};setTimeout(go,60);});}
 /* 왼쪽 메뉴 — 「수업」은 이 화면. 「수업준비」「시험범위」「개념」「교사 시험」은 옛 선생님 화면의 그 화면을 연다(옛 화면이 읽는 sessionStorage gz_open_view = tab:X, 맨 위 틀의 gmap2 open 메시지). 「오거나이저」는 맨 위 「원장」과 같은 파일 */
-function navGo(k){if(k==='4'){pane('tt');return;}if(k==='home'){window.open('https://myunsukim-cell.github.io/Gzone/home.html?a=songdo','_blank','noopener');return;}
+function navGo(k){if(k==='4'){pane('tt');return;}if(k==='rpt'){Object.assign(RP,{k:'주간 리포트',f:'확인',id:0,tx:{},no:false});clOpen('rpt');return;}if(k==='home'){window.open('https://myunsukim-cell.github.io/Gzone/home.html?a=songdo','_blank','noopener');return;}
  if(!window.parent||window.parent===window){toast('이 메뉴는 G-MAP 2.0에 로그인한 화면 안에서 열립니다.');return;}
  if(k==='5'){window.parent.postMessage({gmap2:'open',f:'orp2_director.html'},'*');return;}
  try{sessionStorage.setItem('gz_open_view','tab:'+k);}catch(e){toast('이 화면을 열지 못했습니다. 브라우저의 저장 공간이 막혀 있습니다.');return;}
