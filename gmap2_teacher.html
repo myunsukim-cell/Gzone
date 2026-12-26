@@ -2547,6 +2547,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   rail:()=>{pane('tt');toast('선생님 이름을 누르면 그 선생님의 일정만 보입니다.');},'tab:4':()=>pane('tt'),
   mk:()=>{pane('tt');const b=document.querySelector('#days [data-d="8"],[data-d="8"]');if(b)b.click();},
   ks:()=>{pyShow();pyHook('ptab','stat');PY.sv='k';pyDraw();},
+  pay:()=>pyShow(),ntc:()=>clOpen('ntc'),cns:()=>clOpen('cns'),
   adj:()=>{pane('tt');gonote('일정 조정은 시간표에서 학생 이름을 눌러 학생 카드의 「일정 조정…」에서 합니다.');}};
  let f=M[v];if(!f&&/^rpt:[wm]$/.test(v)){const kd=v==='rpt:m'?'월례 리포트':'주간 리포트';f=()=>{Object.assign(RP,{k:kd,f:'확인',id:0,tx:{},no:false});clOpen('rpt');};}if(!f&&/^stat:(me|all):\d{4}-\d{2}:\d+$/.test(v)){const a=v.split(':');f=()=>evOpen(a[1],a[2],a[3]);}if(!f&&/^week:-?\d+$/.test(v)){const n=+v.slice(5)||0;f=()=>{pane('tt');WEEK+=n;loadWeek();};}
  if(!f)return;try{sessionStorage.removeItem('gz_open_view');}catch(_){}
