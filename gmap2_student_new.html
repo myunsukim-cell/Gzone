@@ -111,7 +111,7 @@ function rpc(f,b,bare){var c=('AbortController' in window)?new AbortController()
    .then(function(r){clearTimeout(t);return r.json().then(function(j){if(!r.ok)throw new Error((j&&(j.message||j.reason))||('오류 '+r.status));return j;});},function(e){clearTimeout(t);throw new Error('서버가 답하지 않아요');});}
 var W='일월화수목금토';function dl(d){var m=String(d||'').match(/(\d+)-(\d+)-(\d+)/);if(!m)return '';var t=new Date(+m[1],+m[2]-1,+m[3]);return (+m[2])+'/'+(+m[3])+'('+W.charAt(t.getDay())+')';}
 var STN=['배경 알기','낱말 · 개념','본문 분석','정리하며 쓰기','본문 외우기','기본 문제','심화 문제'];
-var D={ag:null,courses:[],prog:{},open:{},me:{},guide:null,goal:null,req:[],news:[],sd:{},next:null,essays:null,ups:[]},S={per:'week',stack:[{v:'home'}],up:null};
+var D={ag:null,courses:[],prog:{},open:{},me:{},guide:null,goal:null,req:[],news:[],sd:{},next:null,essays:null,ups:[]},S={per:'week',stack:[{v:(/[?&]v=(essay|habit)(&|$)/.exec(location.search||'')||[])[1]||'home'}],up:null};
 /* ── 화면 옮기기: 화면 하나 = 함수 하나. 뒤로 가기는 온 길을 그대로 되돌아간다 ── */
 function cur(){return S.stack[S.stack.length-1];}
 function go(v){S.stack.push(v);try{history.pushState({n:S.stack.length},'');}catch(e){}draw();scrollTo(0,0);}
