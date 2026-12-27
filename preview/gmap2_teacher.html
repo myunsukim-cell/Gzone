@@ -2401,7 +2401,7 @@ async function agLoad(s1){AG.s1=s1;AG.s2=AG.s3=AG.g=AG.d=AG.m='';AG.rows=null;AG
   if(k==='0'){const sc=String(st.school||''),hit=o2.find(v=>sc&&(sc.indexOf(v)===0||v.indexOf(sc)===0||sc.replace(/등학교$|학교$/,'')===v));AG.fix=false;if(hit){AG.s2=hit;if(gr&&R.some(r=>r.s2===hit&&String(r.s3||'').indexOf(gr)===0))AG.fix=true;}}
   else if(o2.indexOf(gr)>=0)AG.s2=gr;else if(o2.length===1)AG.s2=o2[0];
   /* 과목이 둘 이상이면 「전체」 없이 지금 학기 과목을 미리 고른다(전체로 두면 두 과목의 단원이 같은 번호로 섞인다) */
-  if(k==='0'&&AG.fix){const sb=agOpts('s3').map(x=>x[0]);if(sb.length>1){const mo=new Date().getMonth()+1,w=XM.sem?XM.sem.charAt(0):((mo>=3&&mo<=8)?'1':'2');AG.s3=sb.find(v=>v.slice(-1)===w)||sb[0];}}
+  if(k==='0'&&AG.fix){const sb=agOpts('s3').map(x=>x[0]).filter(v=>AG.free||!gr||v.indexOf(gr)===0);if(sb.length===1&&!AG.free)AG.s3=sb[0];if(sb.length>1){const mo=new Date().getMonth()+1,w=XM.sem?XM.sem.charAt(0):((mo>=3&&mo<=8)?'1':'2');AG.s3=sb.find(v=>v.slice(-1)===w)||sb[0];}}
  }catch(e){AG.err=e.message;}AG.busy=false;fsDraw();agPub();}
 async function agPub(){if(!AG.rows)return;const key=AG.s1;try{await agFlags(agFil('').slice(0,400).map(r=>r.lecture_id));}catch(e){}if(key===AG.s1)fsDraw();}
 async function agCourseData(){if(AG.cs)return;const r=await rpc('gz2_course_weeks',{p_sid:AG.sid});if(!r||r.ok===false)throw new Error((r&&r.reason)||'');AG.cs=r.courses||[];AG.cw=r.weeks||[];}
@@ -2444,9 +2444,10 @@ function asgH0(){if(!C.ctx)return '';const st=C.ctx.student||{};let h='<div clas
    h+=agRow('과정','cg',gs.map(g=>[g,0,g+' 겨울']),AG.cg,false);
    if(AG.cg){const cs=AG.cs.filter(c=>c.target_grade===AG.cg);if(cs.length>1)h+=agRow('교재','cid',cs.map(c=>[String(c.id),0,agCn(c)]),AG.cid,false);}}
   else if(AG.rows){
-   if(k==='0'&&!AG.fix){if(!STU)h+=agRow(L[0],'s2',(AG.free&&AG.s2)?agOpts('s2').filter(x=>x[0]===AG.s2).concat([['',0,'다른 학교 ›']]):agOpts('s2'),AG.s2,false);}
+   /* [국존 2026-12-27 20:39 「학생이 배정된 상태에서 수강신청 페이지를 클릭하면 애초 기획에서 학교, 학년을 빼고 넣으면 됨 … 수능 파트 있는 것을 내버려 둬」] 학생이 정해져 있으면 선생님에게도 「학교」 줄을 내지 않고 그 학생 학년의 과목만 낸다(학생 화면과 같은 기준). 「수능」 · 「책읽기」 · 「검색」은 그대로 */
+   if(k==='0'&&!AG.fix){if(!STU&&AG.free)h+=agRow(L[0],'s2',(AG.free&&AG.s2)?agOpts('s2').filter(x=>x[0]===AG.s2).concat([['',0,'다른 학교 ›']]):agOpts('s2'),AG.s2,false);}
    else if(k!=='0')h+=agRow(L[0],'s2',agOpts('s2'),AG.s2,true);
-   if((AG.s2||k!=='0')&&!(STU&&k==='0'&&!AG.fix)){let o3=agOpts('s3');if(k==='0')o3=o3.map(x=>[x[0],x[1],agS3n(x[0])]);if(o3.length>1||(AG.s3&&k!=='0'))h+=agRow(L[1],'s3',o3,AG.s3,!(k==='0'&&AG.fix&&AG.s3));
+   if((AG.s2||k!=='0')&&!((STU||!AG.free)&&k==='0'&&!AG.fix)){let o3=agOpts('s3');if(k==='0'&&!AG.free&&AG.fix&&AG.gr)o3=o3.filter(x=>x[0].indexOf(AG.gr)===0);if(k==='0')o3=o3.map(x=>[x[0],x[1],agS3n(x[0])]);if(o3.length>1||(AG.s3&&k!=='0'))h+=agRow(L[1],'s3',o3,AG.s3,!(k==='0'&&AG.fix&&AG.s3));
     if(k==='0'||AG.s3||o3.length<=1){const og=agOpts('g');if(og.length>1||AG.g)h+=agRow(L[2],'g',og,AG.g,true);
      if(L[3]){const od=agOpts('d');if(od.length>1||AG.d)h+=agRow(L[3],'d',od,AG.d,true);}}
     h+=agRow('자료','m',AGM.map(m=>[m]),AG.m,true);}
@@ -2467,7 +2468,8 @@ function asgH0(){if(!C.ctx)return '';const st=C.ctx.student||{};let h='<div clas
    if(!AG.cid)h+='<div class="kzt"><div class="kze">'+(AG.cg?T('교재 줄에서 하나를 골라 주십시오.','교재 줄에서 하나를 골라 주세요.'):T('과정 줄에서 학년을 골라 주십시오.','과정 줄에서 학년을 골라 주세요.'))+'</div></div>';
    else{const its=[].concat.apply([],ws.map(w=>w.items||[]));h+=agTable('<div class="kzth"><span class="c"></span><span class="t">주차와 배우는 것</span><span class="m">자료</span></div>'+ws.map(agWeekH).join(''),'<div class="kzb"><span class="n">'+ws.length+'주 과정 · '+T('항목 '+its.length+'개 가운데 강좌가 있는 항목 '+its.filter(x=>x.lec).length+'개','배울 것 '+its.length+'개')+'</span>'+btn+'</div>');}}
   else if(AG.rows){const all=agRows(),need=k==='0'?!AG.s2:!(AG.s2||AG.s3||AG.g);
-   if(STU&&k==='0'&&!AG.fix&&!(AG.q||'').trim())h+='<div class="kzt"><div class="kze">우리 학교 · 학년의 내신 강좌는 아직 준비 중이에요. 필요한 강좌는 선생님께 말해 주세요. 작품 제목을 위 검색 줄에 넣으면 전체에서 찾을 수 있고, 「수능」과 「책읽기」는 지금 고를 수 있어요.</div></div>';
+   if(!STU&&!AG.free&&k==='0'&&!AG.fix&&!(AG.q||'').trim())h+='<div class="kzt"><div class="kze">이 학생의 학교와 학년에 맞는 내신 강좌가 아직 없습니다. 「수능」과 「책읽기」는 지금 고를 수 있고, 작품 제목을 위 검색 줄에 넣으면 전체에서 찾습니다.</div></div>';
+   else if(STU&&k==='0'&&!AG.fix&&!(AG.q||'').trim())h+='<div class="kzt"><div class="kze">우리 학교 · 학년의 내신 강좌는 아직 준비 중이에요. 필요한 강좌는 선생님께 말해 주세요. 작품 제목을 위 검색 줄에 넣으면 전체에서 찾을 수 있고, 「수능」과 「책읽기」는 지금 고를 수 있어요.</div></div>';
    else if(k==='0'&&AG.s2&&!agFil('').length)h+='<div class="kzt"><div class="kze">이 학생의 학교와 학년에 맞는 내신 강좌가 아직 없습니다.</div></div>';
    else if(need&&!(AG.q||'').trim())h+='<div class="kzt"><div class="kze">'+E(L[0])+' 줄에서 하나를 고르면 강좌가 나옵니다. 지금 고른 범위의 강좌는 '+all.length+'개입니다.</div></div>';
    else{const pub0=all.filter(r=>AG.pub[r.lecture_id]!==false),pub=pub0.filter(r=>!agEmp(r.lecture_id)),emp=pub0.length-pub.length,un=all.length-pub0.length,list=AG.un?all:pub,show=list.slice(0,80);const tc={};show.forEach(r=>{const t=agT(r);tc[t]=(tc[t]||0)+1;});const RM=AG.m==='SPARK'||AG.m==='CLEAR';if(RM)agRounds(show.map(r=>r.lecture_id));
@@ -2552,8 +2554,8 @@ function exG(S,y){return AG.free?{ok:true,grade:S.gr,up:false}:exGrade(String(S.
 function exGrade(g,y){g=String(g||'');const lv=g.charAt(0),n=parseInt(g.replace(/\D/g,''),10),t=new Date(),sy=t.getFullYear()-(t.getMonth()+1<3?1:0),off=Math.max(y-sy,0),max=lv==='초'?6:3;if(!n||'초중고'.indexOf(lv)<0)return {ok:false,why:'학년('+g+')으로는 시험 학년을 정할 수 없습니다.'};if(n+off>max)return {ok:false,why:y+'년에는 학교가 바뀌는 학년입니다. 학생 정보의 학교와 학년을 새 학교로 바꾼 뒤에 지정해 주십시오.'};return {ok:true,grade:lv+(n+off),up:off>0};}
 async function exLoad(){const S=exSt(),key=[AG.free?'f':C.sid,S.sch,S.gr].join('|');if(XM.key===key)return;Object.assign(XM,{key:key,sch:S.sch,gr0:S.gr,cur:null,on:false,open:false,f:null,msg:'',who:'one',sel:{},ros:null,base:null,gr:'',sem:''});if(!S.sch||!S.gr)return;
  if(XM.allSch!==S.sch){XM.all=null;XM.allSch=S.sch;try{const a=await rpc('gz2_school_roster',{p_school:S.sch});if(a&&a.ok&&Array.isArray(a.rows))XM.all=a.rows;}catch(e){}if(XM.key!==key)return;}
- const R=exRoster(S.sch,S.gr);XM.ros=R;XM.base=S.sid||(R[0]||{}).sid||null;if(S.sid)XM.sel[S.sid]=true;/* 「시험범위」 화면에서 고른 시험이 있으면 그 시험을 고른 채로 둔다 */const pe=()=>{const p=XM.pre;if(p&&p.exam&&p.exam.id&&shortSch(p.sch)===shortSch(S.sch)&&p.gr===S.gr){XM.cur=p.exam;XM.on=true;}};if(!XM.base){pe();fsDraw();return;}
- try{const r=await rpc('gz2_next_scope',{p_sid:XM.base});if(XM.key!==key)return;XM.cur=(r&&r.exam)||null;}catch(e){XM.cur=null;}pe();
+ const R=exRoster(S.sch,S.gr);XM.ros=R;XM.base=S.sid||(R[0]||{}).sid||null;if(S.sid)XM.sel[S.sid]=true;if(!XM.base){fsDraw();return;}
+ try{const r=await rpc('gz2_next_scope',{p_sid:XM.base});if(XM.key!==key)return;XM.cur=(r&&r.exam)||null;}catch(e){XM.cur=null;}
  try{const c=await rpc('gz2_sg_context2',{p_sid:XM.base});if(XM.key!==key)return;const nd={};((c&&c.same)||[]).forEach(x=>{if(x.need!==undefined)nd[x.sid]=x.need;});XM.need=nd;}catch(e){XM.need={};}
  fsDraw();}
 function exFreeSync(){if(AG.free&&AG.grp!=='수능'){XM.key='';exLoad();}}
@@ -2615,9 +2617,7 @@ async function exAssign(){const ids=[...new Set(Object.keys(AG.ck).filter(i=>AG.
  AG.msg='「'+exName(XM.cur)+'」 범위에 강좌 '+sc+'개를 넣었습니다'+(dup?'(이미 범위에 있던 강좌 '+dup+'개)':'')+'. 학생 '+sids.length+'명에게 강좌 '+ids.length+'개를 배정했습니다. '+(bad?'하지 못한 것이 있습니다. 다시 체크해 눌러 주십시오. 자세한 내용: '+String(bad).slice(0,80):'');AG.good=!bad;
  if(C.sid&&!AG.free){try{C.prog=await rpc('gz2_card_progress',{p_sid:C.sid});}catch(e){}return drawCard();}fsDraw();}
 /* 학생 없이 열기 — 오거나이저 「시험범위」 칸이 이 자리 이름(pick)으로 연다. 이미 있는 줄(「학교」 → 「과목」)을 그대로 쓴다. */
-function pickFree(){AG.free=true;C.sid=null;C.name='';C.ctx={student:{}};AG.sid=null;FT.sid=null;FT.busy=false;XM.key='';['tt','cl','rs','hw','py'].forEach(i=>{if($(i))$(i).hidden=true;});$('cd').hidden=false;$('cd').innerHTML='<div style="margin:0 0 10px"><button class="b" id="pkBack">‹ 시간표</button></div><div id="cAsg"></div>';$('pkBack').onclick=()=>{AG.free=false;AG.open=false;XM.key='';pane('tt');};AG.open=true;AG.grp='내신';AG.msg='';agLoad('0. 내신');window.scrollTo(0,0);pickPre();}
-/* [국존 2026-12-27 20:03 승인] 「시험범위」 화면이 남긴 학교 · 학년(sessionStorage gz_pick_pre)을 읽어 「학교」 줄과 「과목」 줄을 미리 고른다. 과목이 둘 이상이면 과목은 선생님이 고른다 */
-function pickPre(){let p=null;try{p=JSON.parse(sessionStorage.getItem('gz_pick_pre')||'null');sessionStorage.removeItem('gz_pick_pre');}catch(e){}XM.pre=(p&&p.sch)?p:null;if(!p||!p.sch)return;let n=0,st=0;const go=()=>{const A=$('cAsg');if(!A||!AG.free)return;const B=[...A.querySelectorAll('button[data-fs^="agp:"]')];if(st===0){const b=B.find(x=>/^agp:s2:./.test(x.dataset.fs)&&shortSch(x.dataset.fs.slice(7))===shortSch(p.sch));if(b){b.click();st=1;n=0;}}else{const L=B.filter(x=>/^agp:s3:/.test(x.dataset.fs)&&x.dataset.fs.slice(7).indexOf(p.gr||'~')===0);if(L.length===1){L[0].click();return;}if(L.length>1)return;}if(++n<40)setTimeout(go,300);};setTimeout(go,400);}
+function pickFree(){AG.free=true;C.sid=null;C.name='';C.ctx={student:{}};AG.sid=null;FT.sid=null;FT.busy=false;XM.key='';['tt','cl','rs','hw','py'].forEach(i=>{if($(i))$(i).hidden=true;});$('cd').hidden=false;$('cd').innerHTML='<div style="margin:0 0 10px"><button class="b" id="pkBack">‹ 시간표</button></div><div id="cAsg"></div>';$('pkBack').onclick=()=>{AG.free=false;AG.open=false;XM.key='';pane('tt');};AG.open=true;AG.grp='내신';AG.msg='';agLoad('0. 내신');window.scrollTo(0,0);}
 /* 옛 화면의 수강신청 단추가 gz_open_view = pick:학생번호 를 남기면 그 학생 카드의 「강좌 배정」을 편다 */
 function pickStu(id){let n=0;const nm=()=>{let r='';((TT&&TT.solo)||[]).forEach(x=>{if(x.sid===id)r=x.n;});((TT&&TT.groups)||[]).forEach(g=>(g.roster||[]).forEach(x=>{if(x.sid===id)r=x.n;}));return r;};const go=()=>{if(!TT){if(++n<80)setTimeout(go,250);return;}AG.free=false;openCard(id,nm());let k=0;const op=()=>{const b=document.querySelector('#cd [data-fs="as"]');if(b){b.click();setTimeout(()=>{const c=$('cAsg');if(c)c.scrollIntoView({block:'start'});},600);}else if(++k<60)setTimeout(op,300);};setTimeout(op,600);};go();}
 
