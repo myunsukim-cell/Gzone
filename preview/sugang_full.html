@@ -2227,7 +2227,7 @@ render();
   function load(k){var f=S.f[k]||{};var a={part:k,sid:SID,q:f.q||null};if(k==='교과서'){a.pub=f.pub||null;a.grade=f.grade||null;a.sem=f.sem||null;}else{a.a=f.a||null;a.b=f.b||null;}
     S.B[k]=S.B[k]||null;call('gz2_sg_browse',{p:a}).then(function(r){S.B[k]=r||{ok:false};render();});}
   function reload(k){S.B[k]=undefined;delete S.B[k];render();}
-  function ctx(){return call('gz2_sg_context2',{p_sid:SID}).then(function(r){S.C=r||{ok:false,reason:'응답 없음'};if(S.C.ok&&S.C.student&&window.__sgLock)window.__sgLock(S.C.student.sch,S.C.student.gr);
+  function ctx(){if(EXQ&&!S.exq0){S.exq0=1;S.userTab=true;S.tab='scope';}return call('gz2_sg_context2',{p_sid:SID}).then(function(r){S.C=r||{ok:false,reason:'응답 없음'};if(S.C.ok&&S.C.student&&window.__sgLock)window.__sgLock(S.C.student.sch,S.C.student.gr);
     if(EXQ&&S.C.ok&&(!S.C.exam||Number(S.C.exam.id)!==EXQ)){return call('gz2_scope_list',{p_exam_id:EXQ}).then(function(L){S.C.exam={id:EXQ,name:EXN||'고른 시험',date:null};S.C.dd=null;S.C.scope=(Array.isArray(L)?L:[]).map(function(x){return {item_id:x.id,unit:x.unit,title:x.title,author:x.author,lectures:[],added:true,note:''};});S.EXO=true;if(!S.userTab)S.tab='scope';render();});}
     if(EXQ&&S.C.ok&&!S.userTab)S.tab='scope';render();});}
 
