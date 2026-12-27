@@ -2764,6 +2764,33 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
 #v13home{display:none;box-sizing:border-box;max-width:1180px;margin:0 auto;padding:14px 14px 60px;color:#1F2421;flex-direction:column;gap:12px}
 #v16.v13today #v13home{display:flex}
 /* [2026-10-31 국존 13판 · 남은 할 일 4번] 성적 추이 = 내 국어 여정(진학 조회에서 옮김) */
+/* [2026-12-28 MAP 채팅 615 · 국존 03:17] 「성적 추이」 맨 위 다섯 줄. 글자 13 · 16 · 19 · 24(점검표 C3), 누르는 줄 44 이상(G1) */
+#stTrend{margin:0 0 16px;background:#fff;border:1px solid #E2DED4;border-radius:14px;overflow:hidden;color:#17261F}
+#stTrend:empty{display:none}
+#stTrend .st-hero{background:#1E4D3B;color:#fff;padding:16px}
+#stTrend .st-now{font-size:13px;color:#CFE3D8}
+#stTrend .st-say{margin:4px 0 0;font-size:19px;line-height:1.4;font-weight:800;word-break:keep-all}
+#stTrend .st-say em{font-style:normal;color:#F2C9B8}
+#stTrend .st-body{padding:8px 16px 8px}
+#stTrend svg{display:block;width:100%;overflow:visible}
+#stTrend .st-lg{display:flex;gap:16px;font-size:13px;color:#4E5C55;padding:4px 0 8px}
+#stTrend .st-lg span{margin-left:auto}#stTrend .st-lg span+span{margin-left:0}
+#stTrend .st-lg i{display:inline-block;vertical-align:-1px;margin-right:4px}#stTrend .st-lg i.sc{width:9px;height:9px;border-radius:50%;background:#1E4D3B}#stTrend .st-lg i.gr{width:11px;height:11px;border-radius:3px;background:#9A6B00}
+#stTrend .st-r{display:block;width:100%;min-height:44px;padding:12px 0 8px;border:0;border-top:1px solid #EEEAE0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+#stTrend .st-r[disabled]{cursor:default}
+#stTrend .st-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+#stTrend .st-nm{font-size:16px;font-weight:800;white-space:nowrap}#stTrend .st-nm small{font-size:13px;font-weight:400;color:#4E5C55;margin-left:8px}
+#stTrend .st-dl{font-size:13px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}#stTrend .st-dl small{font-size:13px;font-weight:400;color:#4E5C55;margin-right:8px}
+#stTrend .up{color:#1E4D3B}#stTrend .down{color:#A4472F}#stTrend .same{color:#7A867F}
+#stTrend .st-back{border:0;background:none;font:inherit;font-size:16px;font-weight:700;color:#1E4D3B;min-height:44px;padding:0;cursor:pointer}
+#stTrend .st-h1{margin:4px 0;font-size:24px;font-weight:800}
+#stTrend .st-h2{font-size:16px;color:#4E5C55;margin-bottom:16px}#stTrend .st-h2 b{font-weight:800}
+#stTrend .st-list{border-top:1px solid #17261F;margin-top:16px}
+#stTrend .st-t{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid #EEEAE0}
+#stTrend .st-t .a{font-size:16px;font-weight:700}#stTrend .st-t .d{font-size:13px;color:#4E5C55;margin-top:4px}
+#stTrend .st-t .s{font-size:16px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}#stTrend .st-t .s small{font-size:13px;font-weight:400;color:#4E5C55}
+#stTrend .st-w{display:block;margin:4px 0 0 auto;border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:#A4472F;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0;cursor:pointer}
+
 #v13trend{display:none;box-sizing:border-box;max-width:1180px;margin:0 auto;padding:14px 14px 60px;color:#1F2421;--s8:8px;--s16:16px;--ink:#17261F;--ink2:#4E5C55;--ink3:#7A867F;--line:#E2E5DF}
 #v16.v13trend .vbody,#v16.v13trend .vchips{display:none!important}
 #v16.v13trend #v13trend{display:block}
@@ -3900,7 +3927,7 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
   function v13top(k){
     if(k==='today'){goToday();return;}
     if(k==='gpath'){if(window.gzOpenGpath)gzOpenGpath();return;}
-    if(k==='trend'){V.home=false;V.rep=false;V.trend=true;render();jyLoad();window.scrollTo(0,0);visit(8);return;}
+    if(k==='trend'){V.home=false;V.rep=false;V.trend=true;render();jyLoad();stLoad();window.scrollTo(0,0);visit(8);return;}
     if(k==='report'){V.home=false;V.trend=false;V.rep=true;render();repLoad();window.scrollTo(0,0);visit(9);return;}}
   $('v13home').addEventListener('click',function(e){
     var q=e.target.closest('[data-why13]'); if(q){e.stopPropagation();var i=+q.dataset.why13;V13.help=(V13.help===i?null:i);v13paint();var w=$('v13why');if(w&&w.scrollIntoView)w.scrollIntoView({behavior:'smooth',block:'nearest'});return;}
@@ -3946,7 +3973,7 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
   $('v13rep').addEventListener('click',function(e){if(e.target.closest('[data-reptrend]')){var tb=document.querySelector('[data-v13="trend"]');if(tb){tb.click();return;}}},true);
   $('v13rep').addEventListener('click',function(e){if(!e.target.closest('[data-repmore]'))return;V.user=true;go(9);visit(9);});
   /* [2026-10-31 국존 13판 · 남은 할 일 4번] 성적 추이 단추 = 내 국어 여정(gpath.html에서 옮김, 그림 코드는 같은 판) */
-  $('v13trend').innerHTML='<div class="card" id="jyCard"><div class="t2">내 국어 여정</div><div class="sub" style="margin-bottom:var(--s8)">지금 학기가 오른쪽 끝이고 그 옆이 목표예요. 학기를 누르면 아래에 그 학기 점수표가 나와요. 아래 막대를 왼쪽으로 밀면 중1까지 보여요.</div><div style="position:relative"><div class="jy-scroll"><div class="jy-box" id="jyBox"><div class="sub" style="padding:var(--s16)">불러오는 중…</div></div></div><div id="jyLabs" aria-hidden="true" style="position:absolute;left:0;right:0;top:0;pointer-events:none"></div></div><div id="jyDet"></div></div><button type="button" class="more" data-trmore="1">학원 테스트와 모의고사 점수 자세히 보기 ›</button>';
+  $('v13trend').innerHTML='<div id="stTrend"></div><div class="card" id="jyCard"><div class="t2">내 국어 여정</div><div class="sub" style="margin-bottom:var(--s8)">지금 학기가 오른쪽 끝이고 그 옆이 목표예요. 학기를 누르면 아래에 그 학기 점수표가 나와요. 아래 막대를 왼쪽으로 밀면 중1까지 보여요.</div><div style="position:relative"><div class="jy-scroll"><div class="jy-box" id="jyBox"><div class="sub" style="padding:var(--s16)">불러오는 중…</div></div></div><div id="jyLabs" aria-hidden="true" style="position:absolute;left:0;right:0;top:0;pointer-events:none"></div></div><div id="jyDet"></div></div><button type="button" class="more" data-trmore="1">학원 테스트와 모의고사 점수 자세히 보기 ›</button>';
   var JY={d:null,sel:null};
 function jyLevel(g){var m=/^(중|고)([1-3])/.exec(String(g||''));return m?(m[1]==='중'?0:3)+(+m[2]):0;}
 function jyIdx(dstr,L){var d=new Date(dstr+'T12:00:00'),n=new Date();var y=d.getFullYear(),mo=d.getMonth()+1;var sy=mo<3?y-1:y,sem=(mo>=3&&mo<=7)?1:2;
@@ -3954,6 +3981,72 @@ function jyIdx(dstr,L){var d=new Date(dstr+'T12:00:00'),n=new Date();var y=d.get
 function jyNow(L){var nm=new Date().getMonth()+1;return (L-1)*2+((nm>=3&&nm<=7)?0:1);}
 function jyAch(v){return v>=90?'A':v>=80?'B':v>=70?'C':v>=60?'D':'E';}
 var JY_AC={A:'#123E73',B:'#2F6DB5',C:'#7FA6D6',D:'#BFD2EA',E:'#E3EBF5'},JY_AT={A:'#fff',B:'#fff',C:'#0E2A4D',D:'#0E2A4D',E:'#0E2A4D'};
+/* [2026-12-28 MAP 채팅 615 · 국존 03:17 「저장. 학생 페이지 반영」 · 03:22 「함수 넣기 승인」] 「성적 추이」 맨 위 다섯 줄 — 복습 테스트 · 심화 테스트 · 월례평가 · 학교 시험 · 모의고사. 시험을 본 횟수만큼 점을 찍고(국존 03:03), 학교 시험 · 모의고사는 점수 선과 등급 선을 함께(국존 03:10), 줄을 누르면 그 시험만(국존 02:56). 값은 gz2_score_trend */
+var GZTR={d:null,K:null,view:-1,MS:[],TOT:1};
+var GZTR_W={up:'상승',same:'유지',down:'하락'},GZTR_C={up:'#1E4D3B',same:'#8B928D',down:'#A4472F'},GZTR_G='#9A6B00';
+var GZTR_J=[[12,22],[1,5],[1,20],[2,4],[2,19],[3,6],[3,21],[4,5],[4,20],[5,6],[5,21],[6,6],[6,21],[7,7],[7,23],[8,8],[8,23],[9,8],[9,23],[10,8],[10,24],[11,8],[11,22],[12,7]];
+function stSeason(t){var m=+t.slice(5,7),d=+t.slice(8,10),v=m*100+d,i=23;if(v>=1222)i=0;else for(var a=1;a<24;a++){if(v>=GZTR_J[a][0]*100+GZTR_J[a][1])i=a;}return (Math.floor(i/3)+1)+'시즌 '+['전반','중반','후반'][i%3];}
+function stMd(d){return (+d.slice(5,7))+'/'+(+d.slice(8,10));}
+function stPc(k,x){return x[2]/(x[5]||k.full)*100;}
+function stTr(k){var t=k.t;if(t.length<2)return 'none';var d=stPc(k,t[t.length-1])-stPc(k,t[t.length-2]);return d>3?'up':d<-3?'down':'same';}
+function stGn(x){return x[4]!=null&&/^\d/.test(String(x[4]))?+String(x[4]).charAt(0):null;}
+function stDual(k){return k.t.some(function(x){return stGn(x)!=null;});}
+function stBuild(r){var W=r.wr||{},K=[];
+ function tests(A){return A.map(function(x){var ok=x.tq>0&&x.wc!=null;return [x.d,String(x.nm||'').replace(/\s*복습\s*테스트$/,''),ok?x.tq-x.wc:+x.sc,W[x.d]||0,null,ok?x.tq:100,ok?'개':'점'];});}
+ K.push({k:'복습 테스트',full:100,t:tests(r.rt||[])});K.push({k:'심화 테스트',full:100,t:tests(r.at||[])});
+ K.push({k:'월례평가',full:100,t:(r.mo||[]).map(function(x){return [x.d,x.nm,+x.sc,0,null,100,'점'];})});
+ function ex(f){return (r.ex||[]).filter(f).map(function(x){var m=+x.d.slice(5,7);return [x.d,(x.cat==='내신'?(m>=3&&m<=7?'1학기 ':'2학기 '):'')+x.nm,+x.sc,0,x.g,100,'점'];});}
+ K.push({k:'학교 시험',full:100,t:ex(function(x){return x.cat==='내신';})});K.push({k:'모의고사',full:100,t:ex(function(x){return x.cat!=='내신';})});
+ var T=new Date(r.today+'T12:00:00'),y=T.getFullYear(),m=T.getMonth();GZTR.MS=[];GZTR.TOT=0;
+ for(var i=9;i>=0;i--){var a=new Date(y,m-i,1),n=new Date(a.getFullYear(),a.getMonth()+1,0).getDate();GZTR.MS.push([a.getFullYear(),a.getMonth()+1,n]);GZTR.TOT+=n;}
+ GZTR.K=K;}
+function stX(d){var y=+d.slice(0,4),m=+d.slice(5,7),dd=+d.slice(8,10),s=0;for(var i=0;i<GZTR.MS.length;i++){if(GZTR.MS[i][0]===y&&GZTR.MS[i][1]===m)return 8+330*(s+dd)/GZTR.TOT;s+=GZTR.MS[i][2];}return d<GZTR.MS[0][0]+'-'?8:338;}
+function stIn(d){var a=GZTR.MS[0];return d>=a[0]+'-'+('0'+a[1]).slice(-2)+'-01';}
+function stLane(k,j){var t=k.t.filter(function(x){return stIn(x[0]);}),D=stDual(k),H=D?98:52,SH=D?46:52,s='<svg viewBox="0 0 346 '+H+'" style="height:'+H+'px" aria-hidden="true">',a=0;
+ GZTR.MS.forEach(function(m){var x=8+330*a/GZTR.TOT;s+='<line x1="'+x+'" x2="'+x+'" y1="0" y2="'+H+'" stroke="#F0F1EF"/>';a+=m[2];});
+ if(!t.length)return s+'</svg>';
+ var v=t.map(function(x){return stPc(k,x);}),mn=Math.min.apply(0,v),mx=Math.max.apply(0,v),r=Math.max(mx-mn,12),mid=(mx+mn)/2,c=GZTR_C[j]||'#8B928D',top=D?16:0;
+ var P=t.map(function(x,i){return [stX(x[0]),top+(SH-top)/2-(v[i]-mid)/r*(SH-top-14)];});
+ if(P.length>1){s+='<path d="'+P.map(function(p,i){return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' ')+'" fill="none" stroke="#B9BFBA" stroke-width="1.4" stroke-linejoin="round"/>';
+  var e=P[P.length-1],b=P[P.length-2];s+='<path d="M'+b[0].toFixed(1)+' '+b[1].toFixed(1)+' L'+e[0].toFixed(1)+' '+e[1].toFixed(1)+'" stroke="'+c+'" stroke-width="2.4" stroke-linecap="round"/>';}
+ P.forEach(function(p,i){var last=i===P.length-1;s+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(last?4.5:2.6)+'" fill="'+(last?c:'#fff')+'" stroke="'+(last?c:'#8B928D')+'" stroke-width="1.3"/>';
+  if(D)s+='<text x="'+p[0].toFixed(1)+'" y="'+(p[1]-8).toFixed(1)+'" font-size="13" font-weight="'+(last?700:400)+'" text-anchor="middle" fill="'+(last?c:'#4E5C55')+'">'+t[i][2]+'</text>';});
+ if(D){var gy=function(g){return 64+(g-1)*5.5;},Q=[];s+='<line x1="8" x2="338" y1="55" y2="55" stroke="#E7E9E6"/>';
+  t.forEach(function(x,i){var g=stGn(x);if(g!=null)Q.push([P[i][0],gy(g),g]);});
+  if(Q.length>1)s+='<path d="'+Q.map(function(p,i){return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' ')+'" fill="none" stroke="'+GZTR_G+'" stroke-width="1.6"/>';
+  Q.forEach(function(p){s+='<rect x="'+(p[0]-9)+'" y="'+(p[1]-9)+'" width="18" height="18" rx="4" fill="'+GZTR_G+'"/><text x="'+p[0]+'" y="'+(p[1]+4.5)+'" font-size="13" font-weight="700" text-anchor="middle" fill="#fff">'+p[2]+'</text>';});}
+ return s+'</svg>';}
+function stBig(k,j){var t=k.t.slice(-17),D=stDual(k),H=D?196:132,n=t.length,c=GZTR_C[j]||'#8B928D',v=t.map(function(x){return stPc(k,x);}),mn=Math.min.apply(0,v),mx=Math.max.apply(0,v),r=Math.max(mx-mn,12),mid=(mx+mn)/2;
+ var P=v.map(function(y,i){return [14+318*(n>1?i/(n-1):.5),66-(y-mid)/r*66+2];}),s='<svg viewBox="0 0 346 '+H+'" style="height:'+H+'px" aria-hidden="true">';
+ if(n>1){s+='<path d="'+P.map(function(p,i){return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' ')+'" fill="none" stroke="#B9BFBA" stroke-width="1.4" stroke-linejoin="round"/>';var e=P[n-1],b=P[n-2];s+='<path d="M'+b[0]+' '+b[1]+' L'+e[0]+' '+e[1]+'" stroke="'+c+'" stroke-width="2.6" stroke-linecap="round"/>';}
+ P.forEach(function(p,i){var last=i===n-1,lab=n<=7||i%3===(n-1)%3;s+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(last?4.5:2.8)+'" fill="'+(last?c:'#fff')+'" stroke="'+(last?c:'#8B928D')+'" stroke-width="1.4"/>'+((n<=9||last||i%2===(n-1)%2)?'<text x="'+p[0].toFixed(1)+'" y="'+(p[1]-9).toFixed(1)+'" text-anchor="middle" font-size="13" font-weight="'+(last?700:400)+'" fill="'+(last?c:'#4E5C55')+'">'+t[i][2]+'</text>':'')+(lab?'<text x="'+p[0].toFixed(1)+'" y="'+(H-2)+'" text-anchor="middle" font-size="13" fill="#7A867F">'+stMd(t[i][0])+'</text>':'');});
+ if(D){var gy=function(g){return 132+(g-1)*9;},Q=[];s+='<line x1="0" x2="346" y1="112" y2="112" stroke="#E7E9E6"/>';
+  t.forEach(function(x,i){var g=stGn(x);if(g!=null)Q.push([P[i][0],gy(g),g]);});
+  if(Q.length>1)s+='<path d="'+Q.map(function(p,i){return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' ')+'" fill="none" stroke="'+GZTR_G+'" stroke-width="1.8"/>';
+  Q.forEach(function(p){s+='<rect x="'+(p[0]-10)+'" y="'+(p[1]-10)+'" width="20" height="20" rx="5" fill="'+GZTR_G+'"/><text x="'+p[0]+'" y="'+(p[1]+4.5)+'" font-size="13" font-weight="700" text-anchor="middle" fill="#fff">'+p[2]+'</text>';});}
+ return s+'</svg>';}
+function stJosa(w,a,b){return w+((w.charCodeAt(w.length-1)-0xAC00)%28?a:b);}
+function stSay(){var u=[],d=[],n=0;GZTR.K.forEach(function(k){var j=stTr(k);if(k.t.length)n++;if(j==='up')u.push(k.k);if(j==='down')d.push(k.k);});
+ if(!n)return '시험을 보면 여기에 흐름이 쌓여요';if(!u.length&&!d.length)return '지난번과 비슷해요';
+ return (u.length?stJosa(u.join(' · '),'이','가')+' 올랐어요':'')+(u.length&&d.length?'<br>':'')+(d.length?'<em>'+stJosa(d.join(' · '),'은','는')+' 내려갔어요</em>':'');}
+function stPaint(){var el=$('stTrend');if(!el||!GZTR.K)return;var h='';
+ if(GZTR.view<0){var a=0,ax='<svg viewBox="0 0 346 16" style="height:16px" aria-hidden="true">';GZTR.MS.forEach(function(m){ax+='<text x="'+(8+330*a/GZTR.TOT)+'" y="12" font-size="13" fill="#7A867F">'+m[1]+'</text>';a+=m[2];});ax+='</svg>';
+  h+='<div class="st-hero"><div class="st-now">'+stSeason(GZTR.d.today)+'</div><p class="st-say">'+stSay()+'</p></div><div class="st-body"><div class="st-ax">'+ax+'<div class="st-lg">위 숫자는 달이에요 <span><i class="sc"></i>점수</span><span><i class="gr"></i>등급</span></div></div>';
+  GZTR.K.forEach(function(k,i){var j=stTr(k),t=k.t,n=t.length,g=n?stGn(t[n-1]):null,g0=n>1?stGn(t[n-2]):null;
+   h+='<button type="button" class="st-r" data-st="'+i+'"'+(n?'':' disabled')+'><span class="st-hd"><span class="st-nm">'+k.k+'<small>'+(n?n+'회':'기록이 없어요')+'</small></span><span class="st-dl '+j+'">'+(n>1?'<small>'+t[n-2][2]+' → '+t[n-1][2]+t[n-1][6]+(g!=null?' · '+(g0!=null&&g0!==g?g0+' → ':'')+g+'등급':'')+'</small>'+GZTR_W[j]:n===1?'<small>'+t[0][2]+t[0][6]+(g!=null?' · '+g+'등급':'')+'</small>':'')+'</span></span>'+stLane(k,j)+'</button>';});
+  h+='</div>';
+ }else{var k=GZTR.K[GZTR.view],j=stTr(k),t=k.t,n=t.length,v=t.map(function(x){return x[2];}),u=t[n-1][6];
+  h+='<div class="st-body"><button type="button" class="st-back" data-stback="1">‹ 성적 통계</button><h3 class="st-h1">'+k.k+'</h3><div class="st-h2">'+n+'회 · 처음 '+v[0]+u+' · 이번 '+v[n-1]+u+(j!=='none'?' <b class="'+j+'">'+GZTR_W[j]+'</b>':'')+'</div>'+stBig(k,j)+'<div class="st-list">';
+  t.slice().reverse().forEach(function(x){var g=stGn(x);h+='<div class="st-t"><div><div class="a">'+esc(x[1])+'</div><div class="d">'+stMd(x[0])+(g!=null?' · '+g+'등급':'')+'</div></div><div><div class="s">'+x[2]+(x[6]==='점'?'<small>점</small>':'<small> / '+x[5]+'</small>')+'</div>'+(x[3]?'<button type="button" class="st-w" data-stwrong="1">이날 남은 오답 '+x[3]+'문항 ›</button>':'')+'</div></div>';});
+  h+='</div></div>';}
+ el.innerHTML=h;}
+function stLoad(){if(GZTR.d){stPaint();return;}var el=$('stTrend');if(el)el.innerHTML='<div class="st-body"><div class="sub" style="padding:16px 0">불러오는 중…</div></div>';
+ rpc('gz2_score_trend',tok()).then(function(r){if(!r||r.ok===false){if(el)el.innerHTML='';return;}GZTR.d=r;stBuild(r);stPaint();}).catch(function(){if(el)el.innerHTML='';});}
+document.addEventListener('click',function(e){var el=$('stTrend');if(!el||!el.contains(e.target))return;
+ var b=e.target.closest('[data-st]');if(b){GZTR.view=+b.dataset.st;stPaint();el.scrollIntoView({block:'start'});return;}
+ if(e.target.closest('[data-stback]')){GZTR.view=-1;stPaint();return;}
+ if(e.target.closest('[data-stwrong]')){if(window.v16go)window.v16go(2);}});
+
 function jyLoad(){if(JY.d){jyPaint();return;}
  rpc('gz2_gpath_journey',tok()).then(function(r){if(!r||r.ok===false){$('jyBox').innerHTML='<div class="sub" style="padding:var(--s16)">여정을 불러오지 못했어요'+(r&&r.reason?' — '+esc(r.reason):'')+'</div>';return;}JY.d=r;jyPaint();});}
 function jyData(){var r=JY.d,L=jyLevel(r.grade),T=[];
