@@ -35,10 +35,10 @@
 /* 1년 커리큘럼표 (시안 2026-12-27) */
 .yt{width:100%;border-collapse:collapse;table-layout:fixed;background:var(--sheet);border:1px solid var(--line);font-size:13px}
 .yt th,.yt td{border:1px solid var(--line);padding:6px;vertical-align:top;text-align:left}
-.yt thead th{position:sticky;top:44px;background:var(--green);color:#fff;font-weight:700;text-align:center;z-index:5}
+.yt thead th{position:sticky;top:var(--ybar,56px);background:var(--green);color:#fff;font-weight:700;text-align:center;z-index:5}
 .yt th.ym{width:52px;text-align:center;background:var(--green-wash);color:var(--ink);font-size:15px}
 .yt tr.now th.ym{background:#db7000;color:#fff}
-.yt .yb{display:block;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:4px;margin:0 0 2px;font:500 13px var(--f);color:var(--ink);cursor:pointer;line-height:1.35}
+.yt .yb{display:block;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:3px 4px;margin:0;font:500 12.5px var(--f);color:var(--ink);cursor:pointer;line-height:1.35}
 .yt .yb:hover,.yt .yb.on{background:var(--green-wash)}
 .yt .yb .wk{color:var(--mid);font-size:12px;margin-right:4px}
 .yt .yb .tg{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 4px;margin-left:4px;white-space:nowrap}
@@ -700,8 +700,8 @@ function drawYear(){const now=new Date(),cm=now.getFullYear()===YR.y?now.getMont
  const cell=(m,g)=>{const L=yrGroups(m,g);if(!L.length)return '<span class="none">없음</span>';return L.map(o=>{const nw=o.ids.filter(i=>wb.has(i)).length,cls=new Set(YR.G.filter(x=>o.ids.includes(x.week_book_id)&&x.status!=="취소").map(x=>x.group_key)).size;
    return `<button class="yb${YR.sel===o.ids.join(",")?" on":""}" data-yb="${o.ids.join(",")}" title="${esc(o.title)}"><span class="wk">${yrWk(o.weeks)}${o.track!=="기본"?" ("+esc(o.track)+")":""}</span>${esc(o.title)}<span class="tg ${nw?"w1":"w0"}">${nw?"워크북 "+nw+"/"+o.ids.length:"워크북 없음"}</span>${cls?`<span class="tg cl">${cls}반</span>`:""}</button>`;}).join("");};
  $("#main").innerHTML=`<div style="display:grid;gap:12px"><p class="t13">${YR.y}년 초1~중2 · 도서 ${B8.length}주분 · 워크북이 있는 주 ${B8.filter(b=>wb.has(b.id)).length}주분 · 책을 누르면 워크북과 그 책을 하는 반이 아래에 나옵니다.</p><div id="yrDt"></div>
- <div style="overflow-x:auto"><table class="yt" style="min-width:1180px"><thead><tr><th class="ym" style="background:var(--green);color:#fff">월</th>${YG.map(g=>`<th>${g}</th>`).join("")}</tr></thead><tbody>${[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>`<tr class="${m===cm?"now":""}"><th class="ym">${m}월</th>${YG.map(g=>`<td>${cell(m,g)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
- $("#main").querySelectorAll("[data-yb]").forEach(b=>b.onclick=()=>{YR.sel=YR.sel===b.dataset.yb?null:b.dataset.yb;$("#main").querySelectorAll(".yb").forEach(x=>x.classList.toggle("on",x.dataset.yb===YR.sel));drawYearDt();});drawYearDt();}
+ <div><table class="yt"><thead><tr><th class="ym" style="background:var(--green);color:#fff">월</th>${YG.map(g=>`<th>${g}</th>`).join("")}</tr></thead><tbody>${[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>`<tr class="${m===cm?"now":""}"><th class="ym">${m}월</th>${YG.map(g=>`<td>${cell(m,g)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+ document.documentElement.style.setProperty("--ybar",document.querySelector(".bar").offsetHeight+"px");$("#main").querySelectorAll("[data-yb]").forEach(b=>b.onclick=()=>{YR.sel=YR.sel===b.dataset.yb?null:b.dataset.yb;$("#main").querySelectorAll(".yb").forEach(x=>x.classList.toggle("on",x.dataset.yb===YR.sel));drawYearDt();});drawYearDt();}
 function drawYearDt(){const el=$("#yrDt");if(!el)return;if(!YR.sel){el.innerHTML="";return;}const ids=YR.sel.split(",").map(Number),R=YR.B.filter(b=>ids.includes(b.id)),b0=R[0],today=kitDateStr(new Date());const f=s=>s?(+s.slice(5,7))+"월 "+(+s.slice(8,10))+"일":"";
  const G=YR.G.filter(x=>ids.includes(x.week_book_id)&&x.status!=="취소").sort((a,b)=>(a.session_date||"").localeCompare(b.session_date||""));const nx=G.filter(x=>x.session_date&&x.session_date>=today);
  el.innerHTML=`<div class="card ydt"><div class="row"><p class="t19">『${esc(cleanTitle(b0.title))}』</p><span class="sp"></span><button class="btn s" id="yrX">닫기 ✕</button></div>
