@@ -1908,8 +1908,10 @@ function exsDraw(){const box=document.getElementById('exmat');if(!box||!EXS.rows
   box.innerHTML=h;}
 function exsEdit(id,btn){const old=document.getElementById('scopeEd'),tr=btn.closest('tr');if(old){const was=old.closest('tr').previousElementSibling===tr;old.closest('tr').remove();if(was)return;}
   const n=document.createElement('tr');n.innerHTML='<td colspan="5" style="text-align:left;background:#f8f9fb"><div id="scopeEd" style="display:none;padding:6px 4px"></div></td>';tr.after(n);window.CARD_SID=null;scopeEditOpen(id);}
+/* [국존 2026-12-27 17:58 「왼쪽의 시험범위는 뷰어임. 정해진 시험범위를 확인하는 부분. 여기서 다시 빠진 것, 조정 등을 하려면 다시 수강신청 페이지를 여는 버튼이 있어야 하고, 그것을 열면 다시 수강신청 배정 페이지로 가게 해야 함」] */
+function openPickAll(){try{if(window.parent&&window.parent!==window){sessionStorage.setItem('gz_open_view','pick');window.parent.postMessage({gmap2:'open',f:'gmap2_shell.html'},'*');return;}}catch(_){}alert('G-MAP 2.0에 로그인한 화면 안에서 열어 주십시오.');}
 async function renderExam(m){
-  m.innerHTML='<div class="pick" id="exmat">학교 시험표 불러오는 중…</div><details class="pick" id="exall"><summary>네 시기 모두 보기</summary><div id="exallb"></div></details><div class="pick" id="exrcpt">저장 기록 불러오는 중…</div>';
+  m.innerHTML='<div class="pick" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="flex:1;font-size:14px">정해진 시험범위를 확인하는 화면입니다. 빠진 것을 넣거나 고치려면 수강신청 배정에서 합니다.</span><button type="button" class="tb" style="font-size:14px;min-height:40px;padding:6px 14px" onclick="openPickAll()">수강신청 배정 열기 ›</button></div>'+'<div class="pick" id="exmat">학교 시험표 불러오는 중…</div><details class="pick" id="exall"><summary>네 시기 모두 보기</summary><div id="exallb"></div></details><div class="pick" id="exrcpt">저장 기록 불러오는 중…</div>';
   try{
     const rows=await rpc('gzone_exam_scope_schools');EXS.rows=rows||[];exsDraw();
     const P=['mid1','fin1','mid2','fin2'], PN=['1중간','1기말','2중간','2기말'];
@@ -3219,6 +3221,8 @@ body.full #v8frame{max-width:980px;margin:0 auto}
     b.onclick=function(){try{COACH_SID=0;}catch(e){}window.COACH_SID=0;if(typeof go==='function')go('4p');};host.parentNode.insertBefore(b,host);}
   /* 수강신청은 Storage 최신판을 연다 — github.io 사본(2026-09-19)은 학교·학년 고정과 과제 지정이 없다(2026-10-28 14:59 국존 지적) */
   window.openSugang=function(sid){var s=sid||(typeof COACH_SID!=='undefined'&&COACH_SID)||window.COACH_SID;if(!s){alert('고른 학생이 없어요. 학생을 먼저 골라 주세요.');return;}
+    /* [국존 2026-12-26 19:50 「모든 수강 신청 페이지는 이것으로 통일」] 새 선생님 화면의 그 학생 「강좌 고르기」를 연다. 맨 위 틀 밖에서 열렸을 때만 앞 화면으로 간다 */
+    try{if(window.parent&&window.parent!==window){sessionStorage.setItem('gz_open_view','pick:'+s);window.parent.postMessage({gmap2:'open',f:'gmap2_shell.html'},'*');return;}}catch(_){}
     var qs='?mode=teacher&student_id='+s,w=window.open('','gzsugang');if(!w){alert('새 창이 막혀 있어요. 이 사이트의 새 창 열기를 허용해 주세요.');return;}
     try{w.document.open();w.document.write('<!doctype html><meta charset="utf-8"><title>수강신청</title><body style="font:15px sans-serif;padding:24px">수강신청 불러오는 중…</body>');w.document.close();}catch(e){}
     fetch('https://qcnsadcpsonuxnjyrlez.supabase.co/storage/v1/object/public/apps/sugang.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
