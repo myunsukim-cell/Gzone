@@ -2144,11 +2144,13 @@ render();
   /* [2026-12-17 MAP 채팅 540 · 국존 00:08 「담아 두면, 다음 커리큘럼에 쌓이게 할 것」 · 00:16 「다음 연결되는 교사 페이지로」]
      학생이 학생 페이지에서 담아 둔 것(gz2_sg_next)을 「내 강좌」 탭 맨 위에 보인다. 강좌가 있는 줄은 「담기」로 이번 주 할 양에 넣어 학생에게 보낸다. */
   function nextLoad(){if(S.NXl)return;S.NXl=1;call('gz2_sg_next',{p_sid:SID}).then(function(r){S.NX=(r&&r.ok&&r.rows)||[];render();});}
+  /* 2026-12-17 국존 18:00 「승인」 — 본점이 누른 상태(제작 중 · 보류 · 반려). 시험판: 테스트 학생 646만. */
+  function nxMake(r){var m=(String(SID)==='646'||window.gzMakeOn)&&r.make;if(!m)return '';var d=m.due?(+String(m.due).slice(5,7))+'/'+(+String(m.due).slice(8,10)):'';return '<span class="mini" style="font-weight:700;color:'+(m.st==='반려'?'#A4472F':'#1E4D3B')+'">'+(m.st==='진행'?'제작 중'+(d?' · '+d+'까지':''):esc(m.st)+(m.why?' · '+esc(m.why):''))+'</span>';}
   function nextBox(){nextLoad();var N=S.NX;if(N==null)return '<div class="box"><h3>다음 커리큘럼</h3><span class="mini">불러오는 중…</span></div>';
     var w=N.filter(function(r){return !r.mine;}),HK=['영상','교안','SPARK','CLEAR'];
     var h='<div class="box"><h3>다음 커리큘럼 '+w.length+'개</h3><div class="mini" style="margin-bottom:6px">학생이 학생 페이지에서 담아 둔 것이에요. 공부할 순서를 학생과 정하고, 「담기」로 이번 주 할 양에 넣어 보내요.</div>';
-    h+=w.length?w.map(function(r){var hv=r.hv||[0,0,0,0];return '<div class="row"><span>'+esc(r.title||'')+'</span><span class="mini">'+esc(String(r.at||'').slice(5,10).replace('-','/'))+' 담음</span><span class="sp"></span>'
-      +(r.kind==='강좌'?'<span class="mini">강좌 없음 · 본점에 강좌 신청됨</span>':'<span class="mini">'+HK.map(function(k,i){if(i===0&&/\d{4}년\s*\d+월\s*고\d/.test(r.title||'')&&/(화법|문법|언어|매체)/.test(r.title||''))return ''; /* 2026-12-17 국존 15:43 「영상만 뺄 것. 교안은 그대로 유지」 */ return '<span style="'+(hv[i]?'font-weight:800;color:#111':'color:#bbb')+'">'+k+'</span>';}).join(' ')+'</span>'+addBtn({id:r.lecture_id,title:r.title}))+'</div>';}).join(''):'<div class="mini">학생이 담아 둔 것이 없어요.</div>';
+    h+=w.length?w.map(function(r){var hv=r.hv||[0,0,0,0];return '<div class="row"><span>'+esc(r.title||'')+'</span><span class="mini">'+esc(String(r.at||'').slice(5,10).replace('-','/'))+' 담음</span>'+nxMake(r)+'<span class="sp"></span>'
+      +(r.kind==='강좌'?'<span class="mini">'+(r.make&&r.make.st==='반려'&&nxMake(r)?'강좌 없음':'강좌 없음 · 본점에 강좌 신청됨')+'</span>':'<span class="mini">'+HK.map(function(k,i){if(i===0&&/\d{4}년\s*\d+월\s*고\d/.test(r.title||'')&&/(화법|문법|언어|매체)/.test(r.title||''))return ''; /* 2026-12-17 국존 15:43 「영상만 뺄 것. 교안은 그대로 유지」 */ return '<span style="'+(hv[i]?'font-weight:800;color:#111':'color:#bbb')+'">'+k+'</span>';}).join(' ')+'</span>'+addBtn({id:r.lecture_id,title:r.title}))+'</div>';}).join(''):'<div class="mini">학생이 담아 둔 것이 없어요.</div>';
     return h+'</div>';}
   function mineTab(){var m=S.C.mine||[],a=m.filter(function(l){return l.in_scope;}),b=m.filter(function(l){return !l.in_scope;});
     var h=nextBox()+'<div class="box"><h3>수강 중인 강좌 '+m.length+'개</h3><div class="mini" style="margin-bottom:6px">학생에게 배정된 강좌예요. 새 배정과 예전 수강을 합친 수예요.</div>';
