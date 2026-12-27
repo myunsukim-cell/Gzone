@@ -633,7 +633,7 @@ document.getElementById('bfGo').onclick=bfLoad;document.getElementById('bfStu').
   el.querySelectorAll('.v3tabs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;det();});
   $('v3kdfix').onclick=()=>{KDOPEN=!KDOPEN;det();};
   const ki=$('v3kdin');if(ki)ki.onchange=()=>saveKd(r.id,ki.value);
-  const sb=$('nvscope');if(sb)sb.onclick=()=>openScope(r.id);
+  const sb=$('nvscope');if(sb)sb.onclick=()=>openSgScope(r);
   const fb=$('nvfullbtn');if(fb)fb.onclick=()=>{showOld(true);if(typeof scopeStatus==='function')scopeStatus(r.id);};}
  async function saveKd(id,v,quiet){const r=ALL.find(x=>x.id===id);if(!r)return;const prev=r.kd||'';
   const p={school:r.school,grade:r.grade,year:r.year,semester:r.semester,type:r.type,start:r.start||'',end:r.end||'',subject_date:v||'',exam_status:r.status||'예정',confirmed:!!r.confirmed};
@@ -641,7 +641,20 @@ document.getElementById('bfGo').onclick=bfLoad;document.getElementById('bfStu').
    if(!quiet)toast(r.school+' '+r.grade+' 국어일 '+(v?md(v)+'로 저장했습니다':'을 비웠습니다'),()=>saveKd(id,prev,true));}
   catch(err){toast(/400/.test(err.message)&&r.start?'국어일은 시험 기간('+md(r.start)+(r.end?'~'+md(r.end):'')+') 안이어야 합니다':'저장하지 못했습니다: '+err.message);}}
  function showOld(on){const L=document.querySelector('.layout');if(L)L.style.display=on?'':'none';$('nvoldbtn').textContent=on?'예전 화면 닫기':'예전 화면 열기 (교재 흐름판 · 생산 현황판 · 시험일 표 · 단계별 표)';}
- async function openScope(id){/* 범위 편집은 오른쪽 상세 안, 버튼 바로 아래에 연다 (KB-SCOPEGATE v1.1) — 편집기는 기존 scopeRender */
+ /* [국존 2026-12-27 17:38 「범위 등록-> 수강신청 페이지로 만들 것」 · 17:39 「수강신청 페이지 1개로 통일」] 「범위 등록」 · 「범위 편집」은 따로 만든 목차 고르기 대신 수강신청 화면(sugang.html, 교사 보기)을 그 시험으로 연다. 교과서 목차 · 다른 교과서 · 작품 · 수능 · 모의고사를 같은 화면에서 찾아 「범위에 넣기」로 담는다. 그 학교 · 학년 재원생이 없을 때만 앞의 목차 고르기를 연다 */
+async function openSgScope(r){const d=$('v3det');let host=$('nvscopebox');if(!host){host=document.createElement('div');host.id='nvscopebox';host.style.cssText='margin:12px 0 4px;padding:10px 12px;border:1.5px solid #263f64;border-radius:10px;background:#fff';}
+  const a=d?d.querySelector('#nvscope'):null;if(a&&a.parentElement)a.parentElement.insertAdjacentElement('afterend',host);else if(d)d.appendChild(host);
+  host.innerHTML='<div class="mini">수강신청 화면을 여는 중…</div>';
+  let ss=[];try{const j=await prpc('gz_prep_exam_students',{p_exam_id:r.id});ss=Array.isArray(j)?j:((j&&(j.students||j.rows||j.list))||[]);}catch(_){}
+  const sid=ss[0]&&(ss[0].id||ss[0].sid||ss[0].student_id);
+  if(!sid){try{await openScope(r.id);}catch(_){}return;}
+  const nm=[r.school,r.grade,r.exam_name||r.name||''].filter(Boolean).join(' ');
+  const u='https://myunsukim-cell.github.io/Gzone/sugang.html?mode=teacher&student_id='+sid+'&exam_id='+r.id+'&exam_name='+encodeURIComponent(nm);
+  host.innerHTML='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><b>범위 등록 — 수강신청 화면</b><span class="mini">「이번 시험범위」 탭에서 교과서 단원 · 작품 · 수능 · 모의고사를 찾아 「범위에 넣기」를 누릅니다. 이 시험의 학생 모두에게 반영됩니다.</span><button class="v3btn" id="nvsgre" style="margin-left:auto">범위 다시 읽기</button><a class="mini" href="'+u+'" target="gzsugang" rel="noopener">새 창으로 열기 ↗</a></div><iframe id="nvsgfr" title="수강신청" src="'+u+'" style="width:100%;height:78vh;border:1px solid #d7dde6;border-radius:8px;background:#fff"></iframe>';
+  const rb=$('nvsgre');if(rb)rb.onclick=()=>{try{window.draw();}catch(_){}};
+  if(!window.__sgScopeMsg){window.__sgScopeMsg=1;window.addEventListener('message',ev=>{try{if(ev.data&&ev.data.gz==='scope_changed'){window.__sgDirty=1;}}catch(_){}});}
+  host.scrollIntoView({behavior:'smooth',block:'start'});}
+async function openScope(id){/* 범위 편집은 오른쪽 상세 안, 버튼 바로 아래에 연다 (KB-SCOPEGATE v1.1) — 편집기는 기존 scopeRender */
   const d=$('v3det');let host=$('nvscopebox');if(!host){host=document.createElement('div');host.id='nvscopebox';host.style.cssText='margin:12px 0 4px;padding:10px 12px;border:1.5px solid #db7000;border-radius:10px;background:#fff';}
   const a=d?d.querySelector('#nvscope'):null;if(a&&a.parentElement)a.parentElement.insertAdjacentElement('afterend',host);else if(d)d.appendChild(host);
   host.innerHTML='<div class="mini">시험범위 편집 적재 중…</div>';
