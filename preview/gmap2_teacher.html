@@ -2548,8 +2548,9 @@ function exFreeSync(){if(AG.free&&AG.grp!=='수능'){XM.key='';exLoad();}}
 function exName(e){return String(e.name||'')+(e.date?' · '+String(e.date).slice(5).replace('-','/'):' · 날짜 미정');}
 function exRowsH(){const S=exSt();if(!S.sch||!S.gr)return '';if(XM.key!==[AG.free?'f':C.sid,S.sch,S.gr].join('|')){exLoad();return '';}
  const b=(on,k,t)=>'<button class="'+(on?'on':'')+'" data-fs="ex:'+k+'">'+E(t)+'</button>';
- let h='<div class="kzr"><span class="lb">시험</span><div class="ch">'+b(!XM.on&&!XM.open,'off','시험 범위 아님')+(XM.cur?b(XM.on,'on',exName(XM.cur)):'')+b(XM.open,'open',XM.cur?'시험 기간 고치기':'＋ 시험 기간 지정')+'</div></div>';
- if(XM.open){const F=XM.f||(XM.f=exDef()),G=exG(S,F.y);
+ let h='<div class="kzr"><span class="lb">시험</span><div class="ch">'+b(!XM.on&&!XM.open,'off','시험 범위 아님')+(XM.cur?b(XM.on,'on',exName(XM.cur)):'')+(XM.cur?'':'<span class="mini">일정표에 이 학교 · 학년의 시험이 아직 없습니다.</span>')+'</div></div>';
+ /* [국존 2026-12-27 19:41 「시험 기간은 왜 들어가냐. 이건 별도 일정표 있음」] 시험 기간은 여기서 넣지 않는다 */
+ if(false&&XM.open){const F=XM.f||(XM.f=exDef()),G=exG(S,F.y);
   h+='<div class="kzr"><span class="lb">연도</span><div class="ch">'+[F.y-1,F.y,F.y+1].filter(y=>y>=new Date().getFullYear()).map(y=>b(y===F.y,'y:'+y,y+'년')).join('')+'</div></div>'
    +'<div class="kzr"><span class="lb">학기 · 시험</span><div class="ch">'+['1학기 중간','1학기 기말','2학기 중간','2학기 기말'].map(v=>b(v===F.sem+' '+F.type,'st:'+v,v)).join('')+'</div></div>'
    +'<div class="kzr"><span class="lb">기간</span><div class="q" style="flex-wrap:wrap;align-items:center"><span class="mini" style="flex:0 0 auto">시작일</span><input type="text" id="exS" inputmode="numeric" maxlength="10" placeholder="시작 2027-04-27" value="'+E(F.start||'')+'" style="flex:1 1 130px"><span class="mini" style="flex:0 0 auto">끝나는 날</span><input type="text" id="exE" inputmode="numeric" maxlength="10" placeholder="끝 2027-04-29" value="'+E(F.end||'')+'" style="flex:1 1 130px"><span class="mini" style="flex:0 0 auto">국어 시험일</span><input type="text" id="exK" inputmode="numeric" maxlength="10" placeholder="국어 시험일" value="'+E(F.kd||'')+'" style="flex:1 1 130px"><button class="b go" data-fs="ex:save"'+((XM.busy||!G.ok)?' disabled':'')+'>'+(XM.busy?'저장하고 있습니다…':'시험 기간 저장')+'</button></div></div>'
