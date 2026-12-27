@@ -2445,7 +2445,7 @@ function asgH0(){if(!C.ctx)return '';const st=C.ctx.student||{};let h='<div clas
    if(AG.cg){const cs=AG.cs.filter(c=>c.target_grade===AG.cg);if(cs.length>1)h+=agRow('교재','cid',cs.map(c=>[String(c.id),0,agCn(c)]),AG.cid,false);}}
   else if(AG.rows){
    /* [국존 2026-12-27 20:39 「학생이 배정된 상태에서 수강신청 페이지를 클릭하면 애초 기획에서 학교, 학년을 빼고 넣으면 됨 … 수능 파트 있는 것을 내버려 둬」] 학생이 정해져 있으면 선생님에게도 「학교」 줄을 내지 않고 그 학생 학년의 과목만 낸다(학생 화면과 같은 기준). 「수능」 · 「책읽기」 · 「검색」은 그대로 */
-   if(k==='0'&&!AG.fix){if(!STU&&AG.free)h+=agRow(L[0],'s2',(AG.free&&AG.s2)?agOpts('s2').filter(x=>x[0]===AG.s2).concat([['',0,'다른 학교 ›']]):agOpts('s2'),AG.s2,false);}
+   if(k==='0'&&!AG.fix){if(!STU&&AG.free)h+=agRow(L[0],'s2',agOpts('s2'),AG.s2,false);}
    else if(k!=='0')h+=agRow(L[0],'s2',agOpts('s2'),AG.s2,true);
    if((AG.s2||k!=='0')&&!((STU||!AG.free)&&k==='0'&&!AG.fix)){let o3=agOpts('s3');if(k==='0'&&!AG.free&&AG.fix&&AG.gr)o3=o3.filter(x=>x[0].indexOf(AG.gr)===0);if(k==='0')o3=o3.map(x=>[x[0],x[1],agS3n(x[0])]);if(o3.length>1||(AG.s3&&k!=='0'))h+=agRow(L[1],'s3',o3,AG.s3,!(k==='0'&&AG.fix&&AG.s3));
     if(k==='0'||AG.s3||o3.length<=1){const og=agOpts('g');if(og.length>1||AG.g)h+=agRow(L[2],'g',og,AG.g,true);
