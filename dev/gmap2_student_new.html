@@ -116,7 +116,7 @@ function rpc(f,b,bare){var c=('AbortController' in window)?new AbortController()
    .then(function(r){clearTimeout(t);return r.json().then(function(j){if(!r.ok)throw new Error((j&&(j.message||j.reason))||('오류 '+r.status));return j;});},function(e){clearTimeout(t);throw new Error('서버가 답하지 않아요');});}
 var W='일월화수목금토';function dl(d){var m=String(d||'').match(/(\d+)-(\d+)-(\d+)/);if(!m)return '';var t=new Date(+m[1],+m[2]-1,+m[3]);return (+m[2])+'/'+(+m[3])+'('+W.charAt(t.getDay())+')';}
 var STN=['배경 알기','낱말 · 개념','본문 분석','정리하며 쓰기','본문 외우기','기본 문제','심화 문제'];
-var D={ag:null,courses:[],prog:{},open:{},me:{},guide:null,goal:null,req:[],news:[],sd:{},next:null,essays:null,ups:[]},S={per:'week',stack:[{v:(/[?&]v=(essay|habit)(&|$)/.exec(location.search||'')||[])[1]||'home'}],up:null};
+var D={ag:null,courses:[],prog:{},open:{},me:{},guide:null,goal:null,req:[],news:[],sd:{},next:null,essays:null,ups:[]},S={per:'week',stack:[{v:(/[?&]v=(essay|habit|exup|ntc)(&|$)/.exec(location.search||'')||[])[1]||'home'}],up:null};
 /* ── 화면 옮기기: 화면 하나 = 함수 하나. 뒤로 가기는 온 길을 그대로 되돌아간다 ── */
 function cur(){return S.stack[S.stack.length-1];}
 function go(v){S.stack.push(v);try{history.pushState({n:S.stack.length},'');}catch(e){}draw();scrollTo(0,0);}
@@ -795,6 +795,8 @@ function sixDraw(c){var j=c.six,box=document.getElementById('habSix');if(!box||!
   box.innerHTML=h;}
 function sixLoad(c){rpc('gz2_sdl_six').then(function(j){if(!j||!j.ok)throw new Error((j&&j.reason)||'불러오지 못했어요');c.six=j;if(cur()===c)sixDraw(c);})
   .catch(function(e){var box=document.getElementById('habSix');if(box&&cur()===c)box.innerHTML='<div class="card"><p class="err">'+esc((e&&e.message)||'불러오지 못했어요')+'</p><button class="btn" data-a="fretry">다시 불러오기</button></div>';});}
+V.ntc=function(c){top('알림장',prevTitle());var L=D.ntc||[];
+  $main.innerHTML='<h2 style="margin:6px 0 10px;font-size:18px">알림장</h2>'+(L.length?'<div class="card ntk">'+L.map(function(n){var on=S.nt===n.id;return '<button class="nth" data-a="nt" data-x="'+n.id+'" aria-expanded="'+on+'"><span class="chip'+(n.kind==='공지'?' w':'')+'">'+esc(n.kind)+'</span><span class="t"><b>'+esc(n.title)+'</b><small>'+esc(n.at)+(n['new']?' · 새 글':'')+'</small></span><span class="go">'+(on?'▲':'▼')+'</span></button>'+(on?'<div class="ntb">'+esc(n.body)+'</div>':'');}).join('')+'</div>':'<div class="card"><h2>받은 글이 없어요</h2><div class="sub">선생님이 글을 보내면 여기에 나와요.</div></div>');};
 V.habit=function(c){top('내 공부 습관',prevTitle());
   $main.innerHTML='<h2 style="margin:6px 0 10px;font-size:18px">내 공부 습관</h2><div id="habSix"><div class="wait">불러오는 중…</div></div><div style="font-size:13.5px;font-weight:800;margin:18px 0 6px">약점과 도전</div><div id="habOld"></div>';
   if(c.six)sixDraw(c);else sixLoad(c);habitOld(c);};
