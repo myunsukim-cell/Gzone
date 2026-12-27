@@ -293,7 +293,7 @@ td.split .wid{color:var(--warn)}
 </div>
 <script>
 /* [국존 2026-12-27 20:03 승인] 범위 등록 · 범위 편집은 수강신청 배정(「강좌 고르기」)에서 한다. G-MAP 2.0 안에서 열렸을 때만 넘어가고, 아니면 앞과 같이 이 화면에서 연다 */
-window.gzPick=function(sch,gr){try{if(sch&&window.parent&&window.parent!==window){sessionStorage.setItem('gz_pick_pre',JSON.stringify({sch:sch,gr:gr||''}));sessionStorage.setItem('gz_open_view','pick');window.parent.postMessage({gmap2:'open',f:'gmap2_shell.html'},'*');return true;}}catch(_){}return false;};
+window.gzPick=function(sch,gr,id,nm,dt){try{if(sch&&window.parent&&window.parent!==window){sessionStorage.setItem('gz_pick_pre',JSON.stringify({sch:sch,gr:gr||'',exam:id?{id:+id,name:nm||'',date:dt||''}:null}));sessionStorage.setItem('gz_open_view','pick');window.parent.postMessage({gmap2:'open',f:'gmap2_shell.html'},'*');return true;}}catch(_){}return false;};
 
 const URL_='https://qcnsadcpsonuxnjyrlez.supabase.co/rest/v1/rpc/';
 const KEY='sb_publishable_stx8spRryf_4OWMFsW29Rw_XiDNfyb0';
@@ -446,7 +446,7 @@ var BULK_LAST=null;
 async function scopeBulkUndo(examId){if(!BULK_LAST||BULK_LAST.exam!==examId||!BULK_LAST.ids.length)return;const ids=BULK_LAST.ids;const msg=document.getElementById('scpr'+examId);let n=0;for(let k=0;k<ids.length;k++){if(msg)msg.textContent='되돌리는 중 '+(k+1)+'/'+ids.length+' …';try{await prpc('gz2_scope_upsert',{p:{op:'remove',item_id:ids[k]}});n++;}catch(e){}}BULK_LAST=null;await scopeRefresh(examId);const m2=document.getElementById('scpr'+examId);if(m2)m2.textContent='되돌림 '+n+'건';}
 async function scopeRefresh(examId){const td=document.getElementById('nvscopebox')||document.querySelector('#prepbox tr.scope td');if(!td)return;const keep={q:(document.getElementById('scq'+examId)||{}).value,p:(document.getElementById('scp'+examId)||{}).value};await scopeRender(examId,td);if(keep.p&&document.getElementById('scp'+examId))document.getElementById('scp'+examId).value=keep.p;if(document.getElementById('nvscopebox')&&typeof OPEN!=='undefined'&&typeof draw==='function'){try{draw();}catch(_){}}const tr=document.querySelector('#ptb tr.main[data-id="'+examId+'"]');ROWS=await prpc('gz_prep_exams60',{});const rows=[...ROWS];const rr=rows.find(x=>x.id===examId);if(tr&&rr){tr.children[4].textContent=rr.wk;tr.children[5].textContent=rr.wk===0?'—':rr.prep+'/'+rr.wk;tr.children[6].innerHTML=rr.wk===0?'<span class="noscope">범위 미등록</span> <span class="link" data-scope="'+examId+'">등록</span>':(rr.gap>0?'<span class="gap">'+rr.gap+'작품</span>':'<span class="full">완비</span>');}}
 
-async function scopePanel(examId,tr){{const rr=(typeof ROWS!=='undefined'?ROWS:[]).find(x=>x.id===examId);if(rr&&window.gzPick(rr.school,rr.grade))return;}const nx=tr.nextElementSibling;if(nx&&nx.classList.contains('scope')){nx.remove();return;}document.querySelectorAll('#prepbox tr.scope').forEach(x=>x.remove());const d=document.createElement('tr');d.className='detail scope';d.innerHTML='<td colspan="8">적재 중…</td>';tr.after(d);await scopeRender(examId,d.firstChild);}
+async function scopePanel(examId,tr){{const rr=(typeof ROWS!=='undefined'?ROWS:[]).find(x=>x.id===examId);if(rr&&window.gzPick(rr.school,rr.grade,rr.id,rr.exam_name||rr.name||'',String(rr.ed||'').slice(0,10)))return;}const nx=tr.nextElementSibling;if(nx&&nx.classList.contains('scope')){nx.remove();return;}document.querySelectorAll('#prepbox tr.scope').forEach(x=>x.remove());const d=document.createElement('tr');d.className='detail scope';d.innerHTML='<td colspan="8">적재 중…</td>';tr.after(d);await scopeRender(examId,d.firstChild);}
 async function scopeVerdictCard(examId){let st=null,lg=[];try{st=await prpc('gz_exam_scope_status_kr',{p_exam:examId});}catch(e){}try{lg=await prpc('gz_exam_scope_log_kr',{p_exam:examId,p_limit:12});}catch(e){}
  if(!st)return '';const ok=!!st.ok;const col=ok?'#263f64':'#A4472F',bg=ok?'#eef1f5':'#fbeeea';
  const rows=(lg||[]).map(x=>'<div class="mini" style="display:flex;gap:6px"><span style="color:#8a8577;min-width:74px">'+pesc(x.at)+'</span><b style="min-width:28px;color:'+(x.op==='삭제'?'#A4472F':'#263f64')+'">'+pesc(x.op)+'</b><span>'+(x.seq?x.seq+'. ':'')+pesc(x.title||('W'+x.work_id))+'</span><span style="color:#8a8577;margin-left:auto">'+pesc(x.via)+'</span></div>').join('')||'<div class="mini">이력 없음</div>';
@@ -636,7 +636,7 @@ document.getElementById('bfGo').onclick=bfLoad;document.getElementById('bfStu').
   el.querySelectorAll('.v3tabs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;det();});
   $('v3kdfix').onclick=()=>{KDOPEN=!KDOPEN;det();};
   const ki=$('v3kdin');if(ki)ki.onchange=()=>saveKd(r.id,ki.value);
-  const sb=$('nvscope');if(sb)sb.onclick=()=>{if(!window.gzPick(r.school,r.grade))openScope(r.id);};
+  const sb=$('nvscope');if(sb)sb.onclick=()=>{if(!window.gzPick(r.school,r.grade,r.id,r.name||r.exam_name||'',r.kd||r.start||''))openScope(r.id);};
   const fb=$('nvfullbtn');if(fb)fb.onclick=()=>{showOld(true);if(typeof scopeStatus==='function')scopeStatus(r.id);};}
  async function saveKd(id,v,quiet){const r=ALL.find(x=>x.id===id);if(!r)return;const prev=r.kd||'';
   const p={school:r.school,grade:r.grade,year:r.year,semester:r.semester,type:r.type,start:r.start||'',end:r.end||'',subject_date:v||'',exam_status:r.status||'예정',confirmed:!!r.confirmed};
