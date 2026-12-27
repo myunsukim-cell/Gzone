@@ -226,7 +226,7 @@ async function rest(path){
   if(!r.ok) throw new Error('REST '+r.status);
   return r.json();
 }
-const JOURNEY=[['2','학부모'],['3','수업준비'],/* [2026-11-21 MAP 채팅 199 · 계획 423] 빈 화면이던 「경영」「상담」을 뺌 — 실물은 관문 메뉴 「1 경영」「상담」 */['3p','시험범위'],/* [국존 2026-12-26 09:58 「수업 -> 전체시간표가 나오는데, 오거나이저 수업 클릭했을 때 나오는 화면과 동일함. 삭제」 「오거나이저 메뉴는 왼쪽 상단의 오거나이저 메뉴와 중복됨」] 「수업」 · 「오거나이저」를 뺌. go('4') · go('5')로는 아직 열린다 */['4p','코칭'],['C','개념']/* [국존 2026-12-26 09:58 「교사 시험은 수업 준비와 합칠 것」] 「교사 시험」은 「수업준비」 맨 위 단추로 들어간다. go('T')로는 그대로 열린다 */]; /* [2026-11-19 MAP 채팅 188 · 계획 398 ⑦] 「내 반 원천」「첨삭 검토」는 반 수업 화면(반 열기)으로 합침 — 화면 함수(renderMySrc·renderHwMark)는 그대로 두어 go('N')·go('H')로는 아직 열린다 */ /* [2026-11-12 MAP 채팅 136] 교사 주간 시험 탭 — 국존 16:01·16:11·16:15 */ /* [v1.00] ESSAY_HTR 첨삭 검토(표시 방식) 탭 — #8131 */
+/* [국존 2026-12-27 10:23 「왼쪽 사이드 라인의 메뉴 정리 전체시간표, 수업 준비, 수강신청, 시험 범위(일정표 포함) (홈페이지는 뺄 것)」 · 「오거나이저 돌아가기 … 왼쪽 … 라인 상단으로 배치」] 앞 목록: 학부모 · 수업준비 · 시험범위 · 코칭 · 개념. go('2') · go('4p') · go('C')로는 그대로 열린다 */const JOURNEY=[['5','← 오거나이저'],['tt','전체시간표'],['3','수업 준비'],['pick','수강신청'],['3p','시험 범위']]; /* [2026-11-19 MAP 채팅 188 · 계획 398 ⑦] 「내 반 원천」「첨삭 검토」는 반 수업 화면(반 열기)으로 합침 — 화면 함수(renderMySrc·renderHwMark)는 그대로 두어 go('N')·go('H')로는 아직 열린다 */ /* [2026-11-12 MAP 채팅 136] 교사 주간 시험 탭 — 국존 16:01·16:11·16:15 */ /* [v1.00] ESSAY_HTR 첨삭 검토(표시 방식) 탭 — #8131 */
 let TAB='4', TT=null, COACH_SID=null, COACH_NAME='', WORK=null, ATT={}, ATTW={}, WEEK_OFF=0, EXC=[], TT_VIEW='sheet', RAIL_D=null; /* [2026-11-06 채팅 107 · 국존 00:57 「지금 생성한 것으로 수업시간표 화면을 변경하자」] 기본 = 시트 모양 주 보기 */
 function setView(v){TT_VIEW=v;render();}
 function weekDates(off){ /* 월 시작 주의 날짜 7개 */
@@ -306,7 +306,7 @@ function drawTabs(){
   /* [국존 2026-12-27 10:23 「홈페이지는 뺄 것」] 왼쪽 메뉴의 「홈페이지 ↗」를 뺌 */
   document.getElementById('tabs').innerHTML=h;
 }
-function go(k){/* [국존 2026-12-26 09:58 「학부모 -> 리포트 발송 확인 내용임」] 「학부모」는 새 선생님 화면의 「리포트 확인」을 연다. 학생별 학부모 화면은 학생 카드 맨 위 「학부모가 보는 화면」에 있다 */if(k==='2'){try{if(window.parent&&window.parent!==window){sessionStorage.setItem('gz_open_view','rpt:w');window.parent.postMessage({gmap2:'open',f:'gmap2_shell.html'},'*');return;}}catch(_){}}TAB=k;closeSlide();drawTabs();
+function go(k){/* [국존 2026-12-26 09:58 「학부모 -> 리포트 발송 확인 내용임」] 「학부모」는 새 선생님 화면의 「리포트 확인」을 연다. 학생별 학부모 화면은 학생 카드 맨 위 「학부모가 보는 화면」에 있다 */if(k==='5'||k==='tt'||k==='pick'){try{if(window.parent&&window.parent!==window){if(k==='5'){window.parent.postMessage({gmap2:'open',f:'orp2_director.html'},'*');return;}sessionStorage.setItem('gz_open_view',k==='tt'?'week:0':'pick');window.parent.postMessage({gmap2:'open',f:'gmap2_shell.html'},'*');return;}}catch(_){}return;}if(k==='2'){try{if(window.parent&&window.parent!==window){sessionStorage.setItem('gz_open_view','rpt:w');window.parent.postMessage({gmap2:'open',f:'gmap2_shell.html'},'*');return;}}catch(_){}}TAB=k;closeSlide();drawTabs();
   /* [v0.98] 탭 전환 경쟁 차단 — 이전 탭의 늦은 비동기 렌더가 #main을 덮어쓰는 것을 막는다.
      main 개념 항목를 새 것으로 교체하면 옛 참조를 든 렌더는 분리된 개념 항목에 써서 화면에 영향이 없다. */
   try{const o=document.getElementById('main');if(o&&o.parentNode){const f=o.cloneNode(false);o.parentNode.replaceChild(f,o);}}catch(_){}
@@ -2077,7 +2077,8 @@ if(window.__GZ_ME&&window.__GZ_ME.teacher_id){const me=window.__GZ_ME;const rv=m
 drawTabs();render();
 
 /* 신입 판 → 코치 카드 자동 오픈 (sessionStorage gz_open_coach) */
-setTimeout(()=>{try{const sid=+sessionStorage.getItem('gz_open_coach');if(sid){sessionStorage.removeItem('gz_open_coach');const st=((TT&&TT.solo)||[]).find(x=>x.sid===sid);openCoach(sid,st?st.n:('#'+sid),st?st.ty:'정규',st?st.rid:0);}}catch(_){}},3000);
+/* [국존 2026-12-27 10:23 「전체 시간표가 나오고 해당 학생의 코칭 화면까지 나오게 됨」] 3초를 기다리지 않는다. 시간표 자료가 오는 대로 학생 카드를 열고, 그때까지 전체 시간표는 가려 둔다 */
+(function(){let sid=0;try{sid=+sessionStorage.getItem('gz_open_coach');}catch(_){}if(!sid)return;const cv=document.createElement('div');cv.id='gzOpenCv';cv.style.cssText='position:fixed;inset:0;z-index:99999;background:#f5f7fb;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#263f64';cv.textContent='학생 카드를 여는 중입니다…';document.body.appendChild(cv);let n=0;const go=()=>{try{if(typeof TT!=='undefined'&&TT){sessionStorage.removeItem('gz_open_coach');const st=((TT.solo)||[]).find(x=>x.sid===sid);openCoach(sid,st?st.n:('#'+sid),st?st.ty:'정규',st?st.rid:0);setTimeout(()=>cv.remove(),500);return;}}catch(_){cv.remove();return;}if(++n<150)setTimeout(go,100);else cv.remove();};go();})();
 </script>
 <script>
 /* [2026-10-05] 아직 안 온 학생 — 오늘 시간표 기준, 시작 10분 전부터 3시간까지 출결 없는 학생 (국존 승인: 타이머 없이 화면 열 때 계산) */
