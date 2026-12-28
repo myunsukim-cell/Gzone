@@ -414,6 +414,32 @@ h4{margin:0 0 8px;color:var(--navy);font-size:16px}
 /* [국존 2026-12-26 02:35 「pc 화면인데 눈에 하나도 안들어옴」] PC 폭에서만 「평가」 표와 막대 글씨를 키운다 */
 @media(min-width:1100px){#py .pst.ev5{font-size:18px;min-height:52px}#py .pst.ev5.th{font-size:15px;min-height:0}#py .ev5 small{font-size:15px}#py .evg{font-size:17px}#py .evg.th{font-size:15px}#py .evl{font-size:17px}#py .evl small{font-size:15px}}
 .kzt .u1,.kzt .u2{flex:none;padding:8px 12px;font-size:14px;border-right:1px solid var(--line);align-self:stretch;display:flex;align-items:center;overflow-wrap:anywhere}.kzt .u1{width:18%;color:var(--muted);font-size:13px}.kzt .u2{width:21%}.kzth .u1,.kzth .u2{justify-content:center;font-size:13px;color:var(--muted)}.kzth.z4 .m,.kztr.z4 .m{flex:none;width:200px}@media(max-width:520px){.kzt .u1{display:none}.kzt .u2{width:36%}}
+/* [2026-12-28 MAP 채팅 615] 선생님 화면 「성적 통계」 — 글자 13 · 16 · 19 · 24, 색은 남색 · 주황 · 회색, 누르는 것 높이 44 이상 */
+#sc .stb-say{margin:14px 0 4px;font-size:24px;font-weight:800;color:var(--navy);line-height:1.3}
+#sc .stb-say em{font-style:normal;color:var(--orange)}
+#sc .stb-sub{font-size:13px;color:var(--muted);margin-bottom:14px}
+#sc .stb-r{display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+#sc .stb-k{font-size:16px;font-weight:700;color:var(--text)}
+#sc .stb-bar{display:flex;gap:4px;min-width:0}
+#sc .stb-seg{min-height:44px;min-width:88px;border:0;border-radius:10px;padding:0 12px;font-size:16px;font-weight:700;text-align:left;white-space:nowrap}
+#sc .stb-seg b{font-size:19px;margin-left:6px}
+#sc .stb-seg.up{background:var(--navy);color:#fff}
+#sc .stb-seg.same{background:var(--accent);color:var(--navy)}
+#sc .stb-seg.down{background:var(--orange);color:#fff}
+#sc .stb-seg.on{outline:3px solid var(--text);outline-offset:1px}
+#sc .stb-seg[disabled]{background:none;border:1px dashed var(--line);color:var(--muted);cursor:default;font-weight:500}
+#sc .stb-n{grid-column:2;font-size:13px;color:var(--muted)}
+#sc .stb-none{font-size:13px;color:var(--muted);min-height:44px;display:flex;align-items:center}
+#sc .stb-list{grid-column:1/-1;margin:6px 0 4px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:4px 12px}
+#sc .stb-list h3{margin:10px 0 2px;font-size:16px;color:var(--navy)}
+#sc .stb-s{display:grid;grid-template-columns:minmax(120px,1.1fr) 104px minmax(150px,1.2fr) auto;gap:12px;align-items:center;min-height:60px;border-top:1px solid var(--line)}
+#sc .stb-s:first-of-type{border-top:0}
+#sc .stb-a{font-size:16px;font-weight:700;min-width:0}
+#sc .stb-a small,#sc .stb-v small{display:block;font-size:13px;font-weight:500;color:var(--muted)}
+#sc .stb-v{font-size:16px;font-weight:700;white-space:nowrap}
+#sc .stb-v i{font-style:normal;font-weight:500;color:var(--muted)}
+#sc .stb-s svg{width:104px;height:36px;display:block}
+@media(max-width:720px){#sc .stb-r{grid-template-columns:1fr}#sc .stb-n{grid-column:1}#sc .stb-s{grid-template-columns:1fr 104px;padding:8px 0}#sc .stb-s .b{grid-column:1/-1}}
 </style></head><body>
 <div class="app">
 <nav class="rail"><b>국존 G-MAP 수업</b>
@@ -422,7 +448,7 @@ h4{margin:0 0 8px;color:var(--navy);font-size:16px}
 <div class="top"><div class="wk"><button class="b" id="wkPrev">◀ 지난주</button><span id="wkLab"></span><button class="b" id="wkNext">다음주 ▶</button></div>
 <input class="srch" id="srch" placeholder="학생 이름 검색" autocomplete="off"><button class="b or" id="btnNew">＋ 신규 학생</button></div>
 <div id="hits" class="todorows" hidden></div>
-<div class="tabrow" id="tabs"><button class="b on" data-v="tt">전체 시간표</button><button class="b" data-v="cls">반·학생 관리</button><select class="b sel" id="fGr" aria-label="학년 검색"><option value="">학년 검색</option></select><select class="b sel" id="fSc" aria-label="학교 검색"><option value="">학교 검색</option></select><button class="b" data-v="hw">과제 전체판</button><button class="b" data-v="roster">학생 명단</button><button class="b" data-v="pay" id="tabPay" hidden>수납</button></div>
+<div class="tabrow" id="tabs"><button class="b on" data-v="tt">전체 시간표</button><button class="b" data-v="cls">반·학생 관리</button><select class="b sel" id="fGr" aria-label="학년 검색"><option value="">학년 검색</option></select><select class="b sel" id="fSc" aria-label="학교 검색"><option value="">학교 검색</option></select><button class="b" data-v="hw">과제 전체판</button><button class="b" data-v="roster">학생 명단</button><button class="b" data-v="score">성적 통계</button><button class="b" data-v="pay" id="tabPay" hidden>수납</button></div>
 <div class="todo" id="todo"></div>
 <div class="filt" id="tch"></div>
 <div class="filt" id="dayf"></div>
@@ -434,7 +460,7 @@ h4{margin:0 0 8px;color:var(--navy);font-size:16px}
 <main id="cl" hidden></main>
 <main id="rs" hidden></main>
 <main id="hw" hidden></main>
-<main id="py" hidden></main>
+<main id="py" hidden></main> <main id="sc" hidden></main>
 </div>
 <script>
 const SB='https://qcnsadcpsonuxnjyrlez.supabase.co',PK='sb_publishable_stx8spRryf_4OWMFsW29Rw_XiDNfyb0';
@@ -1083,7 +1109,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(t.dataset.cg){DY.gk='';clOpen('list',t.dataset.cg,t.dataset.cgs);return;}
  if(t.dataset.v==='cls'){clOpen('list');return;}
  if(t.dataset.v==='roster'){rsShow('all');return;}
- if(t.dataset.v==='hw'){hwShow();return;}
+ if(t.dataset.v==='score'){stbShow();return;}  if(t.dataset.v==='hw'){hwShow();return;}
  if(t.dataset.v==='pay'){pyShow();return;}
  if(t.id==='btnNew'){if(canWd()){rsShow('new');SV.P=svNew();}else toast('신규 학생은 「반·학생 관리」에서 반을 고르고 「학생 넣기」로 등록을 요청합니다.');return;}
  if(t.dataset.mk){mkClick(t.dataset.mk);return;}
@@ -1316,7 +1342,32 @@ const HWA={sugang:'할 양 정하기',card:'학생 카드 열기',hm:'네이버 
 const HWSEND=false;
 const HW={D:null,err:'',from:null,iss:'',q:'',mine:null,sid:0,J:null,lim:30,n:0,all:false,br:'',sc:null,sco:false,sk:'',ask:null,mv:0,M:{},open:0,non:false};
 const hwPct=r=>r==null?'—':Math.round(r*100)+'%';
-function pane(id){['tt','cd','cl','rs','hw','py'].forEach(i=>$(i).hidden=i!==id);window.scrollTo(0,0);}
+function pane(id){['tt','cd','cl','rs','hw','py','sc'].forEach(i=>$(i).hidden=i!==id);window.scrollTo(0,0);}
+/* [2026-12-28 MAP 채팅 615 · 국존 02:30 「학생 성적 통계표를 교사 페이지에서 확인 … 상승, 변화없음. 하락 … 해당 학생 명단이 나와서 학생 페이지로 링크」 · 14:27 「진행」]
+   선생님 화면 「성적 통계」. 함수 gz2_score_trend_board(읽기 전용, 직원만)를 읽는다. 판정 기준은 학생 화면 「성적 통계」와 같다(바로 앞 시험과 맞은 비율 3%p 차이) */
+const STB={D:null,err:'',k:'',tr:'',n:0};
+const STBT={up:'상승',same:'유지',down:'하락'};
+function stbShow(){pane('sc');STB.D=null;STB.err='';STB.k='';STB.tr='';stbDraw();stbLoad();}
+async function stbLoad(){const n=++STB.n;let r;try{r=await rpc('gz2_score_trend_board',{p:window.__GZ_STB_TEST?{test:true}:{}});}catch(e){r={ok:false,reason:e.message};}if(n!==STB.n)return;
+ if(r&&r.ok){STB.D=r;const f=(r.kinds||[]).find(k=>k.rows.some(x=>x.tr==='down'));if(f){STB.k=f.k;STB.tr='down';}}else STB.err=(r&&r.reason)||'다시 열어 주십시오.';stbDraw();}
+function stbMd(d){return d?(+d.slice(5,7))+'/'+(+d.slice(8,10)):'';}
+function stbSpark(x){const P=(x.pts||[]).map(Number),n=P.length;if(n<2)return '';const lo=Math.min(...P),sp=Math.max(Math.max(...P)-lo,10),X=i=>6+i*(92/(n-1)),Y=v=>30-(v-lo)/sp*24,c=x.tr==='down'?'var(--orange)':x.tr==='up'?'var(--navy)':'var(--muted)';
+ return '<svg viewBox="0 0 104 36" aria-hidden="true"><path d="'+P.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ')+'" fill="none" stroke="#b9c0cc" stroke-width="1.5"/><path d="M'+X(n-2).toFixed(1)+' '+Y(P[n-2]).toFixed(1)+' L'+X(n-1).toFixed(1)+' '+Y(P[n-1]).toFixed(1)+'" fill="none" stroke="'+c+'" stroke-width="2.6" stroke-linecap="round"/><circle cx="'+X(n-1).toFixed(1)+'" cy="'+Y(P[n-1]).toFixed(1)+'" r="4" fill="'+c+'"/></svg>';}
+function stbVal(v,g){return E(v||'')+(g?' · '+E(String(g).charAt(0))+'등급':'');}
+function stbListH(k){const L=k.rows.filter(x=>x.tr===STB.tr);if(STB.tr==='up')L.reverse();
+ return '<div class="stb-list"><h3>'+E(k.k)+' · '+STBT[STB.tr]+' '+L.length+'명</h3>'+L.map(x=>'<div class="stb-s"><div class="stb-a">'+E(x.name)+'<small>'+E([x.school,x.grade,x.teacher?'담당 '+x.teacher:''].filter(Boolean).join(' · '))+'</small></div>'+stbSpark(x)+'<div class="stb-v"><i>'+stbVal(x.pv,x.pg)+' → </i>'+stbVal(x.v,x.g)+'<small>'+stbMd(x.pd)+' → '+stbMd(x.d)+' · 모두 '+x.cnt+'번 봄</small></div><button class="b" data-stb="go:'+x.sid+'">👤 학생 페이지 ↗</button></div>').join('')+'</div>';}
+function stbDraw(){const x=$('sc');if(!x||x.hidden)return;const D=STB.D;let h='<div class="card"><div class="hd"><h2>성적 통계</h2><button class="b" data-stb="close">✕ 시간표로</button></div>';
+ if(!D){x.innerHTML=h+'<div class="msg">'+(STB.err?'성적 통계를 불러오지 못했습니다. '+E(STB.err):'성적 통계를 불러오고 있습니다…')+'</div></div>';return;}
+ const dn={};D.kinds.forEach(k=>k.rows.forEach(r=>{if(r.tr==='down')dn[r.sid]=1;}));const nd=Object.keys(dn).length;
+ h+='<div class="stb-say">'+(nd?'먼저 볼 학생 <em>'+nd+'명</em>':'내려간 학생이 없습니다')+'</div><div class="stb-sub">재원생 '+D.n+'명 · 학생마다 마지막 시험을 바로 앞 시험과 견준 것입니다 · 칸을 누르면 학생 명단이 나옵니다</div>';
+ D.kinds.forEach(k=>{const c={up:0,same:0,down:0};k.rows.forEach(r=>c[r.tr]++);const j=k.rows.length;
+  h+='<div class="stb-r"><div class="stb-k">'+E(k.k)+'</div>'+(j?'<div class="stb-bar">'+['down','same','up'].map(t=>'<button class="stb-seg '+t+(STB.k===k.k&&STB.tr===t?' on':'')+'" data-stb="seg:'+E(k.k)+':'+t+'" style="flex:'+Math.max(c[t],1)+' 1 0"'+(c[t]?'':' disabled')+'>'+STBT[t]+'<b>'+c[t]+'</b></button>').join('')+'</div>':'<div class="stb-none">두 번 이상 본 학생이 아직 없습니다</div>')
+   +'<div class="stb-n">두 번 이상 본 학생 '+j+'명 · 한 번만 본 학생 '+k.one+'명 · 기록 없는 학생 '+(D.n-k.rec)+'명</div>'+(STB.k===k.k&&STB.tr&&j?stbListH(k):'')+'</div>';});
+ x.innerHTML=h+'</div>';}
+async function stbGo(sid){try{const k=await linkKey(sid);if(!k){toast('이 학생의 접속 링크가 없습니다. 「링크 발급」에서 확인해 주십시오.');return;}window.open('https://myunsukim-cell.github.io/Gzone/gmap2_student.html?sid='+sid+'&k='+k+'&v=staff','_blank');}catch(e){toast('학생 페이지를 열지 못했습니다. 다시 눌러 주십시오. 자세한 내용: '+e.message);}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-stb]');if(!t)return;const a=t.dataset.stb.split(':');
+ if(a[0]==='close'){pane('tt');return;}if(a[0]==='go'){stbGo(+a[1]);return;}
+ if(a[0]==='seg'){if(STB.k===a[1]&&STB.tr===a[2]){STB.k='';STB.tr='';}else{STB.k=a[1];STB.tr=a[2];}stbDraw();}});
 function hwShow(){pane('hw');if(HW.mine===null)HW.mine=(window.__GZ_ME||{}).role==='교사';SV.P=null;SV.sure='';svSay('');SV.draw=hwDraw;SV.hook=hwHook;HW.sid=0;HW.J=null;hwLoad();}
 async function hwLoad(keep){const n=++HW.n;if(!keep){HW.D=null;HW.err='';}hwDraw();let r;try{r=await rpc('gz2_hw_watch',{});if(r&&r.ok){HW.ex=await rpc('gz2_week_exceptions',{p_from:r.today,p_to:r.today}).catch(()=>[])||[];const q=await rpc('gz2_makeup_board',{p_from:r.today,p_to:localDate(r.today,13)}).catch(()=>null);HW.mk=((q&&q.rows)||[]).filter(x=>x.ty!=='과제관리'&&!x.att);}}catch(e){r={ok:false,reason:e.message};}if(n!==HW.n)return;if(r&&r.ok){r.students=(r.students||[]).filter(s=>!/테스트/.test(s.n));r.students.forEach(s=>{s.w=hwSt(s,r.today);s.day=hwDay(s,r.today);});HW.D=r;HW.err='';}else if(!keep)HW.err=(r&&r.reason)||'다시 열어 주십시오.';else svSay('바뀐 내용을 다시 불러오지 못했습니다. 화면을 다시 열어 주십시오.',false);hwDraw();}
 /* 진도 · 시험범위로 찾기는 펼칠 때만 부른다 */
@@ -2672,7 +2723,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 (function(){let v=null;try{v=sessionStorage.getItem('gz_open_view');}catch(_){return;}if(!v)return;
  /* [국존 2026-12-25 13:48 한 건씩 · 2건의 흠] 안내 글을 3.5초 뒤 사라지는 창 대신 요일 줄 위에 두고 「닫기」를 누를 때까지 보인다 */
  const gonote=m=>{const d0=document.querySelector('[data-d]');const host=d0&&d0.parentElement;if(!host||!host.parentElement){toast(m);return;}let n=document.getElementById('gonote');if(!n){n=document.createElement('div');n.id='gonote';n.style.cssText='display:flex;align-items:center;gap:12px;margin:0 0 10px;padding:12px 14px;border:1.5px solid var(--orange);border-radius:12px;background:var(--warm);color:var(--text);font-size:15px;line-height:1.5';host.parentElement.insertBefore(n,host);}n.innerHTML='';const t=document.createElement('span');t.style.flex='1';t.textContent=m;const x=document.createElement('button');x.type='button';x.textContent='닫기';x.style.cssText='min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap';x.onclick=()=>n.remove();n.appendChild(t);n.appendChild(x);};
- const M={pick:()=>pickFree(),na:()=>fpOpen('na'),sar:()=>fpOpen('sar'),board:()=>hwShow(),roster:()=>rsShow('all'),menu:()=>clOpen('list'),'new':()=>$('btnNew').click(),
+ const M={score:()=>stbShow(),pick:()=>pickFree(),na:()=>fpOpen('na'),sar:()=>fpOpen('sar'),board:()=>hwShow(),roster:()=>rsShow('all'),menu:()=>clOpen('list'),'new':()=>$('btnNew').click(),
   att:()=>{pane('tt');DAY=((new Date().getDay()+6)%7)+1;drawDays();drawGrid();gonote('출결은 시간표에서 학생 이름 옆 칸을 눌러 적습니다. 누르면 「출석」, 다시 누르면 지워집니다.');},
   rail:()=>{pane('tt');toast('선생님 이름을 누르면 그 선생님의 일정만 보입니다.');},'tab:4':()=>pane('tt'),
   mk:()=>{pane('tt');const b=document.querySelector('#days [data-d="8"],[data-d="8"]');if(b)b.click();},
