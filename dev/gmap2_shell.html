@@ -6124,7 +6124,7 @@ if(document.readyState==='complete')setTimeout(go1,600);else window.addEventList
       var ids={};Z.st.forEach(function(s){(s.course_codes||[]).forEach(function(c){if(/^\d+$/.test(c))ids[c]=1;});});ids=Object.keys(ids);
       var L=ids.length?await chunk('lectures?select=id,title,category_id',ids,150):[];L.forEach(function(l){Z.lec[l.id]=l;});
       (await rest('lecture_categories?select=id,curriculum,l1_name,l2_name,l3_name&limit=1000')||[]).forEach(function(c){Z.cat[c.id]=c;});
-      (await rest('curriculum_week?select=course_id,week_no,title,lecture_id&limit=1000')||[]).forEach(function(w){if(w.lecture_id)Z.wk[w.lecture_id]=w;});
+      var cw=null;try{cw=await rpc('gz2_course_weeks');}catch(e){}((cw&&cw.weeks)||[]).forEach(function(w){if(w.lecture_id)Z.wk[w.lecture_id]=w;});
       Z.ready=true;}catch(e){Z.err=e.message||String(e);}
     Z.loading=false;paint();}
   function kind(l){if(Z.wk[l.id])return 'c';var c=Z.cat[l.category_id];if(c&&c.curriculum==='내신')return 's';if(!c&&/^\[(22개정|[^\]]*(중|고))\]|^\[22개정\]|^(중|고)[1-3]\s/.test(l.title||''))return 's';return 'p';}
