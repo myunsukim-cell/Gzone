@@ -2734,4 +2734,33 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  if(!f)return;try{sessionStorage.removeItem('gz_open_view');}catch(_){}
  let n=0;const go=()=>{if(TT){try{f();}catch(e){toast('그 자리를 열지 못했습니다. 위 단추로 열어 주십시오.');}}else if(++n<80)setTimeout(go,250);};setTimeout(go,300);})();
 </script>
+<script>
+/* [국존 2026-12-28 18:35 시안] ① 날짜를 골라 그 주로 간다 ② 「전체 시간표」의 학생 이름을 누르면 코칭 카드(gmap2_shell.html)가 열리고, 「✕ 시간표로」를 누르면 이 화면으로 돌아온다 */
+(function(){
+  const lab=document.getElementById('wkLab');
+  if(lab){
+    const inp=document.createElement('input');inp.type='date';inp.id='wkPick';inp.setAttribute('aria-label','날짜를 골라 그 주의 시간표 보기');inp.min='2024-01-01';inp.max='2030-12-31';inp.title='날짜를 고르면 그 주의 시간표가 나옵니다';
+    inp.style.cssText='min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:600;background:var(--surface);color:var(--navy)';
+    const now=document.createElement('button');now.type='button';now.className='b';now.id='wkNow';now.textContent='이번 주로';now.hidden=true;
+    const nx=document.getElementById('wkNext');(nx||lab).after(inp);inp.after(now);
+    let tm=0;inp.addEventListener('change',()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!inp.value)return;if(inp.value<inp.min||inp.value>inp.max){const w0=weekDates(WEEK);inp.value=(WEEK===0?localDate():w0[0]);return;}const d=new Date(inp.value+'T12:00:00'),m0=new Date(weekDates(0)[0]+'T12:00:00'),w=Math.floor((d-m0)/(7*864e5));if(w===WEEK)return;WEEK=w;loadWeek();},700);}); /* 글자로 치는 동안에는 기다렸다가 다 친 날짜로 한 번만 간다 */
+    now.addEventListener('click',e=>{e.stopPropagation();WEEK=0;loadWeek();});
+    const _dw=drawWeek;drawWeek=function(){_dw();try{now.hidden=(WEEK===0);const wd=weekDates(WEEK);if(document.activeElement!==inp&&(!inp.value||inp.value<wd[0]||inp.value>wd[6]))inp.value=(WEEK===0?localDate():wd[0]);}catch(_){}};
+  }
+  /* [국존 2026-12-28 19:31 「이것 1줄로」] 맨 위 두 줄(주 옮기기 · 검색 / 화면 고르기)을 한 줄로 */
+  try{const tabs=document.getElementById('tabs'),top=document.querySelector('#tt>.top'),wk=top&&top.querySelector('.wk'),sr=document.getElementById('srch'),nw=document.getElementById('btnNew'),hits=document.getElementById('hits');
+    if(tabs&&top&&wk){tabs.prepend(wk);if(sr)tabs.append(sr);if(nw)tabs.append(nw);top.style.display='none';if(hits)tabs.after(hits);
+      const c=document.createElement('style');c.textContent='#tt #tabs{flex-wrap:wrap;overflow:visible;margin:0 0 10px;gap:6px}#tt #tabs .wk{flex:none;gap:4px}#tt #tabs .wk .b,#tt #tabs>.b{padding:0 10px}#tt #tabs #wkLab{font-size:14px;white-space:nowrap}#tt #tabs #wkPick{padding:0 6px!important;width:128px}#tt #tabs .srch{flex:1 1 130px;min-width:130px;max-width:260px}@media(min-width:1500px){#tt #tabs{flex-wrap:nowrap}}';document.head.appendChild(c);}
+  }catch(_){}
+  /* [국존 2026-12-28 19:31 「두번째 이미지는 왜 전체시간표에 들어갔나?」] 「오늘 할 일 · 오늘 수업 N명」 띠는 시간표에 늘 두지 않는다. [국존 20:18 「준비 안됨. 입력 안됨. 마감안함. 이것 의미 없고 … 명단 중복 나열할 필요없음」] 띠를 보이지 않는다 */
+  try{const td=document.getElementById('todo');if(td)td.style.display='none';}catch(_){}
+  document.addEventListener('click',e=>{
+    const t=e.target.closest&&e.target.closest('#grid button.s[data-sid]');if(!t)return;
+    if(!window.parent||window.parent===window)return; /* 로그인한 화면 밖에서는 앞과 같이 학생 카드 */
+    e.stopPropagation();e.preventDefault();
+    try{sessionStorage.setItem('gz_tt_keep',JSON.stringify({TF:TF,BR:BR,DAY:DAY,WEEK:WEEK}));sessionStorage.setItem('gz_coach_from','tt2');sessionStorage.setItem('gz_open_coach',String(+t.dataset.sid));}catch(_){return;}
+    window.parent.postMessage({gmap2:'open',f:'gmap2_shell.html'},'*');
+  },true);
+})();
+</script>
 </body></html>

@@ -5775,5 +5775,101 @@ if(document.readyState==='complete')setTimeout(go1,600);else window.addEventList
  document.addEventListener('keydown',function(e){if(e.key==='Escape'){var o=document.getElementById('gzPv');if(o){o.remove();e.stopPropagation();}}},true);
 })();
 </script>
+<style>
+#pstl{margin:10px 0 14px;border:1px solid #E2DED4;border-radius:14px;background:#fff;overflow:hidden}
+#pstl .ph{padding:12px 16px;border-bottom:1px solid #EFEBE2}#pstl .ph b{font-size:16px}#pstl .ph small{display:block;color:#6B6F6B;margin-top:2px}
+#pstl .cvst{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid #EFEBE2}#pstl .cvst:first-of-type{border-top:0}
+#pstl .cvn{flex:none;width:32px;height:32px;border-radius:16px;border:1.5px solid #CFCABD;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#6B6F6B}
+#pstl .cvt{flex:1;min-width:0}#pstl .cvt b{display:block;font-size:16px}#pstl .cvt small{color:#6B6F6B;font-size:13px}
+#pstl .cvsb{flex:none;min-width:100px;min-height:44px;padding:0 14px;border:1.5px solid #1E4D3B;border-radius:10px;background:#fff;color:#1E4D3B;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+#pstl .cvsb.off{border-color:#E2DED4;background:#F1EFE9;color:#8A8577;cursor:default}
+#pstl .cvsec{padding:8px 16px;font-size:13px;font-weight:800;color:#1E4D3B;background:#F5F3EE;border-top:1px solid #EFEBE2}
+#pstl .cvrow{display:flex;width:100%;align-items:center;gap:12px;min-height:44px;padding:8px 16px;border:0;border-top:1px solid #EFEBE2;background:#fff;font:inherit;text-align:left;cursor:pointer}
+#pstl .cvrow b{font-size:15px}#pstl .cvrow small{color:#6B6F6B;margin-left:8px}#pstl .cvrow .go{margin-left:auto;color:#1E4D3B}
+#pstv{position:fixed;inset:0;z-index:9000;background:#F5F3EE;display:flex;flex-direction:column}
+#pstv .bar{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#fff;border-bottom:1px solid #E2DED4}#pstv .bar b{font-size:16px}#pstv .bar .pos{margin-left:auto;color:#6B6F6B;font-size:13px}
+#pstv .pp{display:flex;gap:6px;flex-wrap:wrap;padding:8px 16px}#pstv .tb{min-height:36px;padding:0 12px;border:1px solid #CFCABD;border-radius:8px;background:#fff;font:inherit;font-size:14px;cursor:pointer}#pstv .pp button.on{background:#1E4D3B;color:#fff;border-color:#1E4D3B}
+#pstv .two{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:0 16px 16px}#pstv .two.one{grid-template-columns:minmax(0,1fr)}
+#pstv video{display:block;width:100%;aspect-ratio:16/9;border-radius:14px;background:#111}#pstv .vl{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}#pstv .vl button.on{background:#1E4D3B;color:#fff}
+#pstv iframe{width:100%;height:100%;min-height:60vh;border:1px solid #E2DED4;border-radius:14px;background:#fff}
+@media(max-width:899px){#pstv .two{grid-template-columns:minmax(0,1fr);overflow:auto}}
+</style>
+<script>
+/* [국존 2026-12-28 21:54 시안] 「수업준비」에서 과정을 누르면 학생 강좌 화면과 같은 1~7단계와 「이 강좌 영상」이 나온다. 자료는 학생 화면과 같은 gz2_lecture_steps. 보기만 한다(답 저장 없음) */
+(function(){
+  if(typeof prepWeek!=='function')return;
+  var STN=['배경 알기','낱말 · 개념','본문 분석','정리하며 쓰기','본문 외우기','기본 문제','심화 문제'],LEC={},E=function(x){return pEsc(x==null?'':String(x));};
+  var _pw=prepWeek;prepWeek=function(){_pw.apply(this,arguments);try{draw();}catch(_){}};
+  function cur(){if(!PREP_OPEN||!/^c:/.test(PREP_OPEN)||!PREP_W)return null;return (PREP_W.courses||[]).find(function(c){return 'c:'+c.cid===PREP_OPEN;})||null;}
+  function hls(v,u){if(/\.m3u8/.test(u)&&!v.canPlayType('application/vnd.apple.mpegurl')){var go=function(){try{var h=new Hls();h.loadSource(u);h.attachMedia(v);}catch(e){}};if(window.Hls)go();else{var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/hls.js@1';s.onload=go;document.head.appendChild(s);}}else v.src=u;}
+  async function load(c){var k=c.cid+':'+c.week_no;if(LEC[k])return LEC[k];LEC[k]={wait:true};
+    try{var r=await rest('lectures?select=id&title=eq.'+encodeURIComponent(c.week_title||'')+'&limit=1');var id=r&&r[0]&&r[0].id;
+      if(!id){LEC[k]={none:true};}else{var j=await rpc('gz2_lecture_steps',{p_lecture:id,p_sid:null,p_k:null,p_lc:null});LEC[k]=(j&&j.ok)?{id:id,steps:j.steps||[],course:Array.isArray(j.course)?j.course:[]}:{none:true};}
+    }catch(e){LEC[k]={none:true,err:e.message};}
+    if(cur()===c)draw();return LEC[k];}
+  function draw(){var c=cur(),host=document.querySelector('#pbxd .pwc');if(!c||!host)return;var k=c.cid+':'+c.week_no,L=LEC[k];
+    var box=document.getElementById('pstl');if(!box){box=document.createElement('div');box.id='pstl';var m=host.querySelector('.mini');(m?m:host.firstChild).after(box);}
+    if(!L){box.innerHTML='<div class="ph"><small>강좌 단계를 불러오는 중…</small></div>';load(c);return;}
+    if(L.wait){box.innerHTML='<div class="ph"><small>강좌 단계를 불러오는 중…</small></div>';return;}
+    if(L.none){box.innerHTML='<div class="ph"><small>이 주차에는 연결된 강좌가 없어 아래 「교안 열기」로 봅니다.</small></div>';return;}
+    var rows=STN.map(function(nm,i){var n=i+1,s=L.steps[i]||{},op=s.state==='open'&&(s.items||[]).some(function(x){return x.role==='main';});
+      var sub=!op?'준비 중':(n<=3?((s.video_n||0)>0?'영상 + 교안':'교안'):n===4?'워크시트 · 답 쓰기':n===5?'교안':'문제 → 해설');
+      var lab=!op?'준비 중':(n===4?'워크시트 보기':n>=6?'문제 보기':'공부하기');
+      return '<div class="cvst"><span class="cvn">'+n+'</span><span class="cvt"><b>'+nm+'</b><small>'+sub+'</small></span><button type="button" class="cvsb'+(op?'':' off')+'"'+(op?' data-pst="'+n+'"':' disabled')+'>'+lab+'</button></div>';}).join('');
+    var last='~',vr=(L.course||[]).map(function(x,i){var d=x.day!=null?'DAY '+x.day:(x.kind||'');var hd=d!==last?'<div class="cvsec">'+E(d)+'</div>':'';last=d;
+      return hd+'<button type="button" class="cvrow" data-pci="'+i+'"><b>'+E(x.title||'')+'</b><small>'+(x.dur?Math.floor(x.dur/60)+'분':'')+'</small><span class="go">▶</span></button>';}).join('');
+    box.innerHTML='<div class="ph"><b>학생이 보는 강좌 화면 — 1~7단계</b><small>'+E(c.week_title||'')+'</small></div>'+rows+(vr?'<div class="ph"><b>이 강좌 영상 · 영상 '+L.course.length+'편</b></div>'+vr:'');
+    box.onclick=function(e){var b=e.target.closest('[data-pst]');if(b){openStep(c,L,+b.dataset.pst,0);return;}b=e.target.closest('[data-pci]');if(b)openVid(c,L,+b.dataset.pci);};}
+  function shell(title,pos,inner){var w=document.getElementById('pstv');if(!w){w=document.createElement('div');w.id='pstv';document.body.appendChild(w);}
+    w.innerHTML='<div class="bar"><button type="button" class="tb" id="pstx">‹ 수업준비로</button><b>'+E(title)+'</b><span class="pos">'+E(pos||'')+'</span></div>'+inner;document.getElementById('pstx').onclick=function(){w.remove();};return w;}
+  function openVid(c,L,i){var x=L.course[i];var w=shell(x.title||'','이 강좌 영상 '+(i+1)+'/'+L.course.length,'<div class="two one"><div>'+(x.url?'<video id="pstvd" controls playsinline preload="metadata"></video>':'<p>이 영상은 주소가 없습니다.</p>')+'</div></div>');var v=document.getElementById('pstvd');if(v&&x.url)hls(v,x.url);}
+  async function openStep(c,L,n,part,vi){var P=((L.steps[n-1]||{}).items||[]).filter(function(x){return x.role==='main';}),it=P[part];
+    shell((c.week_no+'주 · '+n+'단계 '+STN[n-1]),n+'/7단계'+(P.length>1?' · '+(part+1)+'/'+P.length+'쪽':''),'<div class="pp">불러오는 중…</div>');
+    var j=null;try{j=await rpc('gz2_lecture_steps',{p_lecture:L.id,p_sid:null,p_k:null,p_lc:it.lc});}catch(e){}
+    var pp='<div class="pp">'+P.map(function(_,i){return '<button type="button" class="tb'+(i===part?' on':'')+'" data-pp="'+i+'">'+(i+1)+'쪽</button>';}).join('')+'</div>';
+    if(!j||!j.ok){var w0=shell((c.week_no+'주 · '+n+'단계 '+STN[n-1]),n+'/7단계',(P.length>1?pp:'')+'<div class="pp">'+E((j&&j.reason)||'자료를 열지 못했습니다.')+'</div>');w0.onclick=function(e){var b=e.target.closest('[data-pp]');if(b)openStep(c,L,n,+b.dataset.pp);};return;}
+    var vids=j.videos||[];vi=Math.min(vi||0,Math.max(vids.length-1,0));
+    var vh=vids.length?'<div><video id="pstvd" controls playsinline preload="metadata"></video><div class="vl">'+vids.map(function(x,i){return '<button type="button" class="tb'+(i===vi?' on':'')+'" data-pv="'+i+'">'+E(x.title||('영상 '+(i+1)))+'</button>';}).join('')+'</div></div>':'';
+    var w=shell((j.work_title?j.work_title+' · ':'')+n+'단계 '+STN[n-1],n+'/7단계'+(P.length>1?' · '+(part+1)+'/'+P.length+'쪽':''),(P.length>1?pp:'')+'<div class="two'+(vids.length?'':' one')+'">'+vh+'<div><iframe id="pstf" sandbox="allow-same-origin" title="교안"></iframe></div></div>');
+    document.getElementById('pstf').srcdoc=(j.html||'').replace(/<\/head>/i,'<style>html{background:#fff!important}body{display:block!important;margin:0!important;padding:0!important;background:#fff!important}.gzone-container.format-a4,.sheet,.page{box-shadow:none!important;margin-left:0!important;margin-right:0!important}.gzone-container+.gzone-container,.sheet+.sheet,.page+.page{border-top:6px solid #EEE9DD!important}img{max-width:100%}</style></head>')||'<p style="padding:20px">이 자료는 화면으로 볼 내용이 없습니다.</p>';
+    var v=document.getElementById('pstvd');if(v&&vids[vi]&&vids[vi].url)hls(v,vids[vi].url);
+    w.onclick=function(e){var b=e.target.closest('[data-pp]');if(b){openStep(c,L,n,+b.dataset.pp);return;}b=e.target.closest('[data-pv]');if(b)openStep(c,L,n,part,+b.dataset.pv);};}
+})();
+</script>
+<script>
+/* [국존 2026-12-28 18:35 시안] 12월 「전체 시간표」에서 이름을 눌러 연 코칭 카드는 「✕ 시간표로」가 그 시간표로 돌아간다(한 번 쓰고 지움) */
+(function(){let f=null;try{f=sessionStorage.getItem('gz_coach_from');if(f)sessionStorage.removeItem('gz_coach_from');}catch(_){return;}if(f!=='tt2')return;
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;if((b.textContent||'').replace(/\s+/g,' ').trim()!=='✕ 시간표로')return;
+    if(!window.parent||window.parent===window)return;e.stopPropagation();e.preventDefault();
+    try{sessionStorage.removeItem('gz_open_view');sessionStorage.removeItem('gz_open_coach');sessionStorage.setItem('gz_tt_back','1');}catch(_){}
+    window.parent.postMessage({gmap2:'open',f:'gmap2_shell.html'},'*');},true);
+})();
+</script>
+<style>
+/* [국존 2026-12-28 19:31] 코칭 카드 맨 위: 「이번 주 공부」 · 「지금 할 일」 두 칸을 따로 두지 않는다(자리는 남겨 아래 칸들이 제자리를 찾게 함) */
+html body #slide #gzflow #v8wk{height:0!important;min-height:0!important;overflow:hidden!important;margin:0!important;padding:0!important;border:0!important;gap:0!important}
+html body #slide #gzflow.gzNot1 #gzStuTop{display:none!important}
+#slide.gzflow #gzflow #gz74Bar button#gzProgBtn{border-color:#263f64!important;color:#263f64!important;font-weight:700!important}
+#slide.gzflow #gzflow #gz74Bar button#gzProgBtn small{font-weight:400;color:#5c6660;margin-left:6px}
+</style>
+<script>
+/* [국존 2026-12-28 19:31 「진도 시험 범위는 과제 확인 버튼 앞으로. 지난 과제 = 수업 전 학생 답. 이것 과제 확인 버튼 속으로.」]
+   ① 「진도 · 시험범위」 단추를 단계 줄의 「① 과제 확인」 앞에 둔다 ② 「수업 전 학생 답」 칸은 「① 과제 확인」을 연 때에만 보인다(「지난 과제」는 이미 그 안에 있다) */
+(function(){
+  function tick(){try{
+    var bar=document.getElementById('gz74Bar'),fl=document.getElementById('gzflow');if(!bar||!fl)return;
+    var st1=bar.querySelector('button.st[data-fk="b3"]')||bar.querySelector('button.st');if(!st1)return;
+    var b=document.getElementById('gzProgBtn');
+    if(!b||b.parentNode!==bar||b.nextElementSibling!==st1){if(!b){b=document.createElement('button');b.type='button';b.id='gzProgBtn';
+        b.addEventListener('click',function(ev){ev.stopPropagation();var p=document.getElementById('gzf_b3'),s=document.querySelector('#gz74Bar button.st[data-fk="b3"]');if(p&&getComputedStyle(p).display==='none'&&s)s.click();setTimeout(function(){try{var e=document.getElementById('cprog');if(!e)return;for(var x=e;x;x=x.parentElement)if(x.tagName==='DETAILS')x.open=true;e.scrollIntoView({behavior:'smooth',block:'center'});}catch(_){}} ,150);});}
+      bar.insertBefore(b,st1);}
+    var p=window.CARD_PROG||{},ex=p.exam,lab='진도 · 시험범위';
+    if(ex){var dd=ex.dd,d=(dd==null||dd==='')?'':(+dd<0?' D+'+(-dd):' D-'+dd);lab+='<small>'+String(ex.name||'다음 시험').replace(/[&<>]/g,'')+d+'</small>';}
+    if(b.dataset.h!==lab){b.innerHTML=lab;b.dataset.h=lab;}
+    var p3=document.getElementById('gzf_b3');fl.classList.toggle('gzNot1',!!(p3&&getComputedStyle(p3).display==='none'));
+  }catch(_){}}
+  setInterval(tick,400);
+})();
+</script>
 </body>
 </html>

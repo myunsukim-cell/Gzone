@@ -309,7 +309,7 @@ function render(){
    +months3(j.day).map(ym=>B(S.cal===ym,(+ym.slice(5))+'월',"PDS.ot('cal','"+ym+"')")).join('')+'<span style="font-size:12px;color:var(--dim)">누르면 달력 펼침</span>'+B(0,'새로고침','PDS.go(0)')+'</div>';
   if(S.pr)h+='<div class="pds-c" style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>종이 출력하기</b>'
    +B(0,'🖨 '+S.pm+' 양식',"PDS.paper('"+(S.pm==='주'?'P4':'P5')+"')")
-   +B(0,'🖨 수업 기록지 · 질문 기록지(4쪽)',"window.open('https://myunsukim-cell.github.io/Gzone/dev/forms/lesson_record_form_A4_v3.pdf','_blank')")
+   +B(0,'🖨 수업 기록지 · 질문 기록지(4쪽)',"window.open('https://qcnsadcpsonuxnjyrlez.supabase.co/storage/v1/object/public/apps/forms/lesson_record_form_A4_v3.pdf','_blank')")
    +'<label class="pds-btn" style="cursor:pointer">📷 종이 올리기<input type="file" accept="image/*" multiple capture="environment" style="display:none" onchange="PDS.upload(this.files,this)"></label>'+B(0,'닫기',"PDS.ot('pr',false)")+'</div>';
   if(S.cal)h+='<div class="pds-c" style="margin-top:6px"><div class="pds-mcs">'+miniCal(S.cal,j.day,hol,dues)+'</div></div>';
   h+='<div class="pds-ok" id="pdsUm" style="text-align:right"></div>';
@@ -549,7 +549,7 @@ async function adj(gid){if(typeof oTab!=='function')return;oTab('p3');if(typeof 
 
 /* ---------- 종이 양식 (§9) ---------- */
 function loadLib(src,test){return new Promise((ok,no)=>{if(test())return ok();const s=document.createElement('script');s.src=src;s.onload=()=>ok();s.onerror=()=>no(new Error('라이브러리 불러오지 못했어요: '+src));document.head.appendChild(s);});}
-const QRLIB='https://myunsukim-cell.github.io/Gzone/dev/lib/qrcode-generator-1.4.4.js'; /* 자체 보관(apps/lib) — 외부 CDN 의존 없음 */
+const QRLIB='https://qcnsadcpsonuxnjyrlez.supabase.co/storage/v1/object/public/apps/lib/qrcode-generator-1.4.4.js'; /* 자체 보관(apps/lib) — 외부 CDN 의존 없음 */
 function qrSvg(t){const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:3,margin:1,scalable:true});}
 async function paper(f){
   const w=window.open('','_blank');if(!w){alert('팝업이 막혔습니다 — 이 사이트의 팝업을 허용하세요.');return;}
@@ -624,7 +624,7 @@ function p4Html(j){
   return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>국존 플래너 '+esc(sh.token)+'</title><style>'+css+'</style></head><body><div class="bar"><b>주 양식 P4 · 1장</b><button onclick="print()">🖨 인쇄 / PDF로 저장</button><span>A4 세로 · 배경 그래픽 켜기</span></div>'+page+'</body></html>';
 }
 /* ---------- 종이 올리기 (§10) ---------- */
-const JSQR='https://myunsukim-cell.github.io/Gzone/dev/lib/jsqr-1.4.0.js',SPARK='https://myunsukim-cell.github.io/Gzone/dev/lib/spark-md5-3.0.2.min.js';
+const JSQR='https://qcnsadcpsonuxnjyrlez.supabase.co/storage/v1/object/public/apps/lib/jsqr-1.4.0.js',SPARK='https://qcnsadcpsonuxnjyrlez.supabase.co/storage/v1/object/public/apps/lib/spark-md5-3.0.2.min.js';
 async function readQR(file){try{const bmp=await createImageBitmap(file);const sc=Math.min(1,1600/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);const x=c.getContext('2d');x.drawImage(bmp,0,0,c.width,c.height);const im=x.getImageData(0,0,c.width,c.height);const r=jsQR(im.data,c.width,c.height,{inversionAttempts:'attemptBoth'});return r&&/^GZP\d-/.test(r.data)?r.data.trim():null;}catch(_){return null;}}
 async function md5(file){const buf=await file.arrayBuffer();return SparkMD5.ArrayBuffer.hash(buf);}
 async function upload(files,inp,outId){
@@ -947,7 +947,7 @@ function render(){
     const CELLS=[
      ['목표와 성장',[
       ['이번 달 목표 · 계획표','월간 · 연간 계획표도 여기서 · 원훈 · 경험여정 · 자산 · 아키텍처',/* [국존 2026-11-26 18:15] 맨 위 원훈 · 경험여정 · 자산 아키텍처 · G-ZONE 구조 → 년간 · 월간 계획표 → 목표. 목표 단추는 저마다 다른 곳을 연다 */()=>SEC('원훈 · 경험여정 · 자산 · 아키텍처',[B('원훈','otab:p15'),B('경험여정','jn:pg-journey'),B('자산·아키텍처','jn:pg-asset'),B('G-ZONE 구조','jn:pg-struct')])+SEC('계획표',[B('년간 계획표','gtab:p1'),B('월간 계획표','gtab:p3',null,{view:'dir',flt:'top'}),isC?B('월요 점검','otab:p11'):''])+SEC('목표',[B(gc.m[0],'gtab:'+gc.m[3],null,{tip:gc.m[1],view:'dir',flt:'q'}),B('목표 세우기','gtab:p3',null,{view:'dir',flt:'mk'}),B('맡기기','gtab:p3',null,{view:'dir',flt:'as'}),B(gc.w[0],'gtab:'+gc.w[3],null,{tip:gc.w[1],view:'dir',flt:'as'}),B(gs.nw[0],'gtab:'+gs.nw[1],null,{st:1,view:'dir',flt:'nw'}),B(gs.lw[0],'gtab:'+gs.lw[1],null,{st:1,view:'dir',flt:'lw'}),B(gs.q[0],'gtab:'+gs.q[1],null,{st:1,view:'dir',flt:'q'})])+'<div class="c12-sec" data-stugoal="1"><h4>학생 목표 현황</h4><div class="sg" style="font-size:14px;color:#6b6f68">불러오는 중…</div></div>'+RS('매뉴얼',[ROW('manual','매뉴얼 관리')]),null,/* [국존 2026-12-26 16:04 「저 관리자의 역할도, 원장의 오거나이저 안에 표현」] 따로 만든 화면 없이 관리자가 쓰는 단추를 원장판 칸 아래에 둔다. 본점 메뉴(원칙 · 월요 점검 · 본점 접수함 · 검수)는 본점 계정에만 */isC?[['원칙','otab:p15'],['월요 점검','otab:p11']]:null],
-      /* [국존 2026-11-24 23:21 「시간표는 클릭하면 현재 주간 시간표가 나옴 … 여기는 시간표 1개만 남게 됨」] 서랍 없이 수업 화면 「전체 시간표」 이번 주로 바로 간다. 출결 · 일정 조정 · 보충 · 교사별 일정 · 신규 학생 · 반·학생 관리는 그 안에서 한다 */['시간표','주간',null,'sh:tab:4',[['학생 명단','sh:roster'],['＋ 신규 학생','sh:new'],['일정 달력','sh:mk'],/* [국존 2026-12-27 22:29 · 23:06 「관리자(원장), 선생님에게 1년 커리큘럼표를 보여주는 부분」] */['1년 커리큘럼표','es:@year'],['바로 반영한 일정 변동','sh:sar']]],
+      /* [국존 2026-11-24 23:21 「시간표는 클릭하면 현재 주간 시간표가 나옴 … 여기는 시간표 1개만 남게 됨」] 서랍 없이 수업 화면 「전체 시간표」 이번 주로 바로 간다. 출결 · 일정 조정 · 보충 · 교사별 일정 · 신규 학생 · 반·학생 관리는 그 안에서 한다 */['시간표','주간',null,'sh:week:0',[['학생 명단','sh:roster'],['＋ 신규 학생','sh:new'],['일정 달력','sh:mk'],/* [국존 2026-12-27 22:29 · 23:06 「관리자(원장), 선생님에게 1년 커리큘럼표를 보여주는 부분」] */['1년 커리큘럼표','es:@year'],['바로 반영한 일정 변동','sh:sar']]],
       /* [국존 2026-11-24 23:25 「오케이 승인 다음」 — 시간표 칸과 같은 기준] 서랍 없이 「⑬ 오늘 PDS」로 바로 간다. 오늘 주요 안건 · 안건 화면 · 우선 업무(③ 목표 · ⑩ 내 할 일 · 담당 학생 목표에서 가져오기)는 그 안에서 한다. ⑩ 내 할 일 · ⑫ 메모·보고는 「강사 피드백」 칸에 이미 있다 */['오늘 할 일','일일',null,'otab:p17',/* [2026-12-26 시안] 원장판에도 「▶ 오늘 수업 시작」을 그릴 자리 */[]]]],
      ['공부 · 강좌',[
       /* [국존 2026-11-24 23:28 「승인 다음」 — 시간표 · 오늘 할 일 칸과 같은 기준] 서랍 없이 「📥 본점 접수함」으로 바로 간다. 교재 에러 수정 · 녹화 · 5460S 선별은 접수함 맨 위 줄에서 연다 *//* [국존 2026-11-26 13:30 「이번달 강좌 역시 수업 연구 페이지에서 떼어서 그 부분만 특화」] */['이번 달 강좌','교안 제작 · 교재 주문 · 영상 · 강좌 통계',null,'gate:class_month.html',isC?[['본점 접수함','otab:p14']]:null],
@@ -976,12 +976,12 @@ function render(){
       CELLS.length=0;CELLS.push(
        ['목표와 성장',[
         ['이번 달 목표 · 계획표','목표 · 맡은 일 · 년간 계획표',()=>H('목표 · 맡은 일',GR(['w','nw','lw','m','q','y','a'])),null,[['내 업무 만들기','gtab:p3'],['년간 계획표','gtab:p1']]],
-        ['시간표','주간',()=>/* [국존 2026-12-27 11:45 「목표와 성장>준비 안에 이번주 시간표 탭」] */L('시간표',B('이번 주 시간표','sh:tab:4')+S('nw',/다음 주 시간표/)+S('lw',/지난주 시간표/))+L('일정 · 보충',S('lw',/지난주 보충/)+cut(cell15(R('parent'),P('d')),b=>/sh:sar/.test(b.dataset.go||'')))+L('명단',S('a',/학생 명단|반·학생 관리|신규 학생 등록/)),null,/* [국존 2026-12-27 19:45 「출결, 보충, 일정조정 … 이번주 시간표, 다음주 시간표 안에서 … 원장 처럼, 이 자리에 학생명단, 신규학생 버튼」] */[['이번 주 시간표','sh:tab:4'],['다음 주 시간표','sh:week:1'],['학생 명단','sh:roster'],['＋ 신규 학생','sh:new']]],
+        /* [국존 2026-12-28 18:35 「그냥 주간 시간표 클릭했을 때 전체 시간표가 나오고, 거기에 날짜 기간 선정하게 하면, 이번주 시간표 다음주 시간표 버튼이 필요없지 않냐」] 원장판과 같이 칸을 누르면 「전체 시간표」 이번 주로 바로 간다 */['시간표','주간',null,'sh:week:0',[['학생 명단','sh:roster'],['＋ 신규 학생','sh:new'],['지난주 보충','sub:stu_makeup']]],
         ['오늘 할 일','일일',()=>L('오늘',G('d')+S('d',/오늘 수업|아직 안 온 학생|오늘 할 일 카드|수업 전날/)+S('w',/이번 주 수업 명단/)),null,[['오늘 주요 안건','gtab:p17'],['아직 안 온 학생','sh:na'],['오늘 할 일 카드','otab:p10']]]]],
        ['공부 · 강좌',[
         ['이번 달 강좌','수강신청 · 개념 · 원천',()=>L('강좌',S('a',/수강신청 배정|^개념|내 반 원천|학생 페이지 보기/)),null,[/* [국존 2026-12-27 17:58 「이번 달 시작>공부 강좌> 수강신청 배정 … 강사가 시험범위 지정하는 곳」] 「강좌 고르기」(수강신청 페이지)를 연다 */['수강신청 배정','sh:pick'],['개념','sh:tab:C'],['1년 커리큘럼표','es:@year']]],
-        ['시험범위','수업준비 · 적중률',()=>L('시험범위',S('m',/^시험범위$/)+S('nw',/다음 주 수업준비/))+H('적중률 환류',PR('hit')),null,[['수업준비','sh:tab:3'],/* [국존 2026-12-27 17:58 「공부 강좌 > 준비> 시험범위 배정」] 시험범위를 정하는 곳 = 「강좌 고르기」(수강신청 페이지) */['시험범위 배정','sh:pick'],['교사 시험','sh:tab:T']]],
-        ['수업연구','코칭 · 첨삭 · 과제',()=>L('지금 수업',S('d',/코칭 카드|오늘 첨삭/)+S('w',/첨삭 대기|과제 전체판/))+L('기록',S('lw',/코칭 기록|지난주 첨삭/)),null,[['코칭 카드','sh:tab:4p'],['오늘 첨삭','sh:tab:4'],['과제 전체판','sh:board']]]]],
+        /* [국존 2026-12-28 20:18 「수업연구 코칭카드, 과제 전체판이 공부 강좌> 준비 > 시험범위 코너로 가야함. 시험범위라는 제목 댜신에 수업 준비, 시험범위 관리로 할 것」] */['수업 준비, 시험범위 관리','수업준비 · 적중률',()=>L('시험범위',S('m',/^시험범위$/)+S('nw',/다음 주 수업준비/))+L('지금 수업',S('d',/코칭 카드/)+S('w',/과제 전체판/))+H('적중률 환류',PR('hit')),null,[['수업준비','sh:tab:3'],/* [국존 2026-12-27 17:58 「공부 강좌 > 준비> 시험범위 배정」] 시험범위를 정하는 곳 = 「강좌 고르기」(수강신청 페이지) */['시험범위 배정','sh:pick'],['교사 시험','sh:tab:T'],['코칭 카드','sh:tab:4p'],['과제 전체판','sh:board']]],
+        ['수업연구','첨삭',()=>L('지금 수업',S('d',/오늘 첨삭/)+S('w',/첨삭 대기/))+L('기록',S('lw',/코칭 기록|지난주 첨삭/)),null,[['오늘 첨삭','sh:tab:4']]]]],
        ['이벤트 · 캠페인',[
         ['이번달 주요 사업','행사일정 · 입시정보',()=>H('행사일정관리',PR('events'))+H('입시정보',PR('admission')),null],
         ['실행 현황','마케팅 · 소개·입소문',()=>H('마케팅',PR('marketing'))+H('소개·입소문',PR('referral')),null],
