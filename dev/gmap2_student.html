@@ -3694,7 +3694,7 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
   function p7Key(){return 'p7:'+SK.sid+':'+P7.lc;}
   function p7Lab(k){return (P7.ord&&P7.info&&P7.ord.length===P7.info.n)?P7.ord[k-1]:k;}
   function p7Open(lc){P7={lc:lc,info:null,pick:{},conf:{},exp:'',ahtml:null,cards:null,msg:'',mode:'sheet',ord:[]};try{var sn={};String((CV.body&&CV.body.html)||'').replace(/<[a-z0-9]+\s[^>]*data-q="(\d+)(?:-o)?"/g,function(m,a){if(!sn[a]){sn[a]=1;P7.ord.push(+a);}return m;});}catch(e){}try{var o=JSON.parse(localStorage.getItem(p7Key())||'{}');P7.pick=o.pick||{};P7.conf=o.conf||{};}catch(e){}
-    rpc('gz2_paper_sheet',{p_sid:SK.sid,p_k:SK.k,p_lecture:CV.lec,p_lc:lc}).then(function(d){P7.info=(d&&d.ok)?d:{n:0,msg:(d&&d.reason)||'답안지를 열지 못했어요'};
+    rpc('gz2_paper_sheet',{p_sid:SK.sid,p_k:SK.k,p_lecture:CV.lec,p_lc:lc}).then(function(d){P7.info=(d&&d.ok)?d:{n:0,msg:(d&&d.reason)||'답안지를 열지 못했어요'};if(P7.info.ok&&P7.info.scored===false)P7.info.n=0;/* 채팅 627: 정답이 등록 안 된 문제지는 답안지를 내지 않는다(내도 채점이 안 됨) */
       if(P7.info.mine)p7LoadAns(cvStep);else cvStep();});}
 
   function p7Sheet(){var n=P7.info.n,h='';for(var i=1;i<=n;i++){var p=P7.pick[i],cf=P7.conf[i]||'';
