@@ -3075,7 +3075,7 @@ body.full #v8frame{max-width:980px;margin:0 auto}
     if(!D){el.innerHTML='<style>'+CSS+'</style><div class="mini">이번 주 전체판 불러오는 중…</div>';return;}
     if(!D.ok){el.innerHTML='<style>'+CSS+'</style><div class="no">전체판을 불러오지 못했어요. 「다시 불러오기」를 눌러 주세요. 자세한 내용: '+esc(D.reason||'')+'</div>';return;}
     var all=D.students||[],cnt={};ISS.forEach(function(x){cnt[x[0]]=0;});
-    var base=all.filter(function(r){return (!S.mine||r.mine)&&(!S.q||(r.n||'').indexOf(S.q)>=0);});
+    var T77=(window.__GZ_ME||{}).role==='교사';/* [477번 · 국존 12-30 00:52] 선생님 로그인은 담당 학생만 */var base=all.filter(function(r){return ((!S.mine&&!T77)||r.mine)&&(!S.q||(r.n||'').indexOf(S.q)>=0);});
     base.forEach(function(r){(r.flags||[]).forEach(function(k){cnt[k]=(cnt[k]||0)+1;});});
     if(S.mode==='i'&&!S.iss){S.mode='s';}
     if(false){var f=ISS.filter(function(x){return HOT[x[0]]&&cnt[x[0]];})[0]||ISS.filter(function(x){return cnt[x[0]];})[0];S.iss=f?f[0]:'none';}
@@ -3083,7 +3083,7 @@ body.full #v8frame{max-width:980px;margin:0 auto}
     var total=rows.length;rows=rows.slice(0,S.lim);
     var h='<style>'+CSS+'</style><div class="bt"><h2>이번 주 과제 · 진도</h2>'
       +'<span class="nav"><button data-wk="-7">‹</button> <b>'+mdw(D.from)+' ~ '+mdw(D.to)+'</b> <button data-wk="7">›</button></span>'
-      +'<button class="b'+(S.mine?' on':'')+'" data-mine="1">내 학생만</button><input class="q" placeholder="학생 이름 검색" value="'+esc(S.q)+'"></div>';
+      +(T77?'':'<button class="b'+(S.mine?' on':'')+'" data-mine="1">내 학생만</button>')+'<input class="q" placeholder="학생 이름 검색" value="'+esc(S.q)+'"></div>';
     var GRP=[['과제 합의',['none','wait']],['과제 이행',['low','miss2','repeat','hm','absent']],['진도 · 시험범위',['late','norec','d30','noscope']]];
     h+='<div class="iss isx"><div class="isg"><button data-iss="" class="all '+(S.iss?'':'on')+'">전체 보기<b>'+base.length+'</b></button></div>'+GRP.map(function(g){return '<div class="isg"><span class="isl">'+g[0]+'</span>'+g[1].map(function(k){return '<button data-iss="'+k+'" class="'+(HOT[k]?'h ':'')+(S.iss===k?'on ':'')+(cnt[k]?'':'z')+'">'+IL[k]+'<b>'+cnt[k]+'</b></button>';}).join('')+'</div>';}).join('')+'</div>';
     var tbl='';
