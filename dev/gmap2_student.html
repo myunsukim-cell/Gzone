@@ -3707,7 +3707,7 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
   function p7Filled(){var n=(P7.info&&P7.info.n)||0,k=0;for(var i=1;i<=n;i++)if(P7.pick[i])k++;return k;}
   function p7LoadAns(cb){var I=P7.info;if(P7.cards||!I||!I.answer_lc){cb();return;}
     rpc('gz2_lecture_steps',{p_lecture:CV.lec,p_sid:SK.sid,p_k:SK.k,p_lc:I.answer_lc}).then(function(j){try{if(j&&j.ok&&j.html){var dp=new DOMParser().parseFromString(j.html,'text/html');P7.cards={};P7.acss=[].map.call(dp.querySelectorAll('style'),function(s){return s.textContent;}).join('\n');
-      [].forEach.call(dp.querySelectorAll('.card'),function(c){var h=c.querySelector('h3'),m=h&&String(h.textContent).match(/^\s*(\d+)\s*\./);if(m)P7.cards[+m[1]]=c.outerHTML;});}}catch(e){}cb();});}
+      [].forEach.call(dp.querySelectorAll('.card'),function(c){var h=c.querySelector('h3'),m=h&&String(h.textContent).match(/^\s*(\d+)\s*\./);if(m)P7.cards[+m[1]]=c.outerHTML;});/* [481번 · 국존 12-29 13:28] 해설지가 .q > .st · .ans · .ex 구조일 때 */if(!Object.keys(P7.cards).length)[].forEach.call(dp.querySelectorAll('.q,.q-block,.q7,.question'),function(c){var h=c.querySelector('.st,.q-no,h3,h4'),m=h&&String(h.textContent).match(/^\s*(\d+)\s*[.번]/),a=c.querySelector('.ans'),e=c.querySelector('.ex');if(m&&(a||e))P7.cards[+m[1]]=(a?a.outerHTML:'')+(e?e.outerHTML:'');});}}catch(e){}cb();});}
   /* 위 요약 — 풀기 전엔 한 줄 안내, 낸 뒤엔 점수 · 먼저 볼 번호 · 오답 노트 */
   function p7Top(){var I=P7.info;if(!I)return '<div class="cvwait">불러오는 중…</div>';
     if(!I.n)return '<div class="p7top"><b>'+esc(I.msg||'이 문제지는 아직 채점이 안 돼요.')+'</b><span>공책에 풀어 다음 수업에 선생님께 보여 주세요.</span></div>';
@@ -3739,19 +3739,19 @@ body.v16>header.id,body.v16>#gzRitual,body.v16>.toptabs,body.v16>.phasebar,body.
     function opt(K,first,last,lis){var q=Q[K]||(Q[K]={lis:[],first:first,last:last});q.last=last;[].forEach.call(lis,function(li){q.lis.push(li);var v=q.lis.length;li.setAttribute('data-p7n',K);li.setAttribute('data-p7v',v);li.classList.add('p7li');var lb=li.querySelector('b');if(lb&&lb===li.firstElementChild&&/^\s*([1-5]\.|[①②③④⑤])\s*$/.test(lb.textContent)&&v<=5){lb.className='p7lb';lb.innerHTML='<span class="p7g">'+'①②③④⑤'.charAt(v-1)+'</span><span class="p7d">'+v+'</span>';}});}
     [].forEach.call(d.querySelectorAll('.question[data-q]'),function(el){var m=String(el.dataset.q).match(/^(\d+)(-o)?$/);if(!m)return;var K=kOf(+m[1]);if(!K)return;opt(K,el,el,el.querySelectorAll('ol.options>li'));});
     /* 앞서 만든 문제지(선지가 div.o · div.o7인 판)도 선지를 눌러 표시한다 — 문항 수가 답안지와 같을 때만 */
-    if(!Object.keys(Q).length){var B=d.querySelectorAll('.q-block,.q7');if(B.length===I.n)[].forEach.call(B,function(el,x){opt(x+1,el,el,el.querySelectorAll('.o,.o7'));});}
+    if(!Object.keys(Q).length){var B=[].filter.call(d.querySelectorAll('.q-block,.q7,.q'),function(el){return el.querySelectorAll('.o,.o7,.op,.opt').length>=2&&!(el.parentElement&&el.parentElement.closest('.q-block,.q7,.q'));});if(B.length===I.n)[].forEach.call(B,function(el,x){opt(x+1,el,el,el.querySelectorAll('.o,.o7,.op,.opt'));});}
     P7.Q=Q;
     function conf(N){return;var q=Q[N];if(!q)return;var r=d.querySelector('.p7cf[data-n="'+N+'"]');if(!r){r=d.createElement('div');r.className='p7cf';r.setAttribute('data-n',N);q.last.parentNode.insertBefore(r,q.last.nextSibling);}
       r.innerHTML='얼마나 확신해요? '+CONF.map(function(c){return '<button type="button" data-p7cv="'+c+'" class="'+(P7.conf[N]===c?'on':'')+'">'+c+'</button>';}).join('');}
     function paint(N){var q=Q[N];if(!q)return;q.lis.forEach(function(li,i){li.classList.toggle('p7on',P7.pick[N]===i+1);});}
     P7.paint=paint;
-    if(I.mine){var cards=P7.cards||{};(I.mine.items||[]).forEach(function(x){var q=Q[x.no];if(!q)return;var k=+x.key,p=+x.pick;
+    if(I.mine){var cards=P7.cards||{};if(!Object.keys(Q).length&&d.body){var bx=d.createElement('div');bx.innerHTML=(I.mine.items||[]).map(function(x){var L=p7Lab(x.no);return '<div class="p7ex'+(x.ok?'':' x')+'"><div class="p7exh">'+L+'번 · '+(x.ok?'맞음':'틀림')+' · 내 답 '+(x.pick||'—')+' → 정답 '+x.key+'</div>'+(cards[L]||cards[x.no]||'')+'</div>';}).join('');d.body.insertBefore(bx,d.body.firstChild);}(I.mine.items||[]).forEach(function(x){var q=Q[x.no];if(!q)return;var k=+x.key,p=+x.pick;
         q.lis.forEach(function(li,i){if(i+1===k)li.classList.add('p7ok');else if(i+1===p)li.classList.add('p7x');});
         var qn=q.first.querySelector('.q-no')||q.first.querySelector('.st');if(qn){var b=d.createElement('span');b.className='p7b'+(x.ok?'':' x');b.textContent=x.ok?'○':'×';qn.parentNode.insertBefore(b,qn);}
         var lb7=p7Lab(x.no),c=cards[lb7]||((lb7!==x.no&&!Object.keys(cards).some(function(z){return +z>I.n;}))?cards[x.no]:null);if(c){var w=d.createElement(x.ok?'details':'div');w.className='p7ex'+(x.ok?'':' x');w.innerHTML=(x.ok?'<summary>해설 보기</summary>':'<div class="p7exh">틀린 문제 해설 · 내 답 '+(p||'—')+' → 정답 '+k+'</div>')+c;q.last.parentNode.insertBefore(w,q.last.nextSibling);
           if(x.ok)w.addEventListener('toggle',function(){p7Fit(f);});}});}
     else{Object.keys(Q).forEach(function(N){if(P7.pick[N]){paint(+N);conf(+N);}});
-      d.addEventListener('click',function(e){var t=e.target;var li=t.closest&&t.closest('li[data-p7n]');
+      d.addEventListener('click',function(e){var t=e.target;var li=t.closest&&t.closest('[data-p7n]');
         if(li){var N=+li.getAttribute('data-p7n');P7.pick[N]=+li.getAttribute('data-p7v');paint(N);p7Row(N);p7Save();p7Count();return;}
         var b=t.closest&&t.closest('[data-p7cv]');if(b){var r=b.closest('.p7cf'),N2=+r.getAttribute('data-n');P7.conf[N2]=b.getAttribute('data-p7cv');conf(N2);p7Save();}});}
     p7Fit(f);}

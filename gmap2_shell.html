@@ -6034,7 +6034,7 @@ if(document.readyState==='complete')setTimeout(go1,600);else window.addEventList
     var Q={},useOrd=TP.ord.length===TP.n,kOf=function(N){if(!useOrd)return N;var x=TP.ord.indexOf(N);return x<0?0:x+1;};
     function opt(K,lis){var q=Q[K]||(Q[K]=[]);[].forEach.call(lis,function(li){q.push(li);li.setAttribute('data-tpn',K);li.setAttribute('data-tpv',q.length);li.classList.add('p7li');});}
     [].forEach.call(d.querySelectorAll('.question[data-q]'),function(el){var m=String(el.dataset.q).match(/^(\d+)(-o)?$/);if(!m)return;var K=kOf(+m[1]);if(K)opt(K,el.querySelectorAll('ol.options>li'));});
-    if(!Object.keys(Q).length){var B=d.querySelectorAll('.q-block,.q7');if(B.length===TP.n)[].forEach.call(B,function(el,x){opt(x+1,el.querySelectorAll('.o,.o7'));});}
+    if(!Object.keys(Q).length){var B=[].filter.call(d.querySelectorAll('.q-block,.q7,.q'),function(el){return el.querySelectorAll('.o,.o7,.op,.opt').length>=2&&!(el.parentElement&&el.parentElement.closest('.q-block,.q7,.q'));});if(B.length===TP.n)[].forEach.call(B,function(el,x){opt(x+1,el.querySelectorAll('.o,.o7,.op,.opt'));});}
     TP.paint=function(K){(Q[K]||[]).forEach(function(li,i){li.classList.toggle('p7on',!TP.done&&TP.pick[K]===i+1);li.classList.toggle('p7ok',TP.done&&TP.key[K]===i+1);li.classList.toggle('p7x',TP.done&&TP.pick[K]===i+1&&TP.key[K]!==i+1);});};
     Object.keys(Q).forEach(function(K){TP.paint(+K);});
     d.addEventListener('click',function(e){if(TP.done)return;var li=e.target.closest&&e.target.closest('[data-tpn]');if(!li)return;tpPick(+li.getAttribute('data-tpn'),+li.getAttribute('data-tpv'));});
@@ -6117,10 +6117,10 @@ if(document.readyState==='complete')setTimeout(go1,600);else window.addEventList
   async function load(){if(Z.ready||Z.loading)return;Z.loading=true;
     try{var st=await rest('students?select=id,name,grade,school,course_codes&is_active=eq.true&merged_into=is.null&limit=2000');
       var tt=null;try{tt=(typeof TT!=='undefined'&&TT)?TT:await rpc('gz_tt_data');}catch(e){}
-      var me=window.TT_TEACHER||'',mine=null,today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
-      if(tt){if(me)mine={};[].concat(tt.slots||[],tt.solo||[]).forEach(function(x){if(!x.sid||!x.d||(x.eto&&x.eto<today))return;if(me&&x.t!==me)return;if(mine)mine[x.sid]=1;var k=DN[x.d]+' '+String(x.st||'').slice(0,5);(Z.slot[x.sid]=Z.slot[x.sid]||{})[k]=x.d*10000+(+String(x.st||'0').slice(0,2))*100+(+String(x.st||'0:0').slice(3,5));});
-        (tt.groups||[]).forEach(function(g){if(me&&g.t!==me)return;(g.roster||[]).forEach(function(r){if(!r.sid)return;if(mine)mine[r.sid]=1;var k=DN[g.d]+' '+String(g.st||'').slice(0,5);(Z.slot[r.sid]=Z.slot[r.sid]||{})[k]=g.d*10000+(+String(g.st||'0').slice(0,2))*100+(+String(g.st||'0:0').slice(3,5));});});}
-      Z.st=(st||[]).filter(function(s){return !mine||mine[s.id];});
+      var G5=window.__GZ_ME||(function(){try{return parent.__GZ_ME||top.__GZ_ME;}catch(e){}})()||{},me5=/원장|관리/.test(G5.role||'')?[]:[G5.name,G5.nick,window.TT_TEACHER].filter(Boolean),me=me5.length?1:'',isMe=function(t){return me5.indexOf(t)>=0;},mine=null,today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+      if(tt){if(me)mine={};[].concat(tt.slots||[],tt.solo||[]).forEach(function(x){if(!x.sid||!x.d||(x.eto&&x.eto<today))return;if(me&&!isMe(x.t))return;if(mine)mine[x.sid]=1;var k=DN[x.d]+' '+String(x.st||'').slice(0,5);(Z.slot[x.sid]=Z.slot[x.sid]||{})[k]=x.d*10000+(+String(x.st||'0').slice(0,2))*100+(+String(x.st||'0:0').slice(3,5));});
+        (tt.groups||[]).forEach(function(g){if(me&&!isMe(g.t))return;(g.roster||[]).forEach(function(r){if(!r.sid)return;if(mine)mine[r.sid]=1;var k=DN[g.d]+' '+String(g.st||'').slice(0,5);(Z.slot[r.sid]=Z.slot[r.sid]||{})[k]=g.d*10000+(+String(g.st||'0').slice(0,2))*100+(+String(g.st||'0:0').slice(3,5));});});}
+      if(mine&&!Object.keys(mine).length)mine=null;Z.st=(st||[]).filter(function(s){return !mine||mine[s.id];});
       var ids={};Z.st.forEach(function(s){(s.course_codes||[]).forEach(function(c){if(/^\d+$/.test(c))ids[c]=1;});});ids=Object.keys(ids);
       var L=ids.length?await chunk('lectures?select=id,title,category_id',ids,150):[];L.forEach(function(l){Z.lec[l.id]=l;});
       (await rest('lecture_categories?select=id,curriculum,l1_name,l2_name,l3_name&limit=1000')||[]).forEach(function(c){Z.cat[c.id]=c;});
