@@ -6170,7 +6170,7 @@ if(document.readyState==='complete')setTimeout(go1,600);else window.addEventList
     var h='<div id="pz5"><section class="z5card"><div class="z5f"><span class="z5lb">학년</span>'+ch('g','all','전체',Z.st.length,Z.G==='all')+gs.map(function(g){return ch('g',g,g,byG[g].length,Z.G===g);}).join('')+'</div>'
       +'<div class="z5f"><span class="z5lb">학교</span>'+ch('s','all','전체',SG.length,Z.S==='all')+Object.keys(byS).sort(function(a,b){return byS[b].length-byS[a].length||a.localeCompare(b);}).map(function(k){return ch('s',k,k,byS[k].length,Z.S===k);}).join('')+'</div></section>';
     var d=mdNow(),se=SEA.filter(function(x){return inR(d,x[1],x[2]);})[0];
-    if(se){h+='<section class="z5card"><h2 class="z5t">지금 마디 · season '+se[0]+' ('+sl(se[1])+'~'+sl(se[2])+')</h2>'+(se[0]===1?'<div class="z5md">'+MD1.map(function(m){return '<div class="z5m'+(inR(d,m[0],m[1])?' on':'')+'">'+sl(m[0])+'~'+sl(m[1])+'<small>'+m[2]+'</small></div>';}).join('')+'</div>':'')+'</section>';}
+    if(se){h+='<section class="z5card"><h2 class="z5t">지금 마디 · '+se[0]+'시즌 ('+sl(se[1])+'~'+sl(se[2])+')</h2>'+(se[0]===1?'<div class="z5md">'+MD1.map(function(m){return '<div class="z5m'+(inR(d,m[0],m[1])?' on':'')+'">'+sl(m[0])+'~'+sl(m[1])+'<small>'+m[2]+'</small></div>';}).join('')+'</div>':'')+'</section>';}
     var by={},K={c:[],s:[],p:[]};SS.forEach(function(s){(s.course_codes||[]).forEach(function(c){var l=Z.lec[c];if(!l)return;(by[l.id]=by[l.id]||[]).push(s);});});
     Object.keys(by).forEach(function(id){var l=Z.lec[id];K[kind(l)].push(l);});
     var cn=function(a,b){return by[b.id].length-by[a.id].length||String(a.title).localeCompare(String(b.title));};
