@@ -5801,6 +5801,7 @@ if(document.readyState==='complete')setTimeout(go1,600);else window.addEventList
 #v13cv .cvrow.cvdim{cursor:default;color:var(--kz-muted-text)}
 #v13cv .cvt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 #v13cv .cvt b{font-size:16px;line-height:1.4;word-break:keep-all}
+@media (max-width:480px){#v13cv .cvst.cvsp{flex-wrap:wrap}#v13cv .cvst.cvsp .cvt{flex:1 1 calc(100% - 60px)}#v13cv .cvst.cvsp .cvt+button{margin-left:auto}}
 #v13cv .cvt small{font-size:13px;color:var(--kz-muted-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #v13cv .cvrow .cvp{width:210px;flex:none}
 #v13cv .cvgo{font-size:19px;color:var(--kz-muted-text);flex:none}
@@ -5968,8 +5969,8 @@ if(document.readyState==='complete')setTimeout(go1,600);else window.addEventList
     var rows=STN.map(function(nm,i){var n=i+1,s=L.steps[i]||{},op=sOpen(n),rv=op&&n>=6&&!L.parts[n].some(function(p){return p.open;});
       var sub=!op?'준비 중':(n<=3?((s.video_n||0)>0?'영상 + 교안':'교안'):n===4?'워크시트 · 답 쓰기':n===5?'교안':'문제 → 해설')+(rv?' · 검수 전':'');
       var lab=!op?'준비 중':(n===4?'답 쓰기':n>=6?'문제 풀기':'공부하기');
-      return '<div class="cvst"><span class="cvn">'+n+'</span><span class="cvt"><b>'+nm+'</b><small>'+sub+'</small></span><button type="button" class="cvsb'+(op?'':' off')+'"'+(op?' data-cvstep="'+n+'"':' disabled')+'>'+lab+'</button></div>';}).join('');
-    var sp=(L.spark||[]).map(function(p,i){return '<div class="cvst"><span class="cvn">S</span><span class="cvt"><b>'+esc(wt(L,p.work_id))+' · SPARK '+p.round+'회</b><small>문제 → 해설'+(p.open?'':' · 검수 전')+'</small></span><button type="button" class="cvsb" data-cvsp="'+i+'">문제 풀기</button></div>';}).join('');
+      return '<div class="cvst"><span class="cvn">'+n+'</span><span class="cvt"><b>'+nm+'</b><small>'+sub+'</small></span>'+(op&&!rv?'<button type="button" class="cvsb cvpr" style="min-width:40px;width:40px;padding:0;margin-right:8px;display:inline-flex;align-items:center;justify-content:center" aria-label="출력" title="출력" data-cvpr="'+n+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></button>':'')+'<button type="button" class="cvsb'+(op?'':' off')+'"'+(op?' data-cvstep="'+n+'"':' disabled')+'>'+lab+'</button></div>';}).join('');
+    var sp=(L.spark||[]).map(function(p,i){return '<div class="cvst cvsp"><span class="cvn">S</span><span class="cvt"><b>'+esc(wt(L,p.work_id))+' · SPARK '+p.round+'회</b><small>문제 → 해설'+(p.open?'':' · 검수 전')+'</small></span>'+(!p.open?'':'<button type="button" class="cvsb cvpr" style="min-width:40px;width:40px;padding:0;margin-right:8px;display:inline-flex;align-items:center;justify-content:center" aria-label="출력" title="출력" data-cvprs="'+i+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></button>')+'<button type="button" class="cvsb" data-cvsp="'+i+'">문제 풀기</button></div>';}).join('');
     cvShow(bar('‹ 수업준비','close')+'<div class="cvhd"><div class="cvk">'+esc(c.name)+' · '+(/총정리/.test(x.title||'')?'총정리':x.week_no+'주')+'</div><h2>'+esc(wShort(c,x.title))+'</h2></div><div class="cvsteps">'+rows+'</div>'
       +'<div class="cvsec">SPARK</div><div class="cvsteps">'+(sp||'<div class="cvempty">이 주차 작품에는 SPARK 문제지가 아직 없습니다.</div>')+'</div>'+cvCourseHtml());}
   function cvCourseHtml(){var C=CV.L.course;if(!C||!C.length)return '';var lastDay='~';
@@ -6044,9 +6045,33 @@ if(document.readyState==='complete')setTimeout(go1,600);else window.addEventList
   function tpGrade(on){TP.done=on;if(!on)TP.pick={};var s=document.querySelector('#v13cv .p7as');if(s)s.innerHTML=tpSheet();var b=document.querySelector('#v13cv .p7bar');if(b)b.outerHTML=tpBar();for(var i=1;i<=TP.n;i++)if(TP.paint)TP.paint(i);}
   async function showAns(on){var it=cvParts()[CV.part]||{};CV.ans=on;if(on&&!CV.abody){var id=it.ans;if(!id){CV.ans=false;return;}cvShow(cvStepHead()+'<div class="cvwait">교사용 해설지 불러오는 중…</div>');try{var r=await getHtml(id);CV.abody=r?r.content_html:null;}catch(e){CV.abody=null;}if(!CV.abody){CV.ans=false;}}cvStep();}
   function cvNext(){var P=cvParts();if(CV.part<P.length-1){cvOpenStep(CV.step,CV.part+1);return;}var nx=0;for(var m=CV.step+1;m<=7;m++){if(sOpen(m)){nx=m;break;}}if(nx)cvOpenStep(nx,0);else cvLec();}
+  /* [국존 2026-12-29 19:06 「spark는 바로 프린트 출력이 필요함 … 교안의 경우 전체 출력을 하지 말고, 각 step에서 공부하기 옆에 프린트 기호만 표시. 다운로드는 안되게. 출력만. 학생 배포용」]
+     단계 줄 · SPARK 줄의 프린트 기호 → 그 단계(그 회차)의 학생용 원본을 한 번에 인쇄 창으로 보낸다. 파일로 내려받는 길은 없다. 교사용 해설지는 넣지 않는다 */
+  /* 검수 전 자료는 학생 배포용이 아니므로 인쇄에서 뺀다(국존 2026-12-29 19:24 승인) */
+  function cvPrItems(n){return (CV.L.parts[n]||[]).filter(function(it){return it.open!==false;});}
+  /* 단계의 프린트 기호: 작품이 하나면 바로 인쇄 창, 여럿이면 그 단계 아래에 작품 제목을 펼쳐 한 작품씩 인쇄 */
+  function cvPrPick(n,btn){var items=cvPrItems(n);if(!items.length)return;if(items.length===1){cvPrint(items,btn);return;}
+    var row=btn.closest('.cvst'),nx=row.nextElementSibling,was=nx&&nx.classList.contains('cvprl')&&nx.dataset.n===String(n);
+    [].slice.call(document.querySelectorAll('#v13cv .cvprl')).forEach(function(e){e.remove();});if(was)return;
+    var w=document.createElement('div');w.className='cvprl';w.dataset.n=n;w.style.cssText='display:flex;flex-wrap:wrap;gap:8px;padding:4px 16px 14px 60px';
+    var cnt={},seq={};items.forEach(function(it){cnt[it.work_id]=(cnt[it.work_id]||0)+1;});
+    w.innerHTML=items.map(function(it,i){seq[it.work_id]=(seq[it.work_id]||0)+1;var nm=wt(CV.L,it.work_id)+(cnt[it.work_id]>1?' '+seq[it.work_id]:'');return '<button type="button" class="cvsb" style="min-width:0;max-width:100%;height:auto;min-height:40px;padding:6px 12px;display:inline-flex;align-items:center;gap:6px;font-weight:500;text-align:left;white-space:normal;line-height:1.35" data-cvpr1="'+n+':'+i+'">'+btn.innerHTML.replace('<svg ','<svg style="flex:none" ')+'<span>'+esc(nm)+'</span></button>';}).join('');
+    row.parentNode.insertBefore(w,row.nextSibling);}
+  async function cvPrint(items,btn){if(!items||!items.length||btn.disabled)return;btn.disabled=true;btn.style.opacity='.5';var docs=[];
+    for(var i=0;i<items.length;i++){var it=items[i],h='';try{if(it.via==='fn'){var j=await rpc('gz2_lecture_steps',{p_lecture:CV.L.id,p_sid:null,p_k:null,p_lc:it.lc});h=(j&&j.ok&&j.html)||'';}else{var r=await getHtml(it.lc);h=(r&&r.content_html)||'';}}catch(e){h='';}if(h)docs.push(h);}
+    btn.disabled=false;btn.style.opacity='';if(!docs.length)return;
+    var base=new DOMParser().parseFromString(docs[0],'text/html');
+    for(var k=1;k<docs.length;k++){var d2=new DOMParser().parseFromString(docs[k],'text/html');[].slice.call(d2.head.querySelectorAll('style,link[rel=stylesheet]')).forEach(function(n){base.head.appendChild(base.importNode(n,true));});
+      var w=base.createElement('div');w.style.cssText='break-before:page;page-break-before:always';[].slice.call(d2.body.childNodes).forEach(function(n){w.appendChild(base.importNode(n,true));});base.body.appendChild(w);}
+    [].slice.call(base.querySelectorAll('script')).forEach(function(n){n.remove();});
+    var o=document.getElementById('v13cvp');if(o)o.remove();var f=document.createElement('iframe');f.id='v13cvp';f.setAttribute('sandbox','allow-same-origin allow-modals');f.title='출력';f.style.cssText='position:fixed;left:-9999px;top:0;width:210mm;height:297mm;border:0';
+    f.onload=function(){setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print();}catch(e){}},400);};document.body.appendChild(f);f.srcdoc='<!doctype html>'+base.documentElement.outerHTML;}
   function cvBig(){var j=CV.body;if(!j)return;var html=(CV.ans&&CV.abody)?CV.abody:j.html;cvShow(bar('‹ 화면 글자로 보기','step','교안 원본 · 두 손가락으로 늘려 봐요')+'<iframe id="v13cvf" class="cvdoc big" sandbox="allow-same-origin" title="교안 원본"></iframe>');
     var f=$('v13cvf');f.srcdoc=html;f.onload=function(){try{var de=f.contentDocument.documentElement,sw=de.scrollWidth,cw=f.clientWidth;if(sw>cw)de.style.zoom=(cw/sw).toFixed(3);f.style.height=(de.scrollHeight*(cw<sw?cw/sw:1)+20)+'px';}catch(e){}};}
   function cvClick(e){var t=e.target,b;
+    if((b=t.closest('[data-cvpr1]'))){var q1=b.dataset.cvpr1.split(':');cvPrint([cvPrItems(+q1[0])[+q1[1]]],b);return;}
+    if((b=t.closest('[data-cvpr]'))){cvPrPick(+b.dataset.cvpr,b);return;}
+    if((b=t.closest('[data-cvprs]'))){cvPrint([CV.L.spark[+b.dataset.cvprs]],b);return;}
     if((b=t.closest('[data-cvstep]'))){cvOpenStep(+b.dataset.cvstep,0);return;}
     if((b=t.closest('[data-tpq]'))){if(!TP.done)tpPick(+b.dataset.tpq,+b.dataset.tpv);return;}
     if((b=t.closest('[data-tp]'))){if(b.dataset.tp==='sub'){if(tpFilled()>=TP.n)tpGrade(true);}else tpGrade(false);return;}
