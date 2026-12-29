@@ -1498,7 +1498,7 @@ async function renderCoach(m){
   let pick='';
   try{
     if(!TT) TT=await rpc('gz_tt_data');
-    const uniq={}; (TT.solo||[]).forEach(s=>{uniq[s.sid]=s;});
+    const uniq={}; /* [477번 · 국존 12-30 00:52 「담당 학생만 나오게 해야 함」] 선생님 로그인은 담당 학생만 */const M77=window.__GZ_ME||{},me77=M77.role==='교사'?[M77.name,M77.nick].filter(Boolean):null; (TT.solo||[]).filter(s=>!me77||String(s.t||'').split('/').some(t=>me77.includes(t.trim()))).forEach(s=>{uniq[s.sid]=s;});
     pick='<select id="stuSel" onchange="COACH_SID=+this.value;COACH_NAME=this.selectedOptions[0].dataset.n;renderCoachBody()"><option value="">학생 선택…</option>'+
       Object.values(uniq).sort((a,b)=>a.n.localeCompare(b.n)).map(s=>`<option value="${s.sid}" data-n="${s.n}" ${s.sid===COACH_SID?'selected':''}>${s.n} · ${s.sch||''} ${s.gr||''}</option>`).join('')+'</select>';
   }catch(e){pick='<span class="err">'+e.message+'</span>';}
