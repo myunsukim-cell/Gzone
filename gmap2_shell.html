@@ -5814,6 +5814,7 @@ if(document.readyState==='complete')setTimeout(go1,600);else window.addEventList
 #v13cv .hwpt small{display:block}
 #v13cv .hnew{font-style:normal;margin-left:8px;font-size:12px;font-weight:600;color:var(--kz-danger);border:1.5px solid var(--kz-danger);border-radius:6px;padding:0 6px}
 #v13cv .hget{flex:0 0 auto;min-height:44px;padding:0 22px}
+#v13cv .cvt small.cvpl{display:block;color:var(--jc-color-navy,#263f64);white-space:normal;font-weight:600}#v13cv .cvt small.cvpl.no{color:var(--kz-muted-text);font-weight:400}
 #v13cv .cvst{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--kz-line)}
 #v13cv .cvst:first-child{border-top:0}
 #v13cv .cvst.now{background:var(--kz-accent-bg)}
@@ -5946,7 +5947,7 @@ if(document.readyState==='complete')setTimeout(go1,600);else window.addEventList
   async function load(c,x){var k=c.cid+':'+x.week_no;if(LEC[k]&&!LEC[k].none)return LEC[k];var L={none:true};
     try{var r=x.lec?null:await rest('lectures?select=id&title=eq.'+encodeURIComponent(x.title||'')+'&limit=1');var id=x.lec||(r&&r[0]&&r[0].id);
       if(id){var j=await rpc('gz2_lecture_steps',{p_lecture:id,p_sid:null,p_k:null,p_lc:null});
-        if(j&&j.ok){L={id:id,steps:j.steps||[],course:Array.isArray(j.course)?j.course:[],works:j.works||[],extra:[]};
+        if(j&&j.ok){L={id:id,steps:j.steps||[],course:Array.isArray(j.course)?j.course:[],works:j.works||[],extra:[],prep:[]};try{var pm=await rpc('gz2_tprep_mine',{p:{lecture:id}});if(pm&&pm.ok&&pm.rows)L.prep=pm.rows;}catch(e){}
           var ids=L.works.map(function(w){return w.id;}).concat(L.course.map(function(v){return v.work_id;})).filter(function(v,i,a){return v&&a.indexOf(v)===i;});
           if(ids.length){try{L.extra=await rest('lecture_contents?select=id,work_id,content_type,status,spark_round_no,variant_no&work_id=in.('+ids.join(',')+')&or=(content_type.like.STEP6*,content_type.like.STEP7*,content_type.like.SPARK*)&status=in.('+OPEN_ST.concat(REV_ST).join(',')+')&order=id.asc')||[];}catch(e){L.extra=[];}}
           build(L);}}
@@ -5968,8 +5969,8 @@ if(document.readyState==='complete')setTimeout(go1,600);else window.addEventList
     var rows=STN.map(function(nm,i){var n=i+1,s=L.steps[i]||{},op=sOpen(n),rv=op&&n>=6&&!L.parts[n].some(function(p){return p.open;});
       var sub=!op?'준비 중':(n<=3?((s.video_n||0)>0?'영상 + 교안':'교안'):n===4?'워크시트 · 답 쓰기':n===5?'교안':'문제 → 해설')+(rv?' · 검수 전':'');
       var lab=!op?'준비 중':(n===4?'답 쓰기':n>=6?'문제 풀기':'공부하기');
-      return '<div class="cvst"><span class="cvn">'+n+'</span><span class="cvt"><b>'+nm+'</b><small>'+sub+'</small></span>'+(op&&!rv?'<button type="button" class="cvsb cvpr" style="min-width:40px;width:40px;padding:0;margin-right:8px;display:inline-flex;align-items:center;justify-content:center" aria-label="출력" title="출력" data-cvpr="'+n+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></button>':'')+'<button type="button" class="cvsb'+(op?'':' off')+'"'+(op?' data-cvstep="'+n+'"':' disabled')+'>'+lab+'</button></div>';}).join('');
-    var sp=(L.spark||[]).map(function(p,i){return '<div class="cvst cvsp"><span class="cvn">S</span><span class="cvt"><b>'+esc(wt(L,p.work_id))+' · SPARK '+p.round+'회</b><small>문제 → 해설'+(p.open?'':' · 검수 전')+'</small></span>'+(!p.open?'':'<button type="button" class="cvsb cvpr" style="min-width:40px;width:40px;padding:0;margin-right:8px;display:inline-flex;align-items:center;justify-content:center" aria-label="출력" title="출력" data-cvprs="'+i+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></button>')+'<button type="button" class="cvsb" data-cvsp="'+i+'">문제 풀기</button></div>';}).join('');
+      return '<div class="cvst"><span class="cvn">'+n+'</span><span class="cvt"><b>'+nm+'</b><small>'+sub+'</small>'+(op?plLine(String(n)):'')+'</span>'+(op&&!rv?'<button type="button" class="cvsb cvpr" style="min-width:40px;width:40px;padding:0;margin-right:8px;display:inline-flex;align-items:center;justify-content:center" aria-label="출력" title="출력" data-cvpr="'+n+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></button>':'')+'<button type="button" class="cvsb'+(op?'':' off')+'"'+(op?' data-cvstep="'+n+'"':' disabled')+'>'+lab+'</button></div>';}).join('');
+    var sp=(L.spark||[]).map(function(p,i){return '<div class="cvst cvsp"><span class="cvn">S</span><span class="cvt"><b>'+esc(wt(L,p.work_id))+' · SPARK '+p.round+'회</b><small>문제 → 해설'+(p.open?'':' · 검수 전')+'</small>'+plLine('S'+p.round+':'+(p.work_id||''))+'</span>'+(!p.open?'':'<button type="button" class="cvsb cvpr" style="min-width:40px;width:40px;padding:0;margin-right:8px;display:inline-flex;align-items:center;justify-content:center" aria-label="출력" title="출력" data-cvprs="'+i+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></button>')+'<button type="button" class="cvsb" data-cvsp="'+i+'">문제 풀기</button></div>';}).join('');
     cvShow(bar('‹ 수업준비','close')+'<div class="cvhd"><div class="cvk">'+esc(c.name)+' · '+(/총정리/.test(x.title||'')?'총정리':x.week_no+'주')+'</div><h2>'+esc(wShort(c,x.title))+'</h2></div><div class="cvsteps">'+rows+'</div>'
       +'<div class="cvsec">SPARK</div><div class="cvsteps">'+(sp||'<div class="cvempty">이 주차 작품에는 SPARK 문제지가 아직 없습니다.</div>')+'</div>'+cvCourseHtml());}
   function cvCourseHtml(){var C=CV.L.course;if(!C||!C.length)return '';var lastDay='~';
@@ -5982,6 +5983,16 @@ if(document.readyState==='complete')setTimeout(go1,600);else window.addEventList
     if(pi<0){for(var n2=1;n2<=3&&pi<0;n2++){var P2=CV.L.parts[n2]||[];for(var k2=0;k2<P2.length;k2++){if(P2[k2].work_id===v.work_id){n=n2;pi=k2;break;}}}}
     if(pi<0){CV.step=n;CV.part=0;CV.sp=null;CV.only=v;CV.body={videos:[{id:v.video_id,title:v.title,url:v.url,marks:[]}],html:''};CV.vi=0;cvStep();return;}
     cvOpenStep(n,pi,v.video_id);}
+  /* [계획표 471 · 472 시안 · 국존 2026-12-28 23:32 「무엇을 열어보고, 무엇을 들었으며, 어떤 문제를 확인했는지 보이게」 · 12-29 18:56 「여기서 교사가 조작한 내용들이 곧 교사의 강의 수업 준비율」]
+     선생님이 이 화면에서 연 교안 · 들은 영상 · 푼 문제 · 본 해설 · 출력을 선생님 번호로 적고(gz2_tprep_log), 강좌 화면 단계마다 보인다(gz2_tprep_mine) */
+  function plKey(){return CV.sp!=null?'S'+CV.L.spark[CV.sp].round+':'+(CV.L.spark[CV.sp].work_id||''):String(CV.step);}
+  function plog(kind,ex){try{var L=CV.L;if(!L||!L.id)return;var it=cvParts()[CV.part]||{};var p={lecture:L.id,kind:kind,key:(ex&&ex.key)||plKey(),lc:it.lc||null,work_id:it.work_id||null};if(ex)for(var k in ex)p[k]=ex[k];
+    var now=new Date(),d=(now.getMonth()+1)+'-'+now.getDate();L.prep=L.prep||[];L.prep.push({key:p.key,kind:kind,d:d,total:p.total,correct:p.correct});
+    rpc('gz2_tprep_log',{p:p}).catch(function(){});}catch(e){}}
+  function plLine(key){var R=((CV.L&&CV.L.prep)||[]).filter(function(r){return r.key===key;});if(!R.length)return '<small class="cvpl no">아직 열어 보지 않음</small>';
+    var has=function(k){for(var i=R.length-1;i>=0;i--)if(R[i].kind===k)return R[i];return null;},a=[],o=has('열어 봄'),v=has('영상 들음'),q=has('문제 풂'),s=has('해설 봄'),pr=has('출력함');
+    if(o)a.push('열어 봄 '+esc(o.d));if(v)a.push('영상 들음');if(q)a.push('문제 풂'+(q.total?' '+(q.correct!=null?q.correct:'?')+'/'+q.total:''));if(s)a.push('해설 봄');if(pr)a.push('출력함');
+    return '<small class="cvpl">'+a.join(' · ')+'</small>';}
   function cvParts(){return CV.sp!=null?[CV.L.spark[CV.sp]]:(CV.L.parts[CV.step]||[]);}
   async function cvOpenStep(n,part,vid){CV.step=+n;CV.part=part||0;CV.vi=0;CV.sp=null;CV.only=null;CV.ans=false;CV.abody=null;await openBody(vid);}
   async function cvOpenSp(i){CV.sp=i;CV.step=7;CV.part=0;CV.vi=0;CV.only=null;CV.ans=false;CV.abody=null;await openBody();}
@@ -5990,7 +6001,7 @@ if(document.readyState==='complete')setTimeout(go1,600);else window.addEventList
     if(!it){cvShow(cvStepHead()+'<div class="cvempty">이 단계 자료가 아직 없어요.</div>');return;}
     var j=null;try{if(it.via==='fn'){j=await rpc('gz2_lecture_steps',{p_lecture:CV.L.id,p_sid:null,p_k:null,p_lc:it.lc});if(!j||!j.ok)j=null;}
       else{var r=await getHtml(it.lc);j=r?{ok:true,lc:r.id,work_id:r.work_id,work_title:wt(CV.L,r.work_id),videos:[],html:r.content_html||''}:null;}}catch(e){j=null;}
-    if(cvParts()[CV.part]!==it)return;CV.body=j;TP={};if(j&&(CV.sp!=null||CV.step>=6))tpOpen(it,j.html);
+    if(cvParts()[CV.part]!==it)return;CV.body=j;TP={};if(j)plog('열어 봄');if(j&&(CV.sp!=null||CV.step>=6))tpOpen(it,j.html);
     if(j&&vid){for(var k=0;k<(j.videos||[]).length;k++){if(j.videos[k].id===vid){CV.vi=k;break;}}}
     cvStep();}
   function title(){var L=CV.L,it=cvParts()[CV.part]||{},w=CV.only?(CV.only.item||CV.only.title||''):((CV.body&&CV.body.work_title)||wt(L,it.work_id)||'');
@@ -6015,7 +6026,7 @@ if(document.readyState==='complete')setTimeout(go1,600);else window.addEventList
     if(n>=6&&last&&!sp)nextLab=n>=7?'다 했어요 · 강좌 끝':'다 했어요 · 7단계로';
     cvShow(cvStepHead()+mid+(CV.only?'':'<div class="cvact">'+(q&&tpOn(it)?tpBar():'')+'<button type="button" class="cvbtn" data-cv="big">'+(q?'문제지 크게 보기':n===4?'워크시트 크게 보기':'교안 크게 보기')+'</button>'+(nextLab?'<button type="button" class="cvbtn p" data-cv="next">'+nextLab+'</button>':'')+'</div>'));
     var f=$('v13cvf');if(f){var html=(CV.ans&&CV.abody)?CV.abody:j.html;f.srcdoc=cvFrame(html,true,(wide&&(vids.length>0&&!q)),n!==4&&!q)||'<p style="padding:20px">이 자료는 화면으로 볼 내용이 없습니다.</p>';f.onload=function(){cvFit(f);try{f.style.height=(f.contentDocument.documentElement.scrollHeight+20)+'px';}catch(e){}if(q&&tpOn(it))tpWire(f);};}
-    var v=$('v13cvv');if(v&&vids[vi]&&vids[vi].url)hls(v,vids[vi].url);}
+    var v=$('v13cvv');if(v&&vids[vi]&&vids[vi].url){hls(v,vids[vi].url);(function(vd){v.addEventListener('play',function(){plog('영상 들음',{video:vd.id});},{once:true});})(vids[vi]);}}
 
   /* [국존 2026-12-29 01:24 「문제풀이를 클릭하면, 시험지와 답안지가 나오게 … 해당 시험지 번호에 직접 표시」 · 02:08 「이 페이지도 그러해야 함」 · 02:49 「승인」] 6 · 7단계 · SPARK 문제지 옆에 답안지. 선생님이 고른 답은 이 화면에서만 채점하고 저장하지 않는다(개발 계획표 472번) */
   var TP={};
@@ -6041,8 +6052,8 @@ if(document.readyState==='complete')setTimeout(go1,600);else window.addEventList
     try{f.style.height=(d.documentElement.scrollHeight+20)+'px';}catch(e){}}
   function tpPick(K,v){TP.pick[K]=v;if(TP.paint)TP.paint(K);var r=document.querySelector('#v13cv .p7r[data-k="'+K+'"]');if(r){r.classList.add('on');[].forEach.call(r.querySelectorAll('[data-tpv]'),function(x){var on=+x.dataset.tpv===v;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});if(window.innerWidth>=900)r.scrollIntoView({block:'nearest'});}
     var b=document.querySelector('#v13cv .p7bar');if(b)b.outerHTML=tpBar();}
-  function tpGrade(on){TP.done=on;if(!on)TP.pick={};var s=document.querySelector('#v13cv .p7as');if(s)s.innerHTML=tpSheet();var b=document.querySelector('#v13cv .p7bar');if(b)b.outerHTML=tpBar();for(var i=1;i<=TP.n;i++)if(TP.paint)TP.paint(i);}
-  async function showAns(on){var it=cvParts()[CV.part]||{};CV.ans=on;if(on&&!CV.abody){var id=it.ans;if(!id){CV.ans=false;return;}cvShow(cvStepHead()+'<div class="cvwait">교사용 해설지 불러오는 중…</div>');try{var r=await getHtml(id);CV.abody=r?r.content_html:null;}catch(e){CV.abody=null;}if(!CV.abody){CV.ans=false;}}cvStep();}
+  function tpGrade(on){TP.done=on;if(on){var pc=null;try{if(TP.key){pc=0;for(var pi=1;pi<=TP.n;pi++)if(TP.pick[pi]!=null&&String(TP.pick[pi])===String(TP.key[pi]))pc++;}}catch(e){pc=null;}plog('문제 풂',{pick:TP.pick,total:TP.n,correct:pc});}if(!on)TP.pick={};var s=document.querySelector('#v13cv .p7as');if(s)s.innerHTML=tpSheet();var b=document.querySelector('#v13cv .p7bar');if(b)b.outerHTML=tpBar();for(var i=1;i<=TP.n;i++)if(TP.paint)TP.paint(i);}
+  async function showAns(on){var it=cvParts()[CV.part]||{};CV.ans=on;if(on&&!CV.abody){var id=it.ans;if(!id){CV.ans=false;return;}cvShow(cvStepHead()+'<div class="cvwait">교사용 해설지 불러오는 중…</div>');try{var r=await getHtml(id);CV.abody=r?r.content_html:null;}catch(e){CV.abody=null;}if(!CV.abody){CV.ans=false;}}if(on&&CV.ans)plog('해설 봄');cvStep();}
   function cvNext(){var P=cvParts();if(CV.part<P.length-1){cvOpenStep(CV.step,CV.part+1);return;}var nx=0;for(var m=CV.step+1;m<=7;m++){if(sOpen(m)){nx=m;break;}}if(nx)cvOpenStep(nx,0);else cvLec();}
   /* [국존 2026-12-29 19:06 「spark는 바로 프린트 출력이 필요함 … 교안의 경우 전체 출력을 하지 말고, 각 step에서 공부하기 옆에 프린트 기호만 표시. 다운로드는 안되게. 출력만. 학생 배포용」]
      단계 줄 · SPARK 줄의 프린트 기호 → 그 단계(그 회차)의 학생용 원본을 한 번에 인쇄 창으로 보낸다. 파일로 내려받는 길은 없다. 교사용 해설지는 넣지 않는다 */
@@ -6058,7 +6069,7 @@ if(document.readyState==='complete')setTimeout(go1,600);else window.addEventList
     row.parentNode.insertBefore(w,row.nextSibling);}
   async function cvPrint(items,btn){if(!items||!items.length||btn.disabled)return;btn.disabled=true;btn.style.opacity='.5';var docs=[];
     for(var i=0;i<items.length;i++){var it=items[i],h='';try{if(it.via==='fn'){var j=await rpc('gz2_lecture_steps',{p_lecture:CV.L.id,p_sid:null,p_k:null,p_lc:it.lc});h=(j&&j.ok&&j.html)||'';}else{var r=await getHtml(it.lc);h=(r&&r.content_html)||'';}}catch(e){h='';}if(h)docs.push(h);}
-    btn.disabled=false;btn.style.opacity='';if(!docs.length)return;
+    btn.disabled=false;btn.style.opacity='';if(!docs.length)return;plog('출력함',{key:(btn.dataset.cvprs!=null?'S'+CV.L.spark[+btn.dataset.cvprs].round+':'+(CV.L.spark[+btn.dataset.cvprs].work_id||''):(btn.dataset.cvpr||btn.dataset.cvprn||plKey())),lc:items[0].lc,work_id:items[0].work_id});
     var base=new DOMParser().parseFromString(docs[0],'text/html');
     for(var k=1;k<docs.length;k++){var d2=new DOMParser().parseFromString(docs[k],'text/html');[].slice.call(d2.head.querySelectorAll('style,link[rel=stylesheet]')).forEach(function(n){base.head.appendChild(base.importNode(n,true));});
       var w=base.createElement('div');w.style.cssText='break-before:page;page-break-before:always';[].slice.call(d2.body.childNodes).forEach(function(n){w.appendChild(base.importNode(n,true));});base.body.appendChild(w);}
