@@ -525,7 +525,7 @@ async function pickSlot(i){SLOT=SLOTS[i];if(!SLOT){S=[];draw();return}try{sessio
  S=SLOT.L.map(x=>({sid:+x.sid,n:x.n,gr:x.gr||'',sch:x.sch||'',goal:'',units:[],tc:blank()}));pick={};cur=null;$('pn').hidden=true;$('grid').innerHTML='<p class="kz-muted" style="grid-column:1/-1">학생 '+S.length+'명의 기록을 불러오는 중입니다.</p>';tick();await Promise.all(S.map(loadStudent));draw()}
 async function init(){if(!auth()){$('grid').innerHTML='<p class="kz-muted" style="grid-column:1/-1">G-MAP 2.0에 로그인한 화면 안에서 열어 주십시오.</p>';return}
  let inHost=false;try{inHost=window.parent&&window.parent!==window}catch(_){}
- if(inHost)$('back').hidden=true;TT=await rpc('gz_tt_data',{});const solo=(TT&&TT.solo)||[];if(!solo.length){$('grid').innerHTML='<p class="kz-muted" style="grid-column:1/-1">시간표를 불러오지 못했습니다.'+E((TT&&(TT.reason||TT.message))||'')+'</p>';return}
+ if(inHost)$('back').style.display='none';TT=await rpc('gz_tt_data',{});const solo=(TT&&TT.solo)||[];if(!solo.length){$('grid').innerHTML='<p class="kz-muted" style="grid-column:1/-1">시간표를 불러오지 못했습니다.'+E((TT&&(TT.reason||TT.message))||'')+'</p>';return}
  const ok=x=>(!x.ef||DATE>=x.ef)&&(!x.eto||DATE<=x.eto)&&x.sid,m={};solo.filter(ok).forEach(x=>{const st=String(x.st).slice(0,5),k=x.d+'|'+st+'|'+x.t;if(!m[k])m[k]={d:x.d,st:st,en:String(x.en||'').slice(0,5),t:x.t,L:[]};m[k].L.push(x);if(String(x.en||'').slice(0,5)>m[k].en)m[k].en=String(x.en||'').slice(0,5)});
  const me=String(ME.name||''),mine=s=>me&&s.t&&(me.includes(s.t)||s.t.includes(me));
  SLOTS=Object.values(m).sort((a,b)=>((a.d===DOW?0:1)-(b.d===DOW?0:1))||((mine(a)?0:1)-(mine(b)?0:1))||(a.d-b.d)||a.st.localeCompare(b.st)||a.t.localeCompare(b.t,'ko'));SLOTS.forEach(s=>s.L.sort((a,b)=>String(a.n).localeCompare(String(b.n),'ko')));
