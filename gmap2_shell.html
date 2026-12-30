@@ -1946,8 +1946,7 @@ function prepDraw(){const box=document.getElementById('queue');if(!box||!PREP_R)
   const byNx=(a,b)=>String(a[0].nx||'')<String(b[0].nx||'')?-1:1;
   const put=(o,k,r,st)=>{const g=(o[k]=o[k]||new Map());if(!g.has(r))g.set(r,[]);g.get(r).push(st);};
   const cnt=g=>{const ns=new Set();g.forEach(ss=>ss.forEach(s=>ns.add(s.name)));return '학생 '+ns.size+'명 · 교재 '+g.size+'개';};
-  let h='<div class="pgbar"><b>묶는 기준</b>'+[['학교','학교 › 학년 › 교재'],['학년','학년 › 교재'],['교재','교재만']].map(k=>'<button type="button" class="tb'+(PREP_G===k[0]?' on':'')+'" onclick="PREP_G=\''+k[0]+'\';prepDraw()">'+k[1]+'</button>').join('')+'<span class="mini" style="margin:0 0 0 auto">교재 '+PREP_R.length+'개 · 다음 수업이 가까운 순</span></div>'
-   +'<div class="ptt"><span><b>교사 시험</b> · 이번 주 학교 기출 1회분을 풀고 틀릴 원인을 적습니다</span><button type="button" class="tb" onclick="go(\'T\')">교사 시험 열기 ›</button></div>';
+  let h='<div class="pgbar"><b>묶는 기준</b>'+[['학교','학교 › 학년 › 교재'],['학년','학년 › 교재'],['교재','교재만']].map(k=>'<button type="button" class="tb'+(PREP_G===k[0]?' on':'')+'" onclick="PREP_G=\''+k[0]+'\';prepDraw()">'+k[1]+'</button>').join('')+'<span class="mini" style="margin:0 0 0 auto">교재 '+PREP_R.length+'개 · 다음 수업이 가까운 순</span></div>';
   if(PREP_G==='교재'){h+=PREP_R.map(r=>[r,r.students||[]]).sort(byNx).map(([r,ss])=>prepRow(r,ss,true)).join('');}
   else if(PREP_G==='학년'){const o={};PREP_R.forEach(r=>(r.students||[]).forEach(st=>put(o,st.grade||'학년 모름',r,st)));
     Object.keys(o).sort((a,b)=>gi(a)-gi(b)).forEach(k=>{h+='<div class="pgh"><b>'+pEsc(k)+'</b><span>'+cnt(o[k])+'</span></div>'+[...o[k].entries()].sort(byNx).map(([r,ss])=>prepRow(r,ss,false)).join('');});}
@@ -1990,8 +1989,7 @@ async function prepProg(key){const ss=prepStuOf(key),box=()=>document.getElement
 function prepWeek(){const box=document.getElementById('queue'),W=PREP_W;if(!box||!W)return;
   const md=d=>{const x=new Date(d+'T00:00:00');return (x.getMonth()+1)+'/'+x.getDate();};
   const NN=(W.none||[]).map((n,i)=>(n._i=i,n)),NC=NN.filter(n=>n.cur),NX=NN.filter(n=>!n.cur);const has=(W.courses||[]).reduce((a,c)=>a+c.students.length,0)+NC.reduce((a,c)=>a+c.students.length,0),no=NX.reduce((a,c)=>a+c.students.length,0);
-  let h='<div class="pgbar"><b>이번 주 '+md(W.from)+' ~ '+md(W.to)+'</b><span class="pm on">이번 주 장 있음 '+has+'명</span><span class="pm no">이번 주 장 없음 '+no+'명</span><span class="mini" style="margin:0 0 0 auto">커리큘럼을 누르면 학생들의 진도와 성취도가 나옵니다</span></div>'
-   +'<div class="ptt"><span><b>교사 시험</b> · 이번 주 학교 기출 1회분을 풀고 틀릴 원인을 적습니다</span><button type="button" class="tb" onclick="go(\'T\')">교사 시험 열기 ›</button></div>';
+  let h='<div class="pgbar"><b>이번 주 '+md(W.from)+' ~ '+md(W.to)+'</b><span class="pm on">이번 주 장 있음 '+has+'명</span><span class="pm no">이번 주 장 없음 '+no+'명</span><span class="mini" style="margin:0 0 0 auto">커리큘럼을 누르면 학생들의 진도와 성취도가 나옵니다</span></div>';
   const det=(key,inner)=>'<div id="pbxd">'+inner+'<div id="ppgbox"></div></div>';
   const GO=['예비고1','예비고2','예비고3'];const CS=(W.courses||[]).slice().sort((a,b)=>GO.indexOf(a.grade)-GO.indexOf(b.grade)||a.cid-b.cid);
   [...new Set(CS.map(c=>c.grade))].forEach(g=>{const L=CS.filter(c=>c.grade===g);
