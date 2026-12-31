@@ -1395,7 +1395,7 @@ const hwDow=d=>(new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)).getDay()|
 function hwDay(s,t){if(s.next&&s.next.date)return s.next.date;const k=(s.dw||[]).map(x=>(x-hwDow(t)+7)%7).sort((a,b)=>a-b)[0];return k==null?'':localDate(t,k);}
 /* 오늘 선생님 손이 가야 하는 학생만 */
 function hwNeed(r){const w=r.w,t=HW.D.today;return w.k==='s2'||(w.k==='s1'&&w.mid===t&&w.left>0)||(w.k==='s3'&&(w.bk?!w.m3||w.bk.date<=t:!w.at))||(w.k==='s4'&&!w.m4&&!(w.mv&&w.mv.date));}
-const hwTs=r=>String(r.t||'').split('·').map(x=>tnorm(x)).filter(x=>x&&x!=='미배정');
+const HWNK={'김지원':'지원','이현수':'현수','전정아':'정아','김서정':'서정'},hwTs=r=>String(r.t||'').split('·').map(x=>HWNK[tnorm(x)]||tnorm(x)).filter(x=>x&&x!=='미배정');
 function hwBase(){const q=HW.q.trim();return HW.D.students.filter(r=>(!HW.tc||hwTs(r).includes(HW.tc))&&(!HW.mine||r.mine)&&(!HW.br||r.br===HW.br)&&(!q||(r.n||'').includes(q)));}
 /* 인증 = 답안지 · 원고지 · 강의 끝까지 봄 같은 기록. 자동 체크가 남긴 근거를 그대로 보인다 */
 function hwEv(d){const r=d.r||{};return r.by||(r.total?r.ok+' / '+r.total+' 맞음':'')||(r.pages?r.pages+'쪽 읽음':'')||(r.n?r.n+'문항 다시 풂':'')||(r.line?'한 줄 씀':'')||'함';}
