@@ -2764,8 +2764,10 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
     const t=e.target.closest&&e.target.closest('#grid button.s[data-sid]');if(!t)return;
     if(!window.parent||window.parent===window)return; /* 로그인한 화면 밖에서는 앞과 같이 학생 카드 */
     e.stopPropagation();e.preventDefault();
-    try{sessionStorage.setItem('gz_tt_keep',JSON.stringify({TF:TF,BR:BR,DAY:DAY,WEEK:WEEK}));sessionStorage.setItem('gz_coach_from','tt2');sessionStorage.setItem('gz_open_coach',String(+t.dataset.sid));}catch(_){return;}
-    window.parent.postMessage({gmap2:'open',f:'gmap2_shell.html'},'*');
+    const go=()=>{try{sessionStorage.setItem('gz_tt_keep',JSON.stringify({TF:TF,BR:BR,DAY:DAY,WEEK:WEEK}));sessionStorage.setItem('gz_coach_from','tt2');sessionStorage.setItem('gz_open_coach',String(+t.dataset.sid));}catch(_){return;}
+    window.parent.postMessage({gmap2:'open',f:'gmap2_shell.html'},'*');};
+    /* [국존 2026-12-31 12:50 「전체 시간표만 빼고 막기」] 선생님 로그인은 담당 학생 카드만 연다 */
+    if((window.__GZ_ME||{}).role==='교사')rpc('gz2_sid_ok',{p_sid:+t.dataset.sid}).then(ok=>{if(ok===false)toast('담당 학생만 볼 수 있습니다.');else go();}).catch(()=>go());else go();
   },true);
 })();
 </script>
