@@ -431,7 +431,7 @@ body{margin:0;background:var(--kz-page-bg)}
 </style></head><body>
 <div class="kz-ui"><div class="kz-content">
 <header class="kz-header"><div class="kz-class-opts"><button class="kz-btn kz-btn-outline kz-btn-sm" id="back">← 오거나이저</button><h1 class="kz-page-title" style="margin:0">오늘 수업</h1><span class="kz-muted" style="font-size:12px" id="sub"></span></div>
-<div class="kz-class-opts"><span class="kz-class-saved" id="saved"></span><select class="kz-select" id="slot" style="width:auto;min-width:230px"></select><button class="kz-btn kz-btn-sm" id="mk" disabled>고른 학생으로 그룹 만들기</button><button class="kz-btn kz-btn-outline kz-btn-sm" id="ung">그룹 풀기</button></div></header>
+<div class="kz-class-opts"><span class="kz-class-saved" id="saved"></span><select class="kz-select" id="tch" style="width:auto;min-width:130px" hidden></select><select class="kz-select" id="slot" style="width:auto;min-width:200px"></select><button class="kz-btn kz-btn-sm" id="mk" disabled>고른 학생으로 그룹 만들기</button><button class="kz-btn kz-btn-outline kz-btn-sm" id="ung">그룹 풀기</button></div></header>
 <main class="kz-main">
 <div class="kz-today-board">
 <div class="kz-phase"><span class="kz-phase-label">수업 시간</span><strong id="tnow"></strong><span class="kz-muted" id="tst"></span><div class="kz-class-track"><i id="tfill"></i><u id="tline"></u></div><span class="kz-muted" id="ten"></span><span class="kz-badge kz-badge-secondary" id="tleft"></span></div>
@@ -449,6 +449,7 @@ let KINDS=KINDS0.slice();try{(JSON.parse(localStorage.getItem('gz_tc_kinds')||'[
 const now=()=>new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'})),p2=n=>String(n).padStart(2,'0');
 const N0=now(),DATE=N0.getFullYear()+'-'+p2(N0.getMonth()+1)+'-'+p2(N0.getDate()),DOW=((N0.getDay()+6)%7)+1,DN=['월','화','수','목','금','토','일'];
 const ME=(()=>{let m=null;try{m=(window.parent&&window.parent.__GZ_ME)||null}catch(_){}return m||window.__GZ_ME||{}})();
+const BOSS=['원장','관리자'].indexOf(ME.role)>=0;let ALL=[],TCH='';
 let TT=null,SLOTS=[],SLOT=null,S=[],pick={},cur=null,grpAdd=null,TEST={},PAN={};
 function clean(t){return String(t||'').replace(/\([^)]*\)/g,'').replace(/\s+/g,' ').trim()}
 function hm(){const n=now();return p2(n.getHours())+':'+p2(n.getMinutes())}
@@ -515,6 +516,7 @@ async function big(id,nm){$('ot').textContent=nm;$('of').srcdoc='<p style="font-
 function addAct(k,list){list.forEach(s=>{s.tc.flow.forEach(x=>{if(x.t!=='test')x.d=true});s.tc.flow.push(k==='test'?{t:'test',kind:'복습 평가',unit:'',id:null,name:'',d:false}:{t:k,v:'',d:false});save(s)})}
 document.addEventListener('change',e=>{const d=e.target.dataset;if(d.pick){pick[d.pick]=e.target.checked;$('mk').disabled=Object.keys(pick).filter(k=>pick[k]).length<2;return}
  if(e.target.id==='slot'){pickSlot(+e.target.value);return}
+ if(e.target.id==='tch'){setTeacher(e.target.value,null);return}
  if(!d.ed)return;const p=d.ed.split('|'),s=by(p[0]);let v=e.target.value;
  if(p[1]==='hw')s.tc.hw=v;
  save(s);draw()});
@@ -557,11 +559,17 @@ async function init(){if(!auth()){$('grid').innerHTML='<p class="kz-muted" style
  if(inHost)$('back').style.display='none';TT=await rpc('gz_tt_data',{});const solo=(TT&&TT.solo)||[];if(!solo.length){$('grid').innerHTML='<p class="kz-muted" style="grid-column:1/-1">시간표를 불러오지 못했습니다.'+E((TT&&(TT.reason||TT.message))||'')+'</p>';return}
  const ok=x=>(!x.ef||DATE>=x.ef)&&(!x.eto||DATE<=x.eto)&&x.sid,m={};solo.filter(ok).forEach(x=>{const st=String(x.st).slice(0,5),k=x.d+'|'+st+'|'+x.t;if(!m[k])m[k]={d:x.d,st:st,en:String(x.en||'').slice(0,5),t:x.t,L:[]};m[k].L.push(x);if(String(x.en||'').slice(0,5)>m[k].en)m[k].en=String(x.en||'').slice(0,5)});
  const me=String(ME.name||''),mine=s=>me&&s.t&&(me.includes(s.t)||s.t.includes(me));
- SLOTS=Object.values(m).sort((a,b)=>((a.d===DOW?0:1)-(b.d===DOW?0:1))||((mine(a)?0:1)-(mine(b)?0:1))||(a.d-b.d)||a.st.localeCompare(b.st)||a.t.localeCompare(b.t,'ko'));SLOTS.forEach(s=>s.L.sort((a,b)=>String(a.n).localeCompare(String(b.n),'ko')));
- $('slot').innerHTML=SLOTS.map((s,i)=>'<option value="'+i+'">'+DN[s.d-1]+' '+s.st+' · '+E(s.t)+' · '+s.L.length+'명</option>').join('');
+ ALL=Object.values(m);ALL.forEach(s=>s.L.sort((a,b)=>String(a.n).localeCompare(String(b.n),'ko')));
  let want=null;try{want=JSON.parse(sessionStorage.getItem('gz_today_class')||'null')}catch(_){}
- let i=want?SLOTS.findIndex(s=>s.d===want.d&&s.st===String(want.st).slice(0,5)&&s.t===want.t):-1;
- if(i<0){const c=hm(),today=SLOTS.map((s,j)=>[s,j]).filter(a=>a[0].d===DOW&&mine(a[0]));const live=today.find(a=>!a[0].en||a[0].en>c)||today[today.length-1];i=live?live[1]:0}
- $('slot').value=String(i);await pickSlot(i);setInterval(tick,30000)}
+ const names=[...new Set(ALL.map(s=>s.t))].sort((a,b)=>a.localeCompare(b,'ko')),mineName=names.find(n=>me&&(me.includes(n)||n.includes(me)))||'';
+ if(BOSS){$('tch').hidden=false;$('tch').innerHTML=names.map(n=>'<option'+(n===mineName?' value="'+E(n)+'">'+E(n)+' (나)':' value="'+E(n)+'">'+E(n))+'</option>').join('');await setTeacher((want&&names.indexOf(want.t)>=0&&want.t)||mineName||names[0]||'',want)}
+ else{if(!mineName){$('slot').hidden=true;$('grid').innerHTML='<p class="kz-muted" style="grid-column:1/-1">시간표에 '+E(me||'로그인한 선생님')+' 선생님의 개인 수업이 없습니다.</p>';return}await setTeacher(mineName,want)}
+ setInterval(tick,30000)}
+async function setTeacher(name,want){TCH=name;if(BOSS)$('tch').value=name;
+ SLOTS=ALL.filter(s=>s.t===name).sort((a,b)=>((a.d===DOW?0:1)-(b.d===DOW?0:1))||(a.d-b.d)||a.st.localeCompare(b.st));
+ $('slot').innerHTML=SLOTS.map((s,i)=>'<option value="'+i+'">'+DN[s.d-1]+' '+s.st+' · '+s.L.length+'명'+(s.d===DOW?' (오늘)':'')+'</option>').join('');
+ let i=want?SLOTS.findIndex(s=>s.d===want.d&&s.st===String(want.st).slice(0,5)):-1;
+ if(i<0){const c=hm(),today=SLOTS.map((s,j)=>[s,j]).filter(a=>a[0].d===DOW);const live=today.find(a=>!a[0].en||a[0].en>c)||today[today.length-1];i=live?live[1]:0}
+ $('slot').value=String(i);await pickSlot(i)}
 init();
 </script></body></html>
