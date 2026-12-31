@@ -1083,6 +1083,7 @@ const GO={
 };
 /* [국존 2026-12-31 13:44 「전체 관리자로서 김면수 페이지에는 각 지점, b2b 진행 학원의 현황까지 보여야 함」] 본점 로그인의 원장판 맨 위. 칸을 누르면 자세한 값이 창에 나온다. DB(gz2_hq_sites)도 본점에만 값을 준다 */
 let HQ=null;
+const hqG=a=>{const o=g=>({'초':0,'중':10,'예':19,'고':20}[String(g)[0]]||0)+(+String(g).replace(/\D/g,'')||0)*(String(g)[0]==='예'?0:1);return a.slice().sort((x,y)=>o(x[0])-o(y[0]));};
 const hqD=x=>x?(+x.slice(5,7))+'월 '+(+x.slice(8,10))+'일':'',hqW=n=>Number(n||0).toLocaleString('ko-KR')+'원',hqLeft=(t,x)=>Math.round((new Date(x)-new Date(t))/864e5);
 const hqNext=(t,c)=>{const L=[];if(c.next_on&&c.next_on>=t)L.push([c.next_on,c.next_what||'']);if(c.start&&c.start>t)L.push([c.start,'서비스 시작']);if(c.due&&c.due>=t)L.push([c.due,'초기 분석 기한']);return L.sort((a,b)=>a[0]<b[0]?-1:1);};
 async function hqDraw(){const el=document.getElementById('hqBox');if(!el)return;if(osRole()!=='c'){el.style.display='none';return;}
@@ -1094,11 +1095,11 @@ async function hqDraw(){const el=document.getElementById('hqBox');if(!el)return;
   el.style.display='';el.querySelectorAll('[data-hq]').forEach(b=>{b.onclick=()=>hqOpen(b.dataset.hq);});}
 function hqOpen(k){const t=HQ.today,R=(a,b)=>'<tr><th style="width:170px">'+a+'</th><td>'+b+'</td></tr>',L=a=>a.map(x=>E(x[0])+' '+x[1]+'명').join(' · ');let ti,cr,h;
   if(k[0]==='s'){const x=HQ.sites[+k.slice(1)];ti='송도 '+x.b;cr='각 지점';
-    h='<table>'+R('재원','<b>'+x.cur+'명</b>')+R('학년',L(x.grades))+R('담당 선생님',L(x.teachers))+'</table><h4>달마다 신입 · 퇴원</h4><table><tr><th>달</th><th>신입</th><th>퇴원</th><th>졸업</th></tr>'+x.months.map(m=>'<tr><td>'+(+m.ym.slice(5))+'월</td><td>'+m.in+'명</td><td>'+m.out+'명</td><td>'+m.grad+'명'+(m.etc?' · 떠난 날 모름 '+m.etc+'명':'')+'</td></tr>').join('')+'</table>'
+    h='<table>'+R('재원','<b>'+x.cur+'명</b>')+R('학년',L(hqG(x.grades)))+R('담당 선생님',L(x.teachers))+'</table><h4>달마다 신입 · 퇴원</h4><table><tr><th>달</th><th>신입</th><th>퇴원</th><th>졸업</th></tr>'+x.months.map(m=>'<tr><td>'+(+m.ym.slice(5))+'월</td><td>'+m.in+'명</td><td>'+m.out+'명</td><td>'+m.grad+'명'+(m.etc?' · 떠난 날 모름 '+m.etc+'명':'')+'</td></tr>').join('')+'</table>'
      +'<div style="margin-top:12px"><button type="button" class="m15-b" data-go="gate:bo2_director.html">인사 · 현황 · 예결산 ›</button></div>';}
   else{const c=HQ.b2b[+k.slice(1)],n=hqNext(t,c);ti=c.name+(c.alias?' ('+c.alias+')':'');cr='b2b 진행 학원';
     h='<table>'+R('계약',(c.signed_on?hqD(c.signed_on)+' 계약':'서명한 계약서 받음 · 날짜는 적혀 있지 않음'))+R('시스템 연동비',c.setup?hqW(c.setup)+' 입금 확인'+(c.setup_on?' ('+hqD(c.setup_on)+')':''):'입금 전')+R('서비스 시작',hqD(c.start)+(c.start>t?' ('+hqLeft(t,c.start)+'일 남음)':'')+(c.start_note?' <span class="tag hot">날짜 확인 필요</span>':''))+R('월 이용료',hqW(c.base)+' (최저 '+c.min+'명)'+(c.start<=t?' · '+(c.bills?'청구 '+c.bills+'번':'<span class="tag hot">청구 기록 없음</span>'):''))
-     +R('학생',c.stu?c.stu+'명 · '+L(c.grades)+(c.stu<c.min?' · 최저 인원까지 '+(c.min-c.stu)+'명':''):'등록 전')+R('입학진단 분석지',c.diag+'명')+R('선생님 계정',c.acct?c.acct+'개':'없음')
+     +R('학생',c.stu?c.stu+'명 · '+L(hqG(c.grades))+(c.stu<c.min?' · 최저 인원까지 '+(c.min-c.stu)+'명':''):'등록 전')+R('입학진단 분석지',c.diag+'명')+R('2.0 선생님 계정',c.acct?c.acct+'개':'없음')
      +R('지정 학교',c.schools.length?c.schools.map(s=>E(s.s)+(s.n?' 내신 시험 '+s.n+'회':' <span class="tag hot">내신 시험 자료 없음</span>')).join(' · '):'적혀 있지 않음')+R('소재지',E(c.addr||''))+'</table>'+(n.length?'<h4>다가오는 날</h4><table>'+n.map(x=>R(hqD(x[0]),E(x[1])+' · '+hqLeft(t,x[0])+'일 남음')).join('')+'</table>':'');}
   document.getElementById('osDT').textContent=ti;document.getElementById('osDC').textContent=cr;const bd=document.getElementById('osDB');bd.innerHTML=h;bd.querySelectorAll('[data-go]').forEach(b=>{b.onclick=()=>{document.getElementById('osDrawer').classList.remove('on');goBtn(b);};});document.getElementById('osDrawer').classList.add('on');}
 /* [2026-12-26 시안] 교사판 「오늘 할 일」 칸 — 오늘 내 반(시각 순)과 「반 열기 ›」. 끝난 반은 뒤로 보내고, 넷 이상이면 셋만 보이고 「오늘 반 N개 모두 보기」로 편다. 반이 있는 날은 칸 아래 작은 단추 셋을 감춘다(칸을 누르면 열리는 창에 그대로 있다) */
