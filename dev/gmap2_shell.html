@@ -1760,7 +1760,7 @@ function drawActs(){
   document.getElementById('acts').innerHTML=[1,2,3].map(n=>
     '<b style="margin-left:6px;">'+n+'교시</b> '+ACT_DEF.map(a=>{
       const on=ACTS['p'+n].includes(a);
-      return `<span onclick="tgAct(${n},'${a}')" style="cursor:pointer;border:1px solid ${on?'var(--new)':'#bbc'};color:${on?'var(--new)':'#889'};border-radius:8px;padding:0 6px;font-size:10px;margin:1px;${on?'background:#f0f4f9;font-weight:bold;':''}">${a==='복습테스트'?'복습 평가':a}</span>`;
+      return `<span onclick="tgAct(${n},'${a}')" style="cursor:pointer;border:1px solid ${on?'var(--new)':'#bbc'};color:${on?'var(--new)':'#889'};border-radius:8px;padding:0 6px;font-size:10px;margin:1px;${on?'background:#f0f4f9;font-weight:bold;':''}">${a==='복습테스트'?'과제확인평가':a}</span>`;
     }).join('')).join('');
 }
 function tgAct(n,a){const arr=ACTS['p'+n];const i=arr.indexOf(a);if(i>-1)arr.splice(i,1);else arr.push(a);drawActs();}
@@ -2762,7 +2762,7 @@ body.full #v8frame{max-width:980px;margin:0 auto}
   function hm(t){if(!t)return '';var x=new Date(new Date(t).getTime()+9*36e5).toISOString();return Number(x.slice(5,7))+'/'+Number(x.slice(8,10))+' '+x.slice(11,16);}
   function addD(d,n){var x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10);}
   function dow(d){var g=new Date(d+'T12:00:00Z').getUTCDay();return g===0?7:g;}
-  function tag(k){var c=KC[k]||['#555','#eee'];return '<span style="font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px;color:'+c[0]+';background:'+c[1]+'">'+esc(k==='복습테스트'?'복습 평가':k)+'</span>';}
+  function tag(k){var c=KC[k]||['#555','#eee'];return '<span style="font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px;color:'+c[0]+';background:'+c[1]+'">'+esc(k==='복습테스트'?'과제확인평가':k)+'</span>';}
   var CH='display:inline-block;border:1.5px solid #c9ced6;border-radius:8px;padding:3px 8px;margin:0 3px 3px 0;font:inherit;font-size:12px;font-weight:700;background:#fff;color:#555;cursor:pointer';
   var ON=CH.replace('background:#fff;color:#555','background:#1e2733;color:#fff;border-color:#1e2733');
   var OFF=CH+';opacity:.35;cursor:default';
@@ -2792,7 +2792,7 @@ body.full #v8frame{max-width:980px;margin:0 auto}
         h+='<div style="margin-top:6px">'+(p.rows||[]).filter(function(c){return c.open&&c.open.length;}).map(function(c){return '<button type="button" data-pk="'+c.id+'" style="'+CH+'">'+esc(c.label)+' <small>(열린 '+c.open.join('·')+')</small></button>';}).join('')+'</div>';
       }else if(p.kind==='복습테스트'||p.kind==='모의고사'||p.kind==='독서'){
         h+='<div style="display:flex;gap:4px;margin-top:6px"><input type="text" data-a="pq" value="'+esc(p.q||'')+'" placeholder="'+(p.kind==='복습테스트'?'작품·단원·출판사':p.kind==='모의고사'?'연도·학년·회차':'제목·지은이')+'로 찾기"><button type="button" data-go="pfind" style="'+CH+'">찾기</button></div>'
-          +((p.rows||[]).length?(p.rows||[]).slice(0,8).map(function(r){return '<div><button type="button" data-pk="'+r.id+'" style="'+CH+';text-align:left">'+esc(r.label)+(r.detail?' <small>· '+esc(r.detail)+'</small>':'')+'</button></div>';}).join(''):'<div class="mini" style="margin-top:4px">'+(p.kind==='복습테스트'&&p.grade&&!p.q?esc(p.grade)+' 복습 평가가 아직 없습니다 — 찾기로 다른 학년 자료를 고를 수 있어요':'찾은 것 없음')+'</div>')
+          +((p.rows||[]).length?(p.rows||[]).slice(0,8).map(function(r){return '<div><button type="button" data-pk="'+r.id+'" style="'+CH+';text-align:left">'+esc(r.label)+(r.detail?' <small>· '+esc(r.detail)+'</small>':'')+'</button></div>';}).join(''):'<div class="mini" style="margin-top:4px">'+(p.kind==='복습테스트'&&p.grade&&!p.q?esc(p.grade)+' 과제확인평가가 아직 없습니다 — 찾기로 다른 학년 자료를 고를 수 있어요':'찾은 것 없음')+'</div>')
           +(p.kind!=='복습테스트'?'<div style="display:flex;gap:4px;margin-top:4px"><input type="text" data-a="pfree" placeholder="목록에 없으면 한 줄로 (예: 모의고사 강의 「청산별곡」)"><button type="button" data-go="pfreeadd" style="'+CH+'">담기</button></div>':'');
       }else{
         h+='<div style="display:flex;gap:4px;margin-top:6px"><input type="text" data-a="pfree" placeholder="'+(p.kind==='문항'?'예) 문항 처방 10문항 — 중심 내용 파악':'예) 「수난이대」 감상문 1편 — 담금질 › 독서 글쓰기 제출')+'"><button type="button" data-go="pfreeadd" style="'+CH+'">담기</button></div>';
@@ -2849,7 +2849,7 @@ body.full #v8frame{max-width:980px;margin:0 auto}
       if(Q.err)h+='<div class="mini" style="color:#A4472F;margin-top:4px">지난 과제·배정된 강좌를 불러오지 못했어요. <button type="button" data-go="qretry" style="'+CH+';margin:0 0 0 4px">다시 불러오기</button></div>';
       if(L.length)h+='<div '+LAB+'>지난 과제</div><div>'+L.map(function(it,i){var n=it.kind==='강좌'?nextOf(it.ref_id,it.open):null;return chip('data-ql="'+i+'"','↻ '+tag(it.kind)+' '+esc(it.label)+(n?' '+n+'단계 이어서':''),it.photo?'사진':'');}).join('')+'</div>';
       if(C.length)h+='<div '+LAB+'>배정된 강좌</div><div>'+C.map(function(c,i){return chip('data-qc="'+i+'"',esc(c.label),'다음 '+c.next+'단계');}).join('')+'</div>';
-      h+='<div '+LAB+'>찾기 — 강좌 · 독본 · 복습 평가 · 모의고사 · 책 (배정 안 된 강좌도)</div><div style="display:flex;gap:4px"><input type="text" data-a="fq" value="'+esc(F.q||'')+'" placeholder="예) 과학 독본 · 수난이대 · 쿤" style="flex:1"><button type="button" data-go="ffind" style="'+CH+'">찾기</button></div>';
+      h+='<div '+LAB+'>찾기 — 강좌 · 독본 · 과제확인평가 · 모의고사 · 책 (배정 안 된 강좌도)</div><div style="display:flex;gap:4px"><input type="text" data-a="fq" value="'+esc(F.q||'')+'" placeholder="예) 과학 독본 · 수난이대 · 쿤" style="flex:1"><button type="button" data-go="ffind" style="'+CH+'">찾기</button></div>';
       if(F.busy)h+='<div class="mini">찾는 중…</div>';
       else if(F.rows){h+=F.rows.length?'<div style="margin-top:4px">'+F.rows.map(function(r,i){return '<div>'+chip('data-fr="'+i+'"',tag(r.kind)+' '+esc(r.label),esc(r.detail||''))+'</div>';}).join('')+'</div>':'<div class="mini">찾은 것이 없어요. 프린트·자료면 아래 「직접 쓰기」에 적어 주세요.</div>';}
       var P=S.photo||{};
@@ -3016,7 +3016,7 @@ body.full #v8frame{max-width:980px;margin:0 auto}
   function md(d){if(!d)return '';var x=new Date(d+'T00:00:00');return (x.getMonth()+1)+'/'+x.getDate();}
   function mdw(d){if(!d)return '';var x=new Date(d+'T00:00:00');return (x.getMonth()+1)+'/'+x.getDate()+'('+DN[x.getDay()]+')';}
   function add(d,n){var x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2);}
-  function tag(k){var c=KC[k]||['#555','#eee'];return '<span class="bk" style="color:'+c[0]+';background:'+c[1]+'">'+esc(k==='오답 재풀이'?'오답':k==='복습테스트'?'복습 평가':k)+'</span>';}
+  function tag(k){var c=KC[k]||['#555','#eee'];return '<span class="bk" style="color:'+c[0]+';background:'+c[1]+'">'+esc(k==='오답 재풀이'?'오답':k==='복습테스트'?'과제확인평가':k)+'</span>';}
   function pct(r){return r==null?'—':Math.round(r*100)+'%';}
   function call(fn,b){return Promise.resolve(rpc(fn,b)).catch(function(e){return {ok:false,reason:String((e&&e.message)||e)};});}
   var CSS='.gzB{font-size:13px;color:#222}.gzB .bt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:2px 0 10px}.gzB h2{font-size:16px;margin:0}'
@@ -3051,7 +3051,7 @@ body.full #v8frame{max-width:980px;margin:0 auto}
     if(!r.items||!r.items.length){return r.flags&&r.flags.indexOf('none')>=0?'<span class="mini">이번 주 할 양 없음</span>':'';}
     return r.items.map(function(it){return '<div class="it">'+tag(it.kind)+esc(it.label)+(it.steps?' '+it.steps.join('·')+'단계':'')+' · '+it.minutes+'분×'+(it.n||1)+'<span class="mini"> → '+esc(it.end)+'</span></div>';}).join('');}
   function dayCells(r,from,today){var h='';for(var i=0;i<7;i++){var d=add(from,i),ds=(r.days||[]).filter(function(x){return x.date===d;});
-      h+='<td class="'+(d===today?'today':'')+'" style="text-align:center;white-space:nowrap">'+ds.map(function(x){var c=x.status==='완료'?'o':(x.status==='건너뜀'?'k':(d<today?'x':'w'));return '<i class="dot '+c+'" title="'+esc((x.kind==='복습테스트'?'복습 평가':x.kind)+' '+x.label+' '+x.status)+'"></i>';}).join('')+'</td>';}return h;}
+      h+='<td class="'+(d===today?'today':'')+'" style="text-align:center;white-space:nowrap">'+ds.map(function(x){var c=x.status==='완료'?'o':(x.status==='건너뜀'?'k':(d<today?'x':'w'));return '<i class="dot '+c+'" title="'+esc((x.kind==='복습테스트'?'과제확인평가':x.kind)+' '+x.label+' '+x.status)+'"></i>';}).join('')+'</td>';}return h;}
   function prog(sc){if(!sc||!sc.n)return '<span class="mini">범위 없음</span>';var t=(sc.done_n||0)+'/'+sc.n;
     if(sc.has_rec)return '<b'+(sc.late_n?' class="no"':'')+'>'+t+'</b><div class="mini">'+(sc.late_n?sc.late_n+'작품 늦음 · ':'')+'주 '+sc.per_week+'</div>';
     return t+'<div class="mini">기록 없음 · 주 '+sc.per_week+'</div>';}
@@ -4215,7 +4215,7 @@ body.gzcls #cbody .ccard{column-count:1!important}
   var STEPS_CB=[
     {k:'b1',n:'출결 · 시간',boxes:['C1']},
     {k:'b3',n:'① 과제 확인',b:'① 과제 확인',boxes:['G1','G2','C2']},
-    {k:'b4',n:'② 복습 평가',b:'② 복습 평가',boxes:['E2']},
+    {k:'b4',n:'② 과제확인평가',b:'② 과제확인평가',boxes:['E2']},
     {k:'b5',n:'③ 심화 테스트와 질문',b:'③ 심화 테스트와 질문',boxes:['C4','C5']},
     {k:'b6',n:'④ 오늘 정리와 다음 과제',b:'④ 오늘 정리와 다음 과제',boxes:['R2','C6','R1','R3','R4']}]; /* 2026-12-01 채팅 286 국존 11:59 「저장 반영」 — 종이 수업 기록지 ①~④ 순서 */
   var STEPS_HW=[
@@ -4228,7 +4228,7 @@ body.gzcls #cbody .ccard{column-count:1!important}
   function isHW(){try{var rid=window.COACH_RID,s=sid(),t=localDate(),dow=new Date(t+'T00:00:00').getDay()||7;var sl=((TT&&TT.slots)||[]).filter(function(x){return x.sid===s;});
     var r=rid?sl.find(function(x){return x.rid===rid;}):null;if(r)return r.ty==='학습관리';var td=sl.filter(function(x){return x.d===dow;});return td.length>0&&td.every(function(x){return x.ty==='학습관리';});}catch(_){return false;}}
   var STEPS=STEPS_CB,MODE='cb';
-  var NEXT_CB={b1:'출결 끝 — ① 과제 확인으로',b3:'① 끝 — ② 복습 평가로',b4:'② 끝 — ③ 심화 테스트로',b5:'③ 끝 — ④ 오늘 정리로'};
+  var NEXT_CB={b1:'출결 끝 — ① 과제 확인으로',b3:'① 끝 — ② 과제확인평가로',b4:'② 끝 — ③ 심화 테스트로',b5:'③ 끝 — ④ 오늘 정리로'};
   var NEXT_HW={b1:'출결 끝 — 시간 확인으로',b2:'시간 확인 끝 — 과제 진도 1로',b3:'과제 진도 1 끝 — 2로',h2:'과제 진도 2 끝 — 3으로',h3:'과제 진도 3 끝 — 4로'};
   var NEXT_LABEL=NEXT_CB;
   function hwSync(){var L=$('lesson');if(!L)return;var v=[1,2,3,4].map(function(i){var e=$('hwu'+i);return e&&e.value.trim()?('과제 진도 '+i+': '+e.value.trim()):'';}).filter(Boolean).join('\n');if(L.value!==v){L.value=v;try{L.dispatchEvent(new Event('input',{bubbles:true}));}catch(_){}}}
@@ -5633,7 +5633,7 @@ if(document.readyState==='complete')setTimeout(go1,600);else window.addEventList
     else if(JSON.stringify(lsNorm(x)===undefined?null:lsNorm(x))!==JSON.stringify(lsNorm(y)===undefined?null:lsNorm(y))){out[k]=y;has=true;}});return has?out:null;}
   function $(i){return document.getElementById(i);}
   function E(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-  function opt(list,v){return list.map(function(x){return '<option value="'+E(x)+'"'+(x===v?' selected':'')+'>'+E(x==='복습테스트'?'복습 평가':x)+'</option>';}).join('');}
+  function opt(list,v){return list.map(function(x){return '<option value="'+E(x)+'"'+(x===v?' selected':'')+'>'+E(x==='복습테스트'?'과제확인평가':x)+'</option>';}).join('');}
   function g(p,k){var o=D;for(var i=0;i<p.length;i++){o=o&&o[p[i]];}return o==null?(k===undefined?'':k):o;}
   var CSS='<style id="gzLsCss">.gzls{border:1px solid #CFD5D1;border-radius:8px;padding:10px 12px;margin:8px 0;background:#f7f8fa;color:#1d2024}.gzls h4{margin:0 0 6px;font-size:15px}.gzls label{display:block;font-size:12.5px;color:#5B625E;margin:8px 0 3px}.gzls input:not([type=checkbox]),.gzls select{min-height:40px;border:1px solid #CFD5D1;border-radius:8px;padding:0 8px;font:inherit;font-size:13.5px;box-sizing:border-box;background:#fff}.gzls .w{width:100%}.gzls table{width:100%;border-collapse:collapse;font-size:13px}.gzls td,.gzls th{padding:3px 4px;text-align:left;font-weight:500;border-bottom:1px solid #E6E9E7;vertical-align:middle}.gzls th{background:#edeff3;font-size:12px;color:#5B625E}.gzls td input,.gzls td select{width:100%}.gzls .seg{display:flex;flex-wrap:wrap;gap:4px}.gzls .seg button{min-height:40px;padding:0 12px;border:1px solid #CFD5D1;border-radius:8px;background:#fff;font:inherit;font-size:13px;cursor:pointer}.gzls .seg button.on{background:#263f64;color:#fff;border-color:#263f64;font-weight:700}.gzls .tt{table-layout:fixed}.gzls table.tt{display:table!important}/* [2026-12-04 채팅 299] 전체 시간표의 .tt(display:grid)와 이름이 겹쳐 이 표가 눌려 보이던 것 */.gzls .tt th,.gzls .tt td{padding:2px 1px;text-align:center;font-size:11.5px}.gzls .tt select{min-height:32px;padding:0;font-size:11px}.gzls .tt td.r{background:#edeff3}.gzls .auto{border:1px solid #d6dbe3;border-radius:8px;padding:6px 10px;margin:4px 0;background:#fff;font-size:13.5px}.gzls .src{font-size:12px;color:#5B625E}.gzls .stu{color:#5B625E;font-size:12.5px}.gzfold{margin:8px 0;border:1px dashed #CFD5D1;border-radius:8px;padding:6px 10px}.gzfold>summary{cursor:pointer;font-size:13px;color:#5B625E}</style>';
   function startH(){try{var t=(($('slide')||{}).innerText||'');var m=t.match(/(\d{1,2}):(\d{2})\s*~\s*\d{1,2}:\d{2}\s*·\s*오늘/);if(m)return +m[1];}catch(e){}return 14;}
@@ -5643,7 +5643,7 @@ if(document.readyState==='complete')setTimeout(go1,600);else window.addEventList
   function tt(){var h0=startH(),pl=g(['plan'],[]),ac=g(['actual'],[]);
     var h='<div style="overflow-x:auto"><table class="tt" style="min-width:880px"><colgroup><col style="width:76px"></colgroup><tr><th></th>';
     for(var i=0;i<18;i++){h+='<th data-tti="'+i+'">'+(i%6===0?(h0+i/6)+':00':':'+(i%6)+'0')+'</th>';}
-    h+='</tr><tr><td style="white-space:nowrap;text-align:left">계획 학생</td>';for(var i=0;i<18;i++){h+='<td class="stu" data-ttc="'+i+'">'+E(pl[i]==='복습테스트'?'복습 평가':pl[i]||'·')+'</td>';}
+    h+='</tr><tr><td style="white-space:nowrap;text-align:left">계획 학생</td>';for(var i=0;i<18;i++){h+='<td class="stu" data-ttc="'+i+'">'+E(pl[i]==='복습테스트'?'과제확인평가':pl[i]||'·')+'</td>';}
     h+='</tr><tr><td style="white-space:nowrap;text-align:left">실제 선생님</td>';for(var i=0;i<18;i++){h+='<td class="r" data-ttc="'+i+'"><select data-ls="actual" data-i="'+i+'">'+opt(ACT,ac[i]||'')+'</select></td>';}
     return h+'</tr></table></div><div class="src"><span id="gzTtH">'+h0+':00</span>부터 <span data-ttlen>'+lenT(lenM())+'</span> · 계획은 학생이 ①에서 채워요. 숙제를 못 해 온 날은 수업 내내 ①을 해도 실제 칸에 그대로 적어요.</div>';}
   function seg(path,list){var v=g(path);return '<div class="seg" data-lsseg="'+path.join('.')+'">'+list.map(function(x){return '<button type="button" class="'+(x===v?'on':'')+'" data-v="'+E(x)+'">'+E(x)+'</button>';}).join('')+'</div>';}
@@ -5659,7 +5659,7 @@ if(document.readyState==='complete')setTimeout(go1,600);else window.addEventList
     +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px"><div><label>오늘 목표</label>'+inp(['p1','goal'],'선생님이 한 줄')+'</div><div><label>분량</label>'+inp(['p1','amount'],'교재 · 쪽')+'</div>'
     +'<div><label>오늘 짚어 준 것</label>'+inp(['p1','pointed'])+'</div><div><label>지시 한 줄</label>'+inp(['p1','instr'])+'</div></div>'
     +'<label>지시대로 했나요?</label>'+seg(['p1','comply'],CMP)+'<div class="src" style="margin-top:6px">과제 상태(꼭 쓸 칸)는 아래에서 골라요.</div></div>';}
-  function pane2(){return '<div class="gzls" id="gzLsR">'+test('r','② 복습 평가 — 점수 · 오답')+'</div>';}
+  function pane2(){return '<div class="gzls" id="gzLsR">'+test('r','② 과제확인평가 — 점수 · 오답')+'</div>';}
   function mats(){var arr=g(['p2','materials'],[]);var h='<table><tr><th style="width:28px"></th><th style="width:230px">어느 시험에 쓰였나</th><th>시험명 · 자료명</th><th style="width:64px">쪽</th><th style="width:64px">분량</th></tr>';
     for(var i=0;i<6;i++){var r=arr[i]||{};var ex=r.exam||(EXK.indexOf(r.kind)>=0?r.kind:'');
       h+='<tr><td>'+(i+1)+'</td><td><div class="seg" data-lsrow="'+i+'">'+EXK.map(function(x){return '<button type="button" class="'+(x===ex?'on':'')+'" data-v="'+x+'">'+x+'</button>';}).join('')+'</div></td>'

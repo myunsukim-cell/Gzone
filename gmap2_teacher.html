@@ -722,7 +722,7 @@ function drawCard(){if($('cStep')&&LS.step){lsCollect();if(LS.step===2)w2Keep();
   +'<div class="mini">'+(ex?(ex.dd>=0?ex.dd+'일 남음':(-ex.dd)+'일 지남')+' '+E(ex.name)+' ('+E(String(ex.date).slice(5))+') · <b>'+E(ex.phase)+'</b>':'등록된 다음 시험 없음 · 평시')+'</div>'
   +'<div class="mini">최근 4주 — 수업 '+(h.n||0)+'회 · 과제 해옴 '+(h.hw_ok||0)+' / 부분 '+(h.hw_part||0)+' / 안 해옴 '+(h.hw_no||0)+' · 출석 '+(a.present||0)+' 결석 '+(a.absent||0)+'</div>'+attRowH();}
  t+='</div>'+(x?sheetH(x.sheet):'')+'<div id="cLine">'+o7LineH()+'</div><div id="cHand">'+handH()+'</div><div id="cCn">'+cnCardH()+'</div><div class="focus" id="cFocus">'+focusH()+'</div>'+(x?progH()+'<div id="cAsg">'+asgH()+'</div><div id="cMore">'+moreH()+'</div>'+'<div id="cO7">'+o7H()+'</div><div id="cS4"></div>'+preH(x.pre):'')
-  +'<div class="steps">'+['① 과제 확인','② 복습 평가','③ 심화 테스트와 질문','④ 오늘 정리와 다음 과제'].map((n,i)=>'<button data-step="'+(i+1)+'">'+n+'</button>').join('')+'</div><div id="cStep"></div>';
+  +'<div class="steps">'+['① 과제 확인','② 과제확인평가','③ 심화 테스트와 질문','④ 오늘 정리와 다음 과제'].map((n,i)=>'<button data-step="'+(i+1)+'">'+n+'</button>').join('')+'</div><div id="cStep"></div>';
  c.innerHTML=t;drawStep();o7After();}
 async function openCard(sid,name){adjReset(sid);C.sid=sid;C.name=name;C.tb='';C.stage=null;C.week=null;C.ctx=null;C.pf=null;C.f=null;C.prog=null;C.weak=null;C.progErr='';C.pick=false;C.msg='';C.err='';C.ferr='';$('tt').hidden=true;$('cd').hidden=false;drawCard();window.scrollTo(0,0);
  loadFocus();loadSheet(sid);loadMore(sid);loadHand(sid);loadCn(sid);loadFirst(sid);o7Load(sid);
@@ -735,12 +735,12 @@ const LS={D:{},BASE:{},ok:false,err:'',step:0,msg:'',good:true,busy:false};
 const W2={RT:null,WORK:null,mine:[],list:{},FROG:{},FQ:null,res:null,msg:'',good:true,busy:false,open:false,hits:'',whits:''};
 const P3={mode:'unit',uq:'',uhits:'',units:[],unit:null,uitems:[],upick:new Set(),uf:{lv:'',kla:'',cond:''},hf:{src:'',gr:'',lv:''},req:null,sid:null,q:'',sug:null,works:'',work:null,items:[],grid:[],picked:new Set(),deep:null,msg:'',good:true,busy:false};
 const KLA={I:'추론',M:'일치',V:'어휘',L:'논리',B:'보기',E:'표현',C:'비판',A:'적용',MB:'일치 보기',IB:'추론 보기'};
-const KL=k=>k==='복습테스트'?'복습 평가':k;/* 12-31 국존 01:59 「복습 평가로 통일」 — 저장 값은 그대로, 보이는 글자만 */
+const KL=k=>k==='복습테스트'?'과제확인평가':k;/* 12-31 국존 01:59 「복습 평가로 통일」 — 저장 값은 그대로, 보이는 글자만 */
 const ACT=['','복습테스트','메타인지','강의','문풀','첨삭','테스트','정리'];
 const CMP=['그대로 했다','일부만 했다','하지 않았다','자기 방식으로 바꿔서 했다'];
 const EXK=['복습','심화','보완','과제'];
 const ACL=[['ACL-OP','정반대로 바꿔 말하기'],['ACL-CAT','비슷한 개념을 혼동시키기'],['ACL-SUB','비슷한 말로 살짝 바꾸기'],['ACL-OV','부분을 전체로 부풀리기'],['ACL-RP','주어나 원인을 뒤바꾸기'],['ACL-MIX','여러 함정 겹치기'],['ACL-DIR','순서를 뒤집기'],['ACL-NA','지문에 없는 말 끼워넣기'],['ACL-VOC','같은 글자 다른 뜻'],['ACL-IR','관계없는 것을 연결하기'],['ACL-COND','조건을 빼먹기']];
-const STEPS=['① 과제 확인','② 복습 평가','③ 심화 테스트와 질문','④ 오늘 정리와 다음 과제'];
+const STEPS=['① 과제 확인','② 과제확인평가','③ 심화 테스트와 질문','④ 오늘 정리와 다음 과제'];
 function lsNorm(v){if(v===''||v===false||v==null)return null;if(Array.isArray(v)){const a=v.map(lsNorm);return a.every(x=>x==null||(typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).every(k=>x[k]==null)))?null:a;}if(typeof v==='object'){const o={};Object.keys(v).forEach(k=>{o[k]=lsNorm(v[k]);});return o;}return v;}
 function lsDiff(a,b){const out={};let has=false;Object.keys(b||{}).forEach(k=>{const x=a?a[k]:undefined,y=b[k];
   if(y&&typeof y==='object'&&!Array.isArray(y)&&(x==null||(typeof x==='object'&&!Array.isArray(x)))){const d=lsDiff(x||{},y);if(d){out[k]=d;has=true;}}
@@ -1044,8 +1044,8 @@ function drawStep(){const box=$('cStep');if(!box)return;document.querySelectorAl
  if(!LS.step){box.innerHTML='';return;}
  if(LS.err){box.innerHTML='<div class="msg">수업 기록을 불러오지 못했습니다. 카드를 다시 열어 주십시오. 자세한 내용: '+E(LS.err)+'</div>';return;}
  if(!LS.ok){box.innerHTML='<div class="msg">수업 기록을 불러오고 있습니다…</div>';return;}
- if(LS.step===2){box.innerHTML='<div class="card">'+testH('r','② 복습 평가')+flowH()+'<button class="b pri wide" data-next="3"'+(LS.busy?' disabled':'')+'>② 끝 — ③ 심화 테스트로</button>'+(LS.msg?'<div class="mini" style="color:'+(LS.good?'var(--navy)':'var(--orange)')+'">'+E(LS.msg)+'</div>':'')+'</div>';return;}
- if(LS.step===1){box.innerHTML='<div class="card">'+testH('x','① 과제 확인')+flow1H()+'<button class="b pri wide" data-next="2"'+(LS.busy?' disabled':'')+'>① 끝 — ② 복습 평가로</button>'+(LS.msg?'<div class="mini" style="color:'+(LS.good?'var(--navy)':'var(--orange)')+'">'+E(LS.msg)+'</div>':'')+'</div>';return;}
+ if(LS.step===2){box.innerHTML='<div class="card">'+testH('r','② 과제확인평가')+flowH()+'<button class="b pri wide" data-next="3"'+(LS.busy?' disabled':'')+'>② 끝 — ③ 심화 테스트로</button>'+(LS.msg?'<div class="mini" style="color:'+(LS.good?'var(--navy)':'var(--orange)')+'">'+E(LS.msg)+'</div>':'')+'</div>';return;}
+ if(LS.step===1){box.innerHTML='<div class="card">'+testH('x','① 과제 확인')+flow1H()+'<button class="b pri wide" data-next="2"'+(LS.busy?' disabled':'')+'>① 끝 — ② 과제확인평가로</button>'+(LS.msg?'<div class="mini" style="color:'+(LS.good?'var(--navy)':'var(--orange)')+'">'+E(LS.msg)+'</div>':'')+'</div>';return;}
  if(LS.step===3){p3Init();box.innerHTML='<div class="card">'+testH('d','③ 심화 테스트와 질문')+flow3H()+'<button class="b pri wide" data-next="4"'+(LS.busy?' disabled':'')+'>③ 끝 — ④ 오늘 정리로</button>'+(LS.msg?'<div class="mini" style="color:'+(LS.good?'var(--navy)':'var(--orange)')+'">'+E(LS.msg)+'</div>':'')+'</div>';return;}
  p4Init();box.innerHTML='<div class="card">'+testH('w','④ 오늘 정리와 다음 과제')+(LS.msg?'<div class="mini">'+E(LS.msg)+'</div>':'')+flow4H()+'</div>';}
 /* 국존 12-22 01:50 「단원명을 말하면 해당 단원 저장된 시험지 리스트 나오고, 푼 학생들의 인원수, 점수 등 제시할 것. 복습테스트이기 때문에 SPARK, CLEAR로 한정할 것」 */
@@ -1324,7 +1324,7 @@ function handDays(){const st=((C.ctx||{}).student)||{},f=st.enrolled||st.enrolle
 function handH(){const r=HD.r;if(!r||HD.sid!==C.sid)return '';const L=HDK.filter(x=>hdT(x[0]));if(!L.length)return '';const ck=r.checks||{},left=L.filter(x=>!ck[x[0]]),f=handDays(),t=localDate();
  const D=f?[[0,'첫 수업','이 칸이 카드 맨 위에 나옵니다'],[7,'7일 리포트','부탁한 것이 어떻게 됐는지 적습니다'],[14,'14일 학부모 상담','처음 메모와 지금 기록을 견줍니다'],[30,'30일 재등록','목표까지 얼마나 왔는지 봅니다']].map(x=>[localDate(f,x[0])].concat(x)):[],nx=D.filter(d=>d[0]>=t)[0];
  /* 7일 · 14일 · 30일이 되면 그 뒤 첫 수업에서 다시 펼쳐진다 */if(!left.length&&!HD.open&&!D.slice(1).some(d=>d[0]<=t&&d[0]>localDate(t,-7)))return '<button class="fold" style="width:100%" data-hd="open">상담에서 넘어온 것 · 모두 확인함'+(nx?' · 다음은 '+mdw(nx[0])+' '+nx[2]:'')+' ▾</button>';
- const B={why:['ck','확인함'],hard:['find','시험지 찾기'],goal:['goal','목표로 넣기'],ask:['msg','문자 쓰기']},H={why:'첫 수업에서 학생에게 직접 물어봅니다',hard:'② 복습 평가에서 이 낱말로 시험지를 찾습니다',goal:'① 과제 확인의 「오늘 목표」 칸에 넣습니다',ask:'과제를 안 해 온 날 이 부탁이 다시 나옵니다'};
+ const B={why:['ck','확인함'],hard:['find','시험지 찾기'],goal:['goal','목표로 넣기'],ask:['msg','문자 쓰기']},H={why:'첫 수업에서 학생에게 직접 물어봅니다',hard:'② 과제확인평가에서 이 낱말로 시험지를 찾습니다',goal:'① 과제 확인의 「오늘 목표」 칸에 넣습니다',ask:'과제를 안 해 온 날 이 부탁이 다시 나옵니다'};
  return '<div class="card hand"><div class="hd"><h3>상담에서 넘어온 것 <small>'+mdw(r.date)+' '+E(r.counselor||'원장')+' 상담</small></h3>'+(Object.keys((r.decks||{})).length?'<button class="b" data-hd="deck">상담 때 본 자료 열기</button>':'')+(left.length?'':'<button class="b" data-hd="open">접기</button>')+'</div>'
  +L.map(([k,n])=>{const c=ck[k];return '<div class="hr'+(c?' ok':'')+'"><b>'+n+'</b><div>'+E(hdT(k))+'<small>'+(c?mdw(c.at)+' '+E(c.by||'')+' 확인':H[k])+'</small></div><span class="hrb">'+(k!=='why'?'<button class="b" data-hd="'+B[k][0]+'">'+B[k][1]+'</button>':'')+'<button class="b'+(c?'':' pri')+'" data-hd="ck:'+k+'">'+(c?'확인 지우기':'확인함')+'</button></span></div>'+(k==='ask'&&HD.msgO?'<div class="clsub"><textarea class="in ta" id="hdMsg">[국존] '+E(C.name)+' 학생 안내드립니다. 상담 때 부탁하신 것('+E(hdT('ask'))+')을 확인하고 있습니다. 오늘은 </textarea><button class="b pri" data-hd="copy">문구 복사</button></div>':'');}).join('')
  +(D.length?'<div class="hdl">'+D.map(d=>'<div class="'+(nx&&nx[0]===d[0]?'on':'')+'"><b>'+mdw(d[0])+'</b><span>'+d[2]+'</span><small>'+d[3]+'</small></div>').join('')+'</div>':'')+'</div>';}
@@ -1334,7 +1334,7 @@ function handAsk(){const a=HD.sid===C.sid?hdT('ask'):'';return a?'<div class="wa
 async function handClick(t){const a=t.dataset.hd,r=HD.r,sid=C.sid;if(!r)return;
  if(a==='open'){HD.open=!HD.open;drawHand();}
  else if(a.startsWith('ck:')){const k=a.slice(3),off=!!(r.checks||{})[k];t.disabled=true;let q;try{q=await rpc('gz2_consult_check',{p:{id:r.id,key:k,off}});}catch(e){q=null;}if(HD.sid!==sid)return;if(!q||!q.ok){toast('저장하지 못했습니다. 다시 눌러 주십시오.');t.disabled=false;return;}r.checks=Object.assign({},r.checks);if(off)delete r.checks[k];else r.checks[k]={at:new Date().toISOString(),by:(window.__GZ_ME||{}).name||''};HD.open=true;drawHand();}
- else if(a==='find'){const w=(((r.items||{}).hard||{}).c||[])[0]||hdT('hard').split(/[\s.,]/)[0];if(LS.step!==2){const b=document.querySelector('[data-step="2"]');b&&b.click();}setTimeout(()=>{const q=$('w2rtq');if(q){q.value=w;W2.q=w;rtLoad(w);q.scrollIntoView({block:'center'});}else toast('② 복습 평가에서 시험지를 이미 골랐습니다. 「다른 시험지」를 누른 뒤 찾아 주십시오.');},150);}
+ else if(a==='find'){const w=(((r.items||{}).hard||{}).c||[])[0]||hdT('hard').split(/[\s.,]/)[0];if(LS.step!==2){const b=document.querySelector('[data-step="2"]');b&&b.click();}setTimeout(()=>{const q=$('w2rtq');if(q){q.value=w;W2.q=w;rtLoad(w);q.scrollIntoView({block:'center'});}else toast('② 과제확인평가에서 시험지를 이미 골랐습니다. 「다른 시험지」를 누른 뒤 찾아 주십시오.');},150);}
  else if(a==='goal'){if(LS.step!==1){const b=document.querySelector('[data-step="1"]');b&&b.click();}lsCollect();lsSet('p1.goal',hdT('goal'));drawStep();toast('「오늘 목표」 칸에 넣었습니다. 「① 끝」을 누르면 저장됩니다.');const s=$('cStep');s&&s.scrollIntoView();}
  else if(a==='msg'){HD.msgO=!HD.msgO;drawHand();}
  else if(a==='copy'){t.textContent=await svCopy($('hdMsg').value)?'복사했습니다':'복사하지 못했습니다. 문구를 직접 골라 복사해 주십시오';}
