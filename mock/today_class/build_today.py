@@ -83,7 +83,7 @@ function flowCell(s,i,x,ci){const ed=' data-ed="'+s.sid+'|'+i+'"',isC=!x.d&&i===
  if(x.t==='sup')return field(isC,'<select'+ed+'>'+opts(KINDS,x.v||'','종류 고르기')+'<option>+ 종류 추가</option></select>',desc);
  return cell(isC,'<button type="button" class="kz-btn kz-btn-ghost kz-cell-open kz-class-open" data-sid="'+s.sid+'" data-i="'+i+'"><span class="kz-cell-title"><b>'+testLine(s,x)+'</b></span><span class="kz-cell-desc">'+desc+'</span></button>',isSel(s.sid,i))}
 function rowH(s){const fc=fixCur(s),ci=curIdx(s),g=goalText(s);
- let h='<div class="kz-map-row-title kz-class-name"><input type="checkbox" data-pick="'+s.sid+'"'+(pick[s.sid]?' checked':'')+'><div><h3>'+E(s.n)+'</h3><p>'+E([s.gr,s.sch].filter(Boolean).join(' · '))+'</p></div></div>';
+ let h='<div class="kz-map-row-title kz-class-name"><input type="checkbox" data-pick="'+s.sid+'"'+(pick[s.sid]?' checked':'')+'><div><h3 data-coach="'+s.sid+'" title="코칭 카드 열기" style="cursor:pointer;text-decoration:underline;text-underline-offset:3px">'+E(s.n)+'</h3><p>'+E([s.gr,s.sch].filter(Boolean).join(' · '))+'</p></div></div>';
  h+=cell(!g,'<button type="button" class="kz-btn kz-btn-ghost kz-cell-open kz-class-open" data-sid="'+s.sid+'" data-i="goal"><span class="kz-cell-title"><b>'+(g?E(g):'목표를 아직 안 적었습니다')+'</b></span><span class="kz-cell-desc">'+(g?E([(s.tc.tg&&(s.tc.sg||s.goal))?'학생: '+(s.tc.sg||s.goal):'',s.tc.unit?'단원: '+s.tc.unit:''].filter(Boolean).join(' · ')||'누르면 선생님 목표 · 단원 입력'):'누르면 입력 <span class="kz-now-pill">지금</span>')+'</span></button>',isSel(s.sid,'goal'));
  h+=field(fc==='hw','<select data-ed="'+s.sid+'|hw">'+opts(HW,s.tc.hw,'고르기')+'</select>',s.tc.hw?'<b class="kz-legend-done">✓ 끝</b>':(fc==='hw'?'<span class="kz-now-pill">지금</span>':''));
  h+=field(fc==='hwfb','<input data-ed="'+s.sid+'|hwfb" value="'+E(s.tc.hwfb)+'" placeholder="바로 적기">',s.tc.hwfb?'<b class="kz-legend-done">✓ 끝</b>':(fc==='hwfb'?'<span class="kz-now-pill">지금</span>':''));
@@ -118,6 +118,7 @@ document.addEventListener('change',e=>{const d=e.target.dataset;if(d.pick){pick[
  if(p[1]==='hw')s.tc.hw=v;else if(p[1]==='hwfb')s.tc.hwfb=v.trim();else{const x=s.tc.flow[+p[1]];if(v==='+ 종류 추가'){const nk=(prompt('새 활동 종류 이름')||'').trim();if(!nk){draw();return}if(KINDS.indexOf(nk)<0){KINDS.push(nk);try{localStorage.setItem('gz_tc_kinds',JSON.stringify(KINDS.filter(k=>KINDS0.indexOf(k)<0)))}catch(_){}}v=nk}x.v=v.trim();if(x.t!=='sup')x.d=!!x.v}
  save(s);draw()});
 document.addEventListener('click',e=>{const t=e.target,d=t.dataset;
+ if(d.coach){try{parent.postMessage({gz:'open_coach',sid:+d.coach},'*')}catch(_){}return}
  if(t.id==='back'){try{parent.postMessage({gmap2:'open',f:'orp2_director.html'},'*')}catch(_){}return}
  if(t.id==='ovc'){$('ov').className='';return}if(t.id==='ovp'){try{$('of').contentWindow.print()}catch(_){}return}
  if(t.id==='cl'){$('pn').hidden=true;cur=null;grpAdd=null;draw();return}
