@@ -1877,6 +1877,21 @@ gzLoadFill();
       return '<tr><td>'+esc(x.nm||'모의고사')+'</td><td class="me">'+(x.sc==null?'–':x.sc)+'</td><td class="mini">'+esc(x.d)+'</td></tr>'; }).join('')
       : '<tr><td class="mini" colspan="3">모의고사 기록이 등록되면 여기에 나와요.</td></tr>');
   });
+  /* [국존 2026-12-31 19:42 「승인. 진행」 · 채팅 627 계획표 567번] 답이 들어 있는 모의고사는 「분석지 보기」로 연다(mock_sheet.html). 읽기만 */
+  (function(){var sk=(typeof gzSK==='function')?gzSK():{};if(!sk.sid||!sk.k)return;
+    fetch(BASE+'/rest/v1/rpc/gz2_mock_sheet_list_student',{method:'POST',headers:{'apikey':AK,'Authorization':'Bearer '+AK,'Content-Type':'application/json'},body:JSON.stringify({p_sid:sk.sid,p_k:sk.k})}).then(function(r){return r.json();}).then(function(j){
+      var L=(j&&j.rows)||[];if(!L.length)return;var tb=el('gzMockTb');if(!tb)return;
+      var h=L.map(function(x){return '<tr><td>'+esc(x.name)+' <button class="btn ghost sm" data-ms="'+x.exam+'">분석지 보기</button></td><td class="me">'+(x.score==null?'–':x.score)+'</td><td class="mini">'+esc((x.date||'').slice(5).replace('-','/'))+'</td></tr>';}).join('');
+      if(tb.querySelector('td[colspan]'))tb.innerHTML=h;else tb.insertAdjacentHTML('afterbegin',h);
+      tb.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ms]');if(!b)return;
+        var ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:9999;background:#f4f5f7;display:flex;flex-direction:column';
+        ov.innerHTML='<div style="padding:8px 12px;display:flex;justify-content:flex-end;background:#fff;border-bottom:1px solid #dedbd2"><button class="btn ghost sm">닫기</button></div><iframe style="flex:1;border:0;width:100%" title="모의고사 분석지"></iframe>';
+        ov.querySelector('button').onclick=function(){ov.remove();};document.body.appendChild(ov);
+        fetch(BASE+'/storage/v1/object/public/apps/mock_sheet.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+          ov.querySelector('iframe').srcdoc=t.replace(/<head[^>]*>/i,function(m){return m+'<scr'+'ipt>window.__MS='+JSON.stringify({sid:sk.sid,k:sk.k,exam:+b.getAttribute('data-ms')})+';</scr'+'ipt>';});});
+      });
+    }).catch(function(){});
+  })();
 
   /* 학습시험 기록 (모의 제외 전부) */
   q("SELECT to_char(log_date,'MM/DD') AS d, test_name AS nm, score::int AS sc, test_type AS tp FROM student_tests WHERE student_id="+S+" AND test_type<>'MK' ORDER BY log_date DESC LIMIT 10")
