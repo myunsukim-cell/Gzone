@@ -103,4 +103,25 @@ $('deck').addEventListener('click',e=>{if(dk&&dk.mode==='book'&&!two)return;cons
 $('hot').addEventListener('mouseenter',()=>$('viewer').classList.add('peek'));$('deck').addEventListener('mousemove',e=>{if(e.clientY>90)$('viewer').classList.remove('peek');});
 function boot(){const h=(location.hash||'').slice(1);const m=h.match(/^d\/([^/]+)\/(\d+)$/);if(m)openDeck(m[1],parseInt(m[2],10));else{const n=parseInt(h,10);if(n>=1&&n<=SL.length)go(n-1);}}
 fetch(MAN+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(m=>{DECKS=(m.decks||[]).filter(d=>d.pages>0);drawDecks();boot();}).catch(()=>boot());
-</script></body></html>
+</script><script id="gzLink496">
+/* [2026-12-31 채팅 627 · 계획표 548번 · 국존 12-31 20:28 「둘 다 승인」으로 올림 · 국존 2026-12-30 02:35 「추천한대로 진행」] 상담 화면(이 창을 연 창)과 값을 주고받는다. 받는 것: ctx(학교 · 학년 → 그 자료집 열기) · key(쪽 넘기기) · qpa(학생 유형 질문 장). 보내는 것: 지금 보는 자료와 쪽 */
+(function(){
+  var OP=window.opener,MBQ=[['E','사람과 함께 있으면 힘이 나요','I','혼자·조용히 있으면 힘이 나요'],['S','사실·눈에 보이는 것이 좋아요','N','의미·상상·미래가 좋아요'],['T','논리·원칙으로 정해요','F','마음·관계를 먼저 봐요'],['J','계획·마감대로 하는 편','P','그때그때 유연하게 하는 편']];
+  var LINE={'칡':'칡형은 이미 자기 방법이 있어요. 새로 바꾸기보다 다듬으면 돼요.','벼':'벼형은 틀이 있으면 꾸준히 해내요. 정해진 만큼 끝내는 게 힘이에요.','채소':'채소형은 계획보다 공략이에요. 오늘 하나만 정하고 들어가요.','콩나물':'콩나물형은 마음이 먼저예요. 기분 좋게 시작하면 쭉 자라요.'};
+  function tell(){if(!OP)return;var t=dk?(dk.group+' · '+dk.label):(cur>=0?SL[cur].c:'목록'),p=(dk||cur>=0)?document.getElementById('pos').textContent:'';/* [국존 2026-12-31 18:14 「첫페이지에서 첨부 이미지 파트의 선택이 가능해야 하는 것이 아닌가?」] 프레젠테이션 창 위쪽의 학년 · 자료 묶음 · 학교 고르기를 상담 화면에서도 누른다 */var g=dk?dk.group:'',m={gs:groups(),g:g,ds:(g&&!gen(g))?DECKS.filter(function(x){return x.group===g;}).map(function(x){return [x.id,x.label];}):[],d:dk?dk.id:'',cs:[],c:''};try{OP.postMessage({gz:'present',t:'state',title:t,pos:p,menu:m},'*');}catch(e){}}
+  ['page','go','hub','openDeck'].forEach(function(n){var f=window[n];window[n]=function(){var r=f.apply(this,arguments);tell();return r;};});
+  /* [국존 2026-12-31 18:36 「지난 겨울방학 상담 자료집만 학년별로 노출시킬 것」] 상담 화면에서 연 창은 설명회 자료를 빼고 학년마다 상담 자료집만 보인다. 학년 공통 상담 자료집이 없는 학년(중2 · 중3)은 학교별 상담 자료집을 보인다 */function gen(g){return DECKS.filter(function(x){return x.group===g&&x.label==='상담 자료집';})[0];}
+  function grpOf(g){g=String(g||'').replace(/\s/g,'');if(/^예비/.test(g))return g.replace('예비','');return {'초6':'중1','중1':'중2','중2':'중3','중3':'고1','고1':'고2','고2':'고3','고3':'고3'}[g]||'';}
+  function ctx(d){var g=grpOf(d.grade);if(!g||!DECKS.length)return;var ds=DECKS.filter(function(x){return x.group===g;});if(!ds.length)return;var sc=String(d.school||'').replace(/\s/g,'');
+    var hit=(!d.sch&&gen(g))?gen(g):sc?ds.filter(function(x){return x.label&&x.label!=='설명회'&&x.label!=='상담 자료집'&&(sc.indexOf(x.label)===0||x.label.indexOf(sc)===0);})[0]:null;openDeck((hit||ds[0]).id,1,false);}
+  function qpa(d){var o=document.getElementById('gzQpa');if(!d.on){if(o)o.remove();return;}
+    if(!o){o=document.createElement('div');o.id='gzQpa';o.style.cssText='position:fixed;inset:0;z-index:99;background:#0d1b2a;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:2.2vh;padding:5vh 8vw;font-family:inherit';document.body.appendChild(o);}
+    var a=d.a||[],g=d.g||'';o.innerHTML='<div style="font-size:3.4vh;font-weight:700;color:#e0a93b">나는 어느 쪽에 더 가까운가요?</div>'
+      +MBQ.map(function(m,i){function c(k,t){var on=a[i]===k;return '<div style="flex:1;padding:2.4vh 2vw;border-radius:14px;font-size:3vh;line-height:1.4;border:2px solid '+(on?'#e0a93b':'#3b4d63')+';background:'+(on?'#e0a93b':'transparent')+';color:'+(on?'#12161c':'#fff')+';font-weight:'+(on?700:500)+'">'+t+'</div>';}
+        return '<div style="display:flex;gap:2vw;align-items:stretch"><div style="width:4vw;font-size:3vh;color:#8fa3b8;align-self:center">'+(i+1)+'</div>'+c(m[0],m[1])+c(m[2],m[3])+'</div>';}).join('')
+      +(d.ok&&g?'<div style="margin-top:1vh;padding:2.4vh 2vw;border-radius:14px;background:#16314d;font-size:3vh;line-height:1.5"><b style="color:#e0a93b">'+g+'형</b> &nbsp;'+(LINE[g]||'')+'</div>':'');}
+  addEventListener('message',function(e){var d=e.data;if(!d||d.gz!=='consult')return;OP=e.source||OP;if(d.t==='ctx')ctx(d);else if(d.t==='key')key(d.k);else if(d.t==='grp'){var x=gen(d.g)||DECKS.filter(function(z){return z.group===d.g;})[0];if(x)openDeck(x.id,1,false);}else if(d.t==='deck')openDeck(d.id,1,false);else if(d.t==='corn'){var i=SL.findIndex(function(z){return z.c===d.c;});if(i>=0)go(i);}else if(d.t==='hub')hub();else if(d.t==='qpa')qpa(d);tell();});
+  var n=0,iv=setInterval(function(){if(DECKS.length||++n>40){clearInterval(iv);if(OP){DECKS=DECKS.filter(function(x){return x.label.indexOf('설명회')<0;});drawDecks();var cs=document.createElement('style');cs.textContent='#tiles{display:none}';document.head.appendChild(cs);var c0=window.cats;window.cats=function(act){c0(act);[].slice.call(document.getElementById('cats').children).forEach(function(b){if(CORN.indexOf(b.textContent)>=0)b.style.display='none';});};}if(OP)try{OP.postMessage({gz:'present',t:'ready'},'*');}catch(e){}tell();}},150);
+})();
+</script>
+</body></html>
