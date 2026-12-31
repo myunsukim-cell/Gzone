@@ -726,9 +726,9 @@ function drawCard(){if($('cStep')&&LS.step){lsCollect();if(LS.step===2)w2Keep();
  c.innerHTML=t;drawStep();o7After();}
 async function openCard(sid,name){adjReset(sid);C.sid=sid;C.name=name;C.tb='';C.stage=null;C.week=null;C.ctx=null;C.pf=null;C.f=null;C.prog=null;C.weak=null;C.progErr='';C.pick=false;C.msg='';C.err='';C.ferr='';$('tt').hidden=true;$('cd').hidden=false;drawCard();window.scrollTo(0,0);
  loadFocus();loadSheet(sid);loadMore(sid);loadHand(sid);loadCn(sid);loadFirst(sid);o7Load(sid);
- rpc('gz2_card_progress',{p_sid:sid}).then(p=>{if(sid!==C.sid)return;C.prog=p;drawCard();}).catch(e=>{if(sid!==C.sid)return;C.progErr=e.message;drawCard();});
+ rpc('gz2_card_progress',{p_sid:sid}).then(p=>{if(sid!==C.sid||(p&&p.not_mine))return;C.prog=p;drawCard();}).catch(e=>{if(sid!==C.sid)return;C.progErr=e.message;drawCard();});
  rpc('gz_card_weak_areas',{p_sid:sid,p_recent:1}).then(w=>{if(sid!==C.sid)return;C.weak=w||{empty:true};drawCard();}).catch(()=>{if(sid!==C.sid)return;C.weak={empty:true};drawCard();});
- try{const x=await rpc('gz2_card_context',{p_sid:sid});if(sid!==C.sid)return;C.ctx=x;}catch(e){if(sid!==C.sid)return;C.err=e.message;}
+ try{const x=await rpc('gz2_card_context',{p_sid:sid});if(sid!==C.sid)return;if(x&&x.not_mine){toast('담당 학생만 볼 수 있습니다.');pane('tt');return;}C.ctx=x;}catch(e){if(sid!==C.sid)return;C.err=e.message;}
  drawCard();}
 /* ①~④ 수업 기록 — 지금 화면과 같은 값(gz2_lesson_sheet_get · gz2_lesson_sheet_save, 고친 칸만 보냄) */
 const LS={D:{},BASE:{},ok:false,err:'',step:0,msg:'',good:true,busy:false};
