@@ -394,6 +394,7 @@ body{margin:0;background:var(--kz-page-bg)}
 .kz-ui .kz-adm-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:20px;align-items:start}
 .kz-ui .kz-table th,.kz-ui .kz-table td{text-align:left;vertical-align:top;white-space:normal;word-break:keep-all}
 .kz-ui .kz-adm-kv th{width:150px;white-space:nowrap}.kz-ui .kz-adm-kv th,.kz-ui .kz-adm-kv td{padding-top:6px;padding-bottom:6px}.kz-ui .kz-table-wrap{background:var(--jc-color-surface)}
+.kz-ui .kz-table td.kz-adm-n,.kz-ui .kz-table td.kz-adm-m,.kz-ui .kz-table .kz-btn{white-space:nowrap}
 .kz-ui .kz-adm-n{font-weight:700;color:var(--jc-color-navy);white-space:nowrap}
 .kz-ui .kz-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 </style></head><body class="kz-ui"><main class="kz-main" id="app"><p class="kz-muted">불러오는 중</p></main><script>const URL_='https://qcnsadcpsonuxnjyrlez.supabase.co/rest/v1/';const KEY='sb_publishable_stx8spRryf_4OWMFsW29Rw_XiDNfyb0';
@@ -420,7 +421,7 @@ const card=(t,c)=>'<section class="kz-card"><div class="kz-card-head"><h3 class=
  if(!q||!q.ok){$.innerHTML='<p class="kz-muted">'+E((q&&q.error)||'현황을 불러오지 못했습니다. 화면을 다시 열어 주십시오.')+'</p>';return;}
  const t=q.today,ms=q.sites[0]?q.sites[0].months:[];
  $.innerHTML='<section><div class="kz-adm-h"><h2>각 지점</h2><button type="button" class="kz-btn kz-btn-outline kz-btn-sm" id="st">원생통계</button></div><div class="kz-table-wrap"><table class="kz-table"><thead><tr><th>지점</th><th>재원</th><th>학년</th><th>담당 선생님</th>'+ms.map(m=>'<th>'+(+m.ym.slice(5))+'월</th>').join('')+'<th></th></tr></thead><tbody>'
- +q.sites.map(x=>'<tr><td class="kz-adm-n">송도 '+E(x.b)+'</td><td class="kz-adm-n">'+x.cur+'명</td><td>'+G(x.grades)+'</td><td>'+L(x.teachers)+'</td>'+x.months.map(m=>'<td>신입 '+m.in+'명<br>퇴원 '+m.out+'명'+(m.grad?'<br>졸업 '+m.grad+'명':'')+(m.etc?'<br>떠난 날 모름 '+m.etc+'명':'')+'</td>').join('')+'<td>'+btn(1,x.b,'송도 '+x.b)+'</td></tr>').join('')+'</tbody></table></div></section>'
+ +q.sites.map(x=>'<tr><td class="kz-adm-n">송도 '+E(x.b)+'</td><td class="kz-adm-n">'+x.cur+'명</td><td>'+G(x.grades)+'</td><td>'+L(x.teachers)+'</td>'+x.months.map(m=>'<td class="kz-adm-m">신입 '+m.in+'명<br>퇴원 '+m.out+'명'+(m.grad?'<br>졸업 '+m.grad+'명':'')+(m.etc?'<br>떠난 날 모름 '+m.etc+'명':'')+'</td>').join('')+'<td>'+btn(1,x.b,'송도 '+x.b)+'</td></tr>').join('')+'</tbody></table></div></section>'
  +'<section><div class="kz-adm-h"><h2>b2b 진행 학원</h2></div><div class="kz-adm-two">'+q.b2b.map(c=>card(t,c)).join('')+'</div></section>';
  document.querySelectorAll('[data-ac]').forEach(b=>{b.onclick=()=>parent.postMessage({gmap2:'site',ac:+b.dataset.ac,br:b.dataset.br,name:b.dataset.n},'*');});
  document.getElementById('st').onclick=()=>{try{sessionStorage.setItem('gz_open_view','stat:all:'+q.ym+':1');}catch(_){}parent.postMessage({gmap2:'open',f:'gmap2_shell.html'},'*');};
