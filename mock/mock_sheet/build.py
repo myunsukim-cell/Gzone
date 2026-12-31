@@ -63,8 +63,10 @@ function render(d){
  const tocLine=g=>!(g.p&&g.p.toc)?'<span class="psg">'+(g.p?'독본 지도에 아직 자리 없음':'')+'</span>':g.p.toc.map(t=>E(t.area)+' · '+E(t.major)+(t.minor?' '+E(t.minor):'')+' · '+(t.stage==null?'-':t.stage)+'단계 · 학습 순번 '+(t.order==null?'-':t.order)).join('<br>');
  let h='';
  /* 영역별 성취 */
- const AR=[],AM={};I.forEach(x=>{const k=x.area||'-';let a=AM[k];if(!a){a=AM[k]={k:k,n:0,ok:0,s:0,gs:0};AR.push(a);}a.n++;a.s+=x.sc;if(x.ok){a.ok++;a.gs+=x.sc;}});
- let t1=tbl(['영역','문항 수','맞힌 문항','득점','성취도',''],AR.map(a=>'<tr><td><b>'+E(a.k)+'</b></td><td class="num">'+a.n+'</td><td class="num">'+a.ok+'</td><td class="num">'+a.gs+' / '+a.s+'</td><td class="num"><b>'+pct(a.gs,a.s)+'%%</b></td>'+bar(pct(a.gs,a.s))+'</tr>').join(''));
+ const AR=[],AM={};I.forEach(x=>{const k=x.area||'-';let a=AM[k];if(!a){a=AM[k]={k:k,n:0,ok:0,s:0,gs:0,ex:0,rn:0};AR.push(a);}a.n++;a.s+=x.sc;if(x.ok){a.ok++;a.gs+=x.sc;}if(x.rate!=null){a.ex+=x.sc*R(x.rate)/100;a.rn++;}});
+ /* [국존 2026-12-31 20:15 「모의고사마다 kar 난이도가 다름 … 영역별 성취도만 가지고는 정말 거기가 약한지 알 수 없음」] 약한지는 득점률이 아니라 전국 평균(전국 정답률대로 맞혔을 때의 점수)과의 차이로 본다 */
+ const hasEx=AR.every(a=>a.rn===a.n),df=v=>(v>0?'+':'')+(Math.round(v*10)/10),dcell=v=>'<td class="num '+(v<0?'lost':'')+'"><b>'+df(v)+'</b></td>';
+ let t1=tbl(['영역','문항 수','맞힌 문항','득점','성취도',''].concat(hasEx?['전국 평균','전국 평균과의 차이']:[]),AR.map(a=>'<tr><td><b>'+E(a.k)+'</b></td><td class="num">'+a.n+'</td><td class="num">'+a.ok+'</td><td class="num">'+a.gs+' / '+a.s+'</td><td class="num"><b>'+pct(a.gs,a.s)+'%%</b></td>'+bar(pct(a.gs,a.s))+(hasEx?'<td class="num">'+(Math.round(a.ex*10)/10)+'</td>'+dcell(a.gs-a.ex):'')+'</tr>').join(''));
  t1+='<div class="kz-mock-gap"></div>'+tbl(['영역','지문'].concat(hasKar?['KAR 등급','Lv']:[]).concat(['맞힌 문항','득점','틀린 번호']).concat(hasKar||hasToc?['독본 지도 자리']:[]),G.map(g=>'<tr><td>'+E(g.area)+'</td><td class="psg" style="max-width:300px">'+E(g.name)+'</td>'+(hasKar?'<td class="num">'+(g.p&&g.p.grid?'<span class="kz-badge '+(GB[g.p.grid]||'')+'">'+E(g.p.grid)+'</span>':'')+'</td><td class="num">'+(g.p&&g.p.lv!=null?'Lv '+g.p.lv:'')+'</td>':'')+'<td class="num">'+g.ok+' / '+g.n+'</td><td class="num">'+g.gs+' / '+g.s+'</td><td class="num '+(g.wr.length?'lost':'')+'">'+g.wr.join(' · ')+'</td>'+(hasKar||hasToc?'<td style="font-size:12px">'+tocLine(g)+'</td>':'')+'</tr>').join(''));
  const GR={};let grRows='';
  if(hasKar){I.forEach(x=>{const p=x.w&&PW[x.w];if(!(p&&p.grid))return;const r=GR[p.grid]=GR[p.grid]||[0,0];r[0]++;if(x.ok)r[1]++;});
@@ -72,21 +74,31 @@ function render(d){
   t1+='<div class="kz-mock-gap"></div>'+tbl(['지문 KAR 등급','문항 수','맞힌 문항','성취도',''],grRows);}
  const KL=[],KM={};I.forEach(x=>{if(!x.kla)return;let k=KM[x.kla];if(!k){k=KM[x.kla]={k:x.kla,tip:x.kla_tip,o:x.kla_o||99,n:0,ok:0,r:0,rn:0};KL.push(k);}k.n++;if(x.ok)k.ok++;if(x.rate!=null){k.r+=R(x.rate);k.rn++;}});KL.sort((a,b)=>a.o-b.o);
  if(KL.length)t1+='<div class="kz-mock-gap"></div>'+tbl(['문항 유형','무엇을 묻는 문항인가','맞힌 문항','성취도','','전국 평균 정답률'],KL.map(k=>'<tr><td><b>'+E(k.k)+'</b></td><td class="psg">'+E(k.tip)+'</td><td class="num">'+k.ok+' / '+k.n+'</td><td class="num"><b>'+pct(k.ok,k.n)+'%%</b></td>'+bar(pct(k.ok,k.n))+'<td class="num">'+(k.rn?Math.round(k.r/k.rn)+'%%':'')+'</td></tr>').join(''));
- h+=card('영역별 성취',t1,hasKar?'KAR 등급과 Lv는 지문이 읽기에 얼마나 어려운지를 잰 값입니다.':'');
+ h+=card('영역별 성취',t1,(hasEx?'「전국 평균」은 전국 정답률대로 맞혔을 때 그 영역에서 받는 점수입니다. 시험마다 난이도가 달라서, 약한 영역은 성취도가 아니라 「전국 평균과의 차이」로 봅니다. ':'이 시험은 전국 정답률이 없어 성취도만 나옵니다. 성취도만으로는 약한 영역을 판정하지 않습니다. ')+(hasKar?'KAR 등급과 Lv는 지문이 읽기에 얼마나 어려운지를 잰 값입니다.':''));
  /* [국존 2026-12-31 20:03 「그 이전에 본 모의고사 성적과 비교」] 이 학생의 답이 들어 있는 모의고사를 시행 순으로 */
  const TR=d.trend||[],big=k=>/독서/.test(k)?'독서':/화작|언매|화법|작문|문법|매체/.test(k)?'화작 · 언매':'문학',BG=['독서','문학','화작 · 언매'];
- const trB=t=>{const o={};(t.areas||[]).forEach(a=>{const g=big(a.k||'');o[g]=o[g]||[0,0];o[g][0]+=a.gs;o[g][1]+=a.s;});return o;};
- let flow='';
- if(TR.length>=2){const tn=t=>short(t.name).replace(/\((화법과 작문|언어와 매체)\)/,'').replace(/^(\d{4})(년|학년도) /,'$1 ').trim();
-  const W=560,Hh=120,mx=Math.max.apply(null,TR.map(t=>t.total||100)),X=i=>40+i*(W-80)/(TR.length-1),Y=v=>Hh-24-(v/mx)*(Hh-48);
-  const svg='<svg viewBox="0 0 '+W+' '+Hh+'" style="width:100%%;max-width:'+W+'px;display:block;margin:8px 16px"><polyline fill="none" stroke="var(--jc-color-navy)" stroke-width="2.5" points="'+TR.map((t,i)=>X(i)+','+Y(t.score)).join(' ')+'"/>'+TR.map((t,i)=>'<circle cx="'+X(i)+'" cy="'+Y(t.score)+'" r="'+(t.cur?6:4)+'" fill="'+(t.cur?'var(--jc-color-orange)':'var(--jc-color-navy)')+'"/><text x="'+X(i)+'" y="'+(Y(t.score)-10)+'" text-anchor="middle" font-size="13" font-weight="700" fill="var(--jc-color-navy)">'+t.score+'</text><text x="'+X(i)+'" y="'+(Hh-4)+'" text-anchor="middle" font-size="11" fill="var(--kz-muted-text)">'+t.y+'년 '+t.m+'월</text>').join('')+'</svg>';
-  const rowsT=TR.map((t,i)=>{const o=trB(t),dv=i?t.score-TR[i-1].score:null;return '<tr'+(t.cur?' class="cur"':'')+'><td'+(t.cur?' class="cur"':'')+'>'+E(tn(t))+(t.cur?' (이번)':'')+'</td><td class="num"><b>'+t.score+'</b> / '+t.total+'</td><td class="num '+(dv!=null&&dv<0?'lost':'')+'">'+(dv==null?'–':(dv>0?'+':'')+dv)+'</td>'+BG.map(g=>'<td class="num">'+(o[g]?o[g][0]+' / '+o[g][1]+' · <b>'+pct(o[g][0],o[g][1])+'%%</b>':'–')+'</td>').join('')+'</tr>';}).join('');
+ const trB=t=>{const o={};(t.areas||[]).forEach(a=>{const g=big(a.k||'');o[g]=o[g]||[0,0,0,true];o[g][0]+=a.gs;o[g][1]+=a.s;if(a.ex==null)o[g][3]=false;else o[g][2]+=a.ex;});return o;};
+ let flow='',weakNote='';
+ if(TR.length>=2){const tn=t=>short(t.name).replace(/\((화법과 작문|언어와 매체)\)/,'').trim(),lab=t=>t.y+'년 '+t.m+'월';
+  const W=560,Hh=130,X=i=>50+i*(W-100)/(TR.length-1),Y=v=>Hh-26-(v/100)*(Hh-56);
+  const exPts=TR.map((t,i)=>t.ex==null?null:X(i)+','+Y(t.ex*100/(t.total||100))).filter(Boolean);
+  const svg='<svg viewBox="0 0 '+W+' '+Hh+'" style="width:100%%;max-width:'+W+'px;display:block;margin:8px 16px">'+(exPts.length>1?'<polyline fill="none" stroke="var(--kz-muted-text)" stroke-width="1.5" stroke-dasharray="5 4" points="'+exPts.join(' ')+'"/>':'')+'<polyline fill="none" stroke="var(--jc-color-navy)" stroke-width="2.5" points="'+TR.map((t,i)=>X(i)+','+Y(t.score*100/(t.total||100))).join(' ')+'"/>'+TR.map((t,i)=>(t.ex==null?'':'<circle cx="'+X(i)+'" cy="'+Y(t.ex*100/(t.total||100))+'" r="3" fill="var(--kz-muted-text)"/><text x="'+X(i)+'" y="'+(Y(t.ex*100/(t.total||100))+16)+'" text-anchor="middle" font-size="11" fill="var(--kz-muted-text)">전국 평균 '+t.ex+'</text>')+'<circle cx="'+X(i)+'" cy="'+Y(t.score*100/(t.total||100))+'" r="'+(t.cur?6:4)+'" fill="'+(t.cur?'var(--jc-color-orange)':'var(--jc-color-navy)')+'"/><text x="'+X(i)+'" y="'+(Y(t.score*100/(t.total||100))-10)+'" text-anchor="middle" font-size="13" font-weight="700" fill="var(--jc-color-navy)">'+t.score+'</text><text x="'+X(i)+'" y="'+(Hh-4)+'" text-anchor="middle" font-size="11" fill="var(--kz-muted-text)">'+lab(t)+'</text>').join('')+'</svg>';
+  const gc=(o,g)=>!o[g]?'<td class="num">–</td>':o[g][3]?'<td class="num '+(o[g][0]-o[g][2]<0?'lost':'')+'">'+o[g][0]+' / '+o[g][1]+' · <b>'+df(o[g][0]-o[g][2])+'</b></td>':'<td class="num">'+o[g][0]+' / '+o[g][1]+' · <span class="psg">정답률 없음</span></td>';
+  const rowsT=TR.map(t=>{const o=trB(t);return '<tr><td'+(t.cur?' class="cur"':'')+'>'+E(tn(t))+(t.cur?' (이번)':'')+'</td><td class="num"><b>'+t.score+'</b> / '+t.total+'</td><td class="num">'+(t.ex==null?'<span class="psg">정답률 없음</span>':t.ex)+'</td>'+(t.ex==null?'<td class="num">–</td>':dcell(t.score-t.ex))+BG.map(g=>gc(o,g)).join('')+'</tr>';}).join('');
   const cur=TR.find(t=>t.cur)||TR[TR.length-1],ak=(cur.areas||[]).map(a=>a.k),ord=AR.map(a=>a.k).filter(k=>ak.indexOf(k)>=0);
-  const rowsA=ord.map(k=>'<tr><td><b>'+E(k)+'</b></td>'+TR.map(t=>{const a=(t.areas||[]).find(x=>x.k===k);return '<td class="num'+(t.cur?' cur':'')+'">'+(a?a.gs+' / '+a.s+' · '+pct(a.gs,a.s)+'%%':'–')+'</td>';}).join('')+'</tr>').join('');
-  h+=card('지난 모의고사와 비교',svg+tbl(['시험','점수','앞 시험과 차이'].concat(BG),rowsT)+'<div class="kz-mock-gap"></div>'+tbl(['영역'].concat(TR.map(t=>t.y+'년 '+t.m+'월')),rowsA),'영역 칸의 「–」는 그 시험에 그 영역 이름의 문항이 없다는 뜻입니다. 시험마다 영역을 나눈 이름이 조금씩 달라, 위 표는 독서 · 문학 · 화작 · 언매 세 묶음으로 모아 견줍니다.');
-  const lowAll=BG.filter(g=>{const v=TR.map(t=>trB(t)[g]).filter(Boolean);return v.length>=2&&v.every(x=>pct(x[0],x[1])<80);});
-  const first=TR[0],last=TR[TR.length-1];
-  flow=TR.map(t=>t.y+'년 '+t.m+'월 '+t.score+'점').join(' → ')+'. 처음과 견주어 '+(last.score-first.score>=0?'+':'')+(last.score-first.score)+'점입니다.'+(lowAll.length?' '+TR.length+'번 모두 80%% 아래인 묶음은 '+lowAll.join(' · ')+'입니다.':'')+BG.map(g=>{const a=trB(first)[g],z=trB(last)[g];if(!a||!z)return '';const dd=pct(z[0],z[1])-pct(a[0],a[1]);return Math.abs(dd)>=10?' '+g+'는 '+pct(a[0],a[1])+'%% → '+pct(z[0],z[1])+'%%.':'';}).join('');}
+  const rowsA=ord.map(k=>'<tr><td><b>'+E(k)+'</b></td>'+TR.map(t=>{const a=(t.areas||[]).find(x=>x.k===k);return '<td class="num'+(t.cur?' cur':'')+(a&&a.ex!=null&&a.gs-a.ex<0?' lost':'')+'">'+(a?a.gs+' / '+a.s+(a.ex!=null?' · '+df(a.gs-a.ex):''):'–')+'</td>';}).join('')+'</tr>').join('');
+  const GRD=['하','중','상','최상'].filter(g=>TR.some(t=>(t.kar||[]).some(k=>k.g===g)));
+  const rowsK=GRD.map(g=>'<tr><td><b>'+g+'</b></td>'+TR.map(t=>{const k=(t.kar||[]).find(x=>x.g===g);return '<td class="num'+(t.cur?' cur':'')+'">'+(!t.kar_n?'<span class="psg">지문 KAR 없음</span>':k?k.ok+' / '+k.n+'문항 · '+pct(k.ok,k.n)+'%%'+(k.ex!=null?' · 전국 평균과 '+df(k.gs-k.ex):''):'–')+'</td>';}).join('')+'</tr>').join('');
+  const noK=TR.filter(t=>!t.kar_n).map(lab),noR=TR.filter(t=>t.ex==null).map(lab);
+  h+=card('지난 모의고사와 비교',svg+tbl(['시험','점수','전국 평균','전국 평균과의 차이'].concat(BG.map(g=>g+' (득점 · 차이)')),rowsT)+'<div class="kz-mock-gap"></div>'+tbl(['영역 (득점 · 전국 평균과의 차이)'].concat(TR.map(lab)),rowsA)+(GRD.length?'<div class="kz-mock-gap"></div>'+tbl(['지문 KAR 등급'].concat(TR.map(lab)),rowsK):''),'시험마다 난이도가 달라 점수와 성취도를 그대로 견주지 않습니다. 「전국 평균」은 전국 정답률대로 맞혔을 때의 점수이고, 시험끼리는 「전국 평균과의 차이」로 견줍니다. 지문의 난이도는 KAR 등급별로 따로 봅니다.'+(noR.length?' 전국 정답률이 없는 시험: '+noR.join(' · ')+'.':'')+(noK.length?' 지문 KAR이 없어 등급별로 견주지 못하는 시험: '+noK.join(' · ')+'.':'')+' 영역 칸의 「–」는 그 시험에 그 이름의 영역이 없다는 뜻입니다.');
+  const RT=TR.filter(t=>t.ex!=null);
+  flow=TR.map(t=>lab(t)+' '+t.score+'점'+(t.ex!=null?'(전국 평균과 '+df(t.score-t.ex)+')':'(정답률 없음)')).join(' → ')+'.';
+  if(RT.length>=2){const a=RT[0],z=RT[RT.length-1],d1=Math.round(((z.score-z.ex)-(a.score-a.ex))*10)/10;flow+=' 점수는 '+df(z.score-a.score)+'점이지만 전국 평균과의 차이로 보면 '+df(d1)+'점입니다.';
+   const wk=BG.filter(g=>{const v=RT.map(t=>trB(t)[g]).filter(x=>x&&x[3]);return v.length>=2&&v.every(x=>x[0]-x[2]<0);}),lowest=BG.map(g=>{const v=RT.map(t=>trB(t)[g]).filter(x=>x&&x[3]);return v.length>=2?[g,v.reduce((s,x)=>s+(x[0]-x[2])/x[1],0)/v.length]:null;}).filter(Boolean).sort((p,q)=>p[1]-q[1])[0];
+   weakNote=wk.length?'정답률이 있는 '+RT.length+'번의 시험 모두에서 전국 평균보다 낮은 묶음은 '+wk.join(' · ')+'입니다.':'정답률이 있는 '+RT.length+'번의 시험 모두에서 전국 평균보다 낮은 묶음은 없습니다.'+(lowest?' 전국 평균과의 차이가 가장 작은 묶음은 '+lowest[0]+'입니다.':'');
+   flow+=' '+weakNote;}
+  else flow+=' 전국 정답률이 있는 시험이 두 번이 안 되어, 시험끼리 난이도를 걸러 견주지 못합니다.';
+  if(TR.filter(t=>t.kar_n).length<2)flow+=' 지문 KAR이 있는 시험이 한 번뿐이라 KAR 등급별 흐름은 아직 판정하지 않습니다.';}
  /* 오답 사고 패턴 — 한 지문 문항을 모두(2문항 이상) 틀리면 그 지문을 읽지 못한 것 하나로 본다(국존 2026-12-14 19:50) */
  const allw=G.filter(g=>g.n>=2&&g.ok===0),AC=[],AMc={};I.forEach(x=>{if(!x.acl)return;let a=AMc[x.acl];if(!a){a=AMc[x.acl]={k:x.acl,nm:x.acl_name,n:0,w:0};AC.push(a);}a.n++;if(!x.ok)a.w++;});AC.sort((a,b)=>b.w-a.w||b.n-a.n);
  if(wrong.length){const inAll=q=>allw.some(g=>g.wr.indexOf(q)>=0);
@@ -99,8 +111,10 @@ function render(d){
  const full=AR.filter(a=>a.ok===a.n).map(a=>a.k),low=AR.filter(a=>a.ok<a.n).sort((a,b)=>pct(a.gs,a.s)-pct(b.gs,b.s))[0];
  const s1=[],s2=[];
  if(!wrong.length)s1.push('모든 문항을 맞혔습니다.');else if(full.length)s1.push(full.join(' · ')+' 영역을 모두 맞혔습니다.');
+ if(hasEx&&wrong.length){const top=AR.filter(a=>a.gs-a.ex>0).sort((a,b)=>(b.gs-b.ex)-(a.gs-a.ex))[0];if(top)s1.push('전국 평균보다 가장 많이 앞선 영역은 「'+top.k+'」('+df(top.gs-top.ex)+'점)입니다.');}
  if(hasKar){const e=['하','중'].filter(k=>GR[k]&&GR[k][0]===GR[k][1]);if(e.length&&wrong.length)s1.push('KAR 등급 '+e.join(' · ')+' 지문 '+e.reduce((a,k)=>a+GR[k][0],0)+'문항을 모두 맞혔습니다.');}
- if(low)s2.push('「'+low.k+'」 영역이 '+low.gs+' / '+low.s+'점으로 가장 낮습니다.');
+ if(hasEx){const neg=AR.filter(a=>a.gs-a.ex<0).sort((a,b)=>(a.gs-a.ex)/a.s-(b.gs-b.ex)/b.s);if(neg.length)s2.push('전국 평균보다 낮은 영역은 '+neg.map(a=>'「'+a.k+'」('+df(a.gs-a.ex)+'점)').join(' · ')+'입니다.');else if(wrong.length)s2.push('전국 평균보다 낮은 영역은 없습니다.');}
+ else if(low)s2.push('「'+low.k+'」 영역이 '+low.gs+' / '+low.s+'점으로 가장 낮지만, 이 시험은 전국 정답률이 없어 약한 영역으로 판정하지 않습니다.');
  if(hasKar&&wrong.length){const top=['최상','상','중','하'].find(k=>GR[k]&&GR[k][1]<GR[k][0]);const wk=wrong.filter(x=>x.w&&PW[x.w]&&PW[x.w].grid===top).length;if(top&&wk===wrong.length)s2.push('틀린 '+wrong.length+'문항이 모두 KAR 등급 '+top+' 지문에서 나왔습니다.');else if(top)s2.push('틀린 '+wrong.length+'문항 가운데 '+wk+'문항이 KAR 등급 '+top+' 지문에서 나왔습니다.');}
  const kw=KL.filter(k=>k.n>=3&&k.ok<k.n).sort((a,b)=>pct(a.ok,a.n)-pct(b.ok,b.n))[0];if(kw)s2.push('문항 유형으로는 「'+kw.k+'」의 성취도가 '+pct(kw.ok,kw.n)+'%%로 가장 낮습니다.');
  if(AC.length&&AC[0].w)s2.push('선지 함정으로는 「'+AC[0].k+'」에 '+AC[0].w+'번 걸렸습니다.');
