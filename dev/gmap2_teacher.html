@@ -1247,6 +1247,8 @@ function rsDraw(){const x=$('rs');if(!x||x.hidden)return;const T=[['all',rsMine(
 /* 전체 명단 */
 const RSL=[['초',['초1','초2','초3','초4','초5','초6','예비중1']],['중',['중1','중2','중3','예비고1']],['고',['고1','고2','고3']]];
 /* [549번 · 국존 12-31 00:40 「학생 명단이 교사별로도 보였은데 … 사라짐」 · 00:54 「교사 조회 코너는 지금 반영」] 선생님 이름 단추로 좁힌다 */
+/* [550번 · 국존 12-31 01:26 「김면수는 모든 선생님별 조회할 수 있게」 · 13:28] 학생 명단과 같은 선생님 이름 단추 줄. T = {이름: 학생 수} */
+const tcRow=(T,cur,at,pre)=>'<div class="chips" style="margin-top:8px"><button class="c'+(!cur?' on':'')+'" '+at+'="'+pre+':">선생님 전체</button>'+Object.keys(T).sort((a,b)=>T[b]-T[a]||a.localeCompare(b)).map(x=>'<button class="c'+(cur===x?' on':'')+'" '+at+'="'+pre+':'+E(x)+'">'+E(x)+' '+T[x]+'명</button>').join('')+'</div>';
 const rsTs=s=>String(s.teacher||'').split('/').map(x=>tnorm(x)).filter(Boolean);
 function rsList(){const q=RS.q.trim();return (RS.all||[]).filter(s=>(!RS.br||s.branch===RS.br)&&(!RS.tc||(RS.tc==='-'?!rsTs(s).length:rsTs(s).includes(RS.tc)))&&(!q||s.name.includes(q)||s.school.includes(q)));}
 function rsAllH(){if(RS.err)return '<div class="card"><div class="msg">명단을 불러오지 못했습니다. '+E(RS.err)+'</div></div>';if(!RS.all)return '<div class="card"><div class="msg">명단을 불러오고 있습니다…</div></div>';
@@ -1346,15 +1348,15 @@ const HWL=[['low','이행 60% 미만'],['miss2','지난 날 안 한 것 2+'],['r
 const HWA={sugang:'할 양 정하기',card:'학생 카드 열기',hm:'네이버 예약 열기',makeup:'보강 잡기',scope:'시험범위 넣기',sheet:'수업한 작품 표시'};
 /* 보내기 함수(gz2_hw_send · gz2_hw_move)는 알림톡 문구 심사 뒤에 만든다. 그때 true로 바꾼다 */
 const HWSEND=false;
-const HW={D:null,err:'',from:null,iss:'',q:'',mine:null,sid:0,J:null,lim:30,n:0,all:false,br:'',sc:null,sco:false,sk:'',ask:null,mv:0,M:{},open:0,non:false};
+const HW={D:null,err:'',tc:'',from:null,iss:'',q:'',mine:null,sid:0,J:null,lim:30,n:0,all:false,br:'',sc:null,sco:false,sk:'',ask:null,mv:0,M:{},open:0,non:false};
 const hwPct=r=>r==null?'—':Math.round(r*100)+'%';
 function pane(id){['tt','cd','cl','rs','hw','py','sc'].forEach(i=>$(i).hidden=i!==id);window.scrollTo(0,0);}
 /* [2026-12-28 MAP 채팅 615 · 국존 02:30 「학생 성적 통계표를 교사 페이지에서 확인 … 상승, 변화없음. 하락 … 해당 학생 명단이 나와서 학생 페이지로 링크」 · 14:27 「진행」]
    선생님 화면 「성적 통계」. 함수 gz2_score_trend_board(읽기 전용, 직원만)를 읽는다. 판정 기준은 학생 화면 「성적 통계」와 같다(바로 앞 시험과 맞은 비율 3%p 차이) */
-const STB={D:null,err:'',k:'',tr:'',n:0};
+const STB={D:null,err:'',tc:'',k:'',tr:'',n:0};
 const STBT={up:'상승',same:'유지',down:'하락'};
-function stbShow(){pane('sc');STB.D=null;STB.err='';STB.k='';STB.tr='';stbDraw();stbLoad();}
-async function stbLoad(){const n=++STB.n;let r;try{r=await rpc('gz2_score_trend_board',{p:window.__GZ_STB_TEST?{test:true}:{}});}catch(e){r={ok:false,reason:e.message};}if(n!==STB.n)return;
+function stbShow(){pane('sc');STB.D=null;STB.err='';STB.k='';STB.tr='';STB.tc='';stbDraw();stbLoad();}
+async function stbLoad(){const n=++STB.n;let r;try{r=await rpc('gz2_score_trend_board',{p:window.__GZ_STB_TEST?{test:true}:STB.tc?{teacher:STB.tc}:{}});}catch(e){r={ok:false,reason:e.message};}if(n!==STB.n)return;
  if(r&&r.ok){STB.D=r;const f=(r.kinds||[]).find(k=>k.rows.some(x=>x.tr==='down'));if(f){STB.k=f.k;STB.tr='down';}}else STB.err=(r&&r.reason)||'다시 열어 주십시오.';stbDraw();}
 function stbMd(d){return d?(+d.slice(5,7))+'/'+(+d.slice(8,10)):'';}
 function stbSpark(x){const P=(x.pts||[]).map(Number),n=P.length;if(n<2)return '';const lo=Math.min(...P),sp=Math.max(Math.max(...P)-lo,10),X=i=>6+i*(92/(n-1)),Y=v=>30-(v-lo)/sp*24,c=x.tr==='down'?'var(--orange)':x.tr==='up'?'var(--navy)':'var(--muted)';
@@ -1364,6 +1366,7 @@ function stbListH(k){const L=k.rows.filter(x=>x.tr===STB.tr);if(STB.tr==='up')L.
  return '<div class="stb-list"><h3>'+E(k.k)+' · '+STBT[STB.tr]+' '+L.length+'명</h3>'+L.map(x=>'<div class="stb-s"><div class="stb-a">'+E(x.name)+'<small>'+E([x.school,x.grade,x.teacher?'담당 '+x.teacher:''].filter(Boolean).join(' · '))+'</small></div>'+stbSpark(x)+'<div class="stb-v"><i>'+stbVal(x.pv,x.pg)+' → </i>'+stbVal(x.v,x.g)+'<small>'+stbMd(x.pd)+' → '+stbMd(x.d)+' · 모두 '+x.cnt+'번 봄</small></div><button class="b" data-stb="go:'+x.sid+'">👤 학생 페이지 ↗</button></div>').join('')+'</div>';}
 function stbDraw(){const x=$('sc');if(!x||x.hidden)return;const D=STB.D;let h='<div class="card"><div class="hd"><h2>성적 통계</h2><button class="b" data-stb="close">✕ 시간표로</button></div>';
  if(!D){x.innerHTML=h+'<div class="msg">'+(STB.err?'성적 통계를 불러오지 못했습니다. '+E(STB.err):'성적 통계를 불러오고 있습니다…')+'</div></div>';return;}
+ if(!rsMine()&&(D.teachers||[]).length){const C={};D.teachers.forEach(x=>{C[x.t]=x.n;});h+=tcRow(C,STB.tc,'data-stb','tc');}
  const dn={};D.kinds.forEach(k=>k.rows.forEach(r=>{if(r.tr==='down')dn[r.sid]=1;}));const nd=Object.keys(dn).length;
  h+='<div class="stb-say">'+(nd?'먼저 볼 학생 <em>'+nd+'명</em>':'내려간 학생이 없습니다')+'</div><div class="stb-sub">재원생 '+D.n+'명 · 학생마다 마지막 시험을 바로 앞 시험과 견준 것입니다 · 칸을 누르면 학생 명단이 나옵니다</div>';
  D.kinds.forEach(k=>{const c={up:0,same:0,down:0};k.rows.forEach(r=>c[r.tr]++);const j=k.rows.length;
@@ -1372,7 +1375,7 @@ function stbDraw(){const x=$('sc');if(!x||x.hidden)return;const D=STB.D;let h='<
  x.innerHTML=h+'</div>';}
 async function stbGo(sid){try{const k=await linkKey(sid);if(!k){toast('이 학생의 접속 링크가 없습니다. 「링크 발급」에서 확인해 주십시오.');return;}window.open('https://myunsukim-cell.github.io/Gzone/dev/gmap2_student.html?sid='+sid+'&k='+k+'&v=staff','_blank');}catch(e){toast('학생 페이지를 열지 못했습니다. 다시 눌러 주십시오. 자세한 내용: '+e.message);}}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-stb]');if(!t)return;const a=t.dataset.stb.split(':');
- if(a[0]==='close'){pane('tt');return;}if(a[0]==='go'){stbGo(+a[1]);return;}
+ if(a[0]==='close'){pane('tt');return;}if(a[0]==='go'){stbGo(+a[1]);return;}if(a[0]==='tc'){STB.tc=a[1];STB.k='';STB.tr='';stbLoad();return;}
  if(a[0]==='seg'){if(STB.k===a[1]&&STB.tr===a[2]){STB.k='';STB.tr='';}else{STB.k=a[1];STB.tr=a[2];}stbDraw();}});
 function hwShow(){pane('hw');if(HW.mine===null)HW.mine=(window.__GZ_ME||{}).role==='교사';SV.P=null;SV.sure='';svSay('');SV.draw=hwDraw;SV.hook=hwHook;HW.sid=0;HW.J=null;hwLoad();}
 async function hwLoad(keep){const n=++HW.n;if(!keep){HW.D=null;HW.err='';}hwDraw();let r;try{r=await rpc('gz2_hw_watch',{});if(r&&r.ok){HW.ex=await rpc('gz2_week_exceptions',{p_from:r.today,p_to:r.today}).catch(()=>[])||[];const q=await rpc('gz2_makeup_board',{p_from:r.today,p_to:localDate(r.today,13)}).catch(()=>null);HW.mk=((q&&q.rows)||[]).filter(x=>x.ty!=='과제관리'&&!x.att);}}catch(e){r={ok:false,reason:e.message};}if(n!==HW.n)return;if(r&&r.ok){r.students=(r.students||[]).filter(s=>!/테스트/.test(s.n));r.students.forEach(s=>{s.w=hwSt(s,r.today);s.day=hwDay(s,r.today);});HW.D=r;HW.err='';}else if(!keep)HW.err=(r&&r.reason)||'다시 열어 주십시오.';else svSay('바뀐 내용을 다시 불러오지 못했습니다. 화면을 다시 열어 주십시오.',false);hwDraw();}
@@ -1392,7 +1395,8 @@ const hwDow=d=>(new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)).getDay()|
 function hwDay(s,t){if(s.next&&s.next.date)return s.next.date;const k=(s.dw||[]).map(x=>(x-hwDow(t)+7)%7).sort((a,b)=>a-b)[0];return k==null?'':localDate(t,k);}
 /* 오늘 선생님 손이 가야 하는 학생만 */
 function hwNeed(r){const w=r.w,t=HW.D.today;return w.k==='s2'||(w.k==='s1'&&w.mid===t&&w.left>0)||(w.k==='s3'&&(w.bk?!w.m3||w.bk.date<=t:!w.at))||(w.k==='s4'&&!w.m4&&!(w.mv&&w.mv.date));}
-function hwBase(){const q=HW.q.trim();return HW.D.students.filter(r=>(!HW.mine||r.mine)&&(!HW.br||r.br===HW.br)&&(!q||(r.n||'').includes(q)));}
+const hwTs=r=>String(r.t||'').split('·').map(x=>tnorm(x)).filter(x=>x&&x!=='미배정');
+function hwBase(){const q=HW.q.trim();return HW.D.students.filter(r=>(!HW.tc||hwTs(r).includes(HW.tc))&&(!HW.mine||r.mine)&&(!HW.br||r.br===HW.br)&&(!q||(r.n||'').includes(q)));}
 /* 인증 = 답안지 · 원고지 · 강의 끝까지 봄 같은 기록. 자동 체크가 남긴 근거를 그대로 보인다 */
 function hwEv(d){const r=d.r||{};return r.by||(r.total?r.ok+' / '+r.total+' 맞음':'')||(r.pages?r.pages+'쪽 읽음':'')||(r.n?r.n+'문항 다시 풂':'')||(r.line?'한 줄 씀':'')||'함';}
 function hwItem(i,a,t,end){const mid=end||a.mid||a.due;return '<div class="hq"><span><em>'+E(KL(i.kind))+'</em> '+E(i.label)+(i.steps&&i.steps.length?' '+i.steps.join('·')+'단계':'')+' <small>'+(i.min?i.min+'분':'')+'</small></span><span class="hqd">'+((i.days||[]).map(d=>{const o=d.st==='완료',k=d.st==='건너뜀';return '<b class="'+(o?'o':k||d.d<t||(end&&d.d<=end)?'x':'')+'">'+md(d.d)+' '+(o?'✓ '+E(hwEv(d)):k?'못 함'+(d.r&&d.r.why?': '+E(d.r.why):''):d.d<t?'인증 없음':'아직')+'</b>';}).join('')||'<b>날짜 없음</b>')+'</span></div>';}
@@ -1418,6 +1422,7 @@ function hwMvH(r){const M=HW.M,ok=M.d&&M.t&&M.d>r.next.date;return '<div class="
 function hwAskH(){const K=HW.ask;if(!K)return '';const R=K.ids.map(i=>HW.D.students.find(s=>s.sid===i)).filter(Boolean),no=R.filter(r=>!r.pp),go=R.filter(r=>r.pp),v=go[0]||R[0];return '<div class="card hask"><b>'+(go.length===1?E(go[0].n)+' 학생의 학부모에게':'학부모 '+go.length+'명에게')+(HWSEND?' 보냅니다':' 보낼 글')+(go.some(r=>r.sp)&&K.step!=='나올시간'?' · 학생 번호가 있으면 학생에게도 갑니다':'')+'</b>'+(no.length?'<div class="mini warn">번호가 없어 못 보내는 학생: '+no.map(r=>E(r.n)).join(', ')+'</div>':'')+'<pre>'+E(hwMsg(v,K.step))+'</pre>'+(go.length>1?'<div class="mini">'+E(v.n)+' 학생에게 갈 글입니다. 다른 학생은 이름 · 날짜 · 남은 과제만 바뀝니다: '+go.slice(1).map(r=>E(r.n)).join(', ')+'</div>':'')+'<div class="seg2" style="margin-top:8px">'+svB(0,'askx','그만두기')+(HWSEND?svB(1,'send',go.length+'명에게 보내기','',!go.length):svB(1,'askcp','글 복사'))+'</div>'+(HWSEND?'':'<div class="mini" style="margin-top:6px">알림톡 문구 심사가 끝나면 여기서 바로 보냅니다. 지금은 글을 복사해 보내 주십시오.</div>')+'</div>';}
 function hwListH(){const D=HW.D;let h='<div class="card"><div class="hd"><h2>과제 전체판</h2><span style="display:flex;gap:8px">'+svB(0,'cal','일정 달력')+'<button class="b" data-sv="close">✕ 시간표로</button></span></div>';
  if(!D)return h+'<div class="msg">'+(HW.err?'과제 전체판을 불러오지 못했습니다. '+E(HW.err):'과제를 불러오고 있습니다…')+'</div></div>';
+ if(!rsMine()){const C={};D.students.filter(r=>!HW.br||r.br===HW.br).forEach(r=>hwTs(r).forEach(x=>{C[x]=(C[x]||0)+1;}));h+=tcRow(C,HW.tc,'data-sv','htc');}
  const t=D.today,B=hwBase(),N=B.filter(hwNeed),T=HW.tab||'now',dw=hwDow(t);
  h+='<div class="hwt"><input class="in" id="hwq" type="search" placeholder="학생 이름" value="'+E(HW.q)+'" autocomplete="off">'+svB(HW.mine,'mine','내 학생만')+'<div class="chips">'+[['','전체'],['국존','국존'],['시원','시원']].map(b=>'<button class="c'+((HW.br||'')===b[0]?' on':'')+'" data-sv="hbr:'+b[0]+'">'+b[1]+'</button>').join('')+'</div></div>';
  const day=i=>localDate(t,(i-dw+7)%7),inD=i=>B.filter(r=>r.day===day(i)),tb=(k,x,y,n)=>'<button class="'+(T===k?'on':'')+(n?' come':'')+'" data-sv="tab:'+k+'"><b>'+x+'</b><small>'+y+'</small>'+(n?'<i>'+n+'</i>':'')+'</button>';
@@ -1465,7 +1470,7 @@ const HWNV='https://m.place.naver.com/place/1935106119/booking';
 function hwNv(){window.open(HWNV,'_blank','noopener');svSay('네이버 예약을 새 창으로 열었습니다. 과제 관리 시간은 네이버 예약에서 잡고 옮기고 취소합니다.');}
 function hwAct(a,sid){if(a==='hm'){hwNv();if(SV.draw)SV.draw();return;}if(a==='sheet'){HW.pick=false;hwPlan(sid);return;}hwGo(sid,{sugang:()=>hwPress('[data-step="4"]'),scope:()=>{const b=document.querySelector('#cd [data-sc="open"]');if(b)hwPress('[data-sc="open"]');else toast('이 학생은 다음 시험이 등록되지 않아 범위를 넣을 수 없습니다. 「시험범위」에서 시험을 먼저 등록해 주십시오.');},makeup:()=>hwPress('[data-aj="open"]')}[a]);}
 async function hwHook(k,v){if(k==='close'||k==='cal'){HW.n++;pane('tt');if(k==='cal'){DAY=8;MK.m='';drawDays();}drawGrid();return true;}if(SV.busy)return true;const[a,b]=v.split(':');
- if(k==='tab'){Object.assign(HW,{tab:v,lim:30,ask:null,mv:0,open:0,non:false});svSay('');hwDraw();}else if(k==='open'){HW.open=HW.open===+v?0:+v;if(!HW.open)HW.mv=0;hwDraw();}else if(k==='non'){HW.non=!HW.non;hwDraw();}else if(k==='hbr'){HW.br=v;hwDraw();}else if(k==='sco'){HW.sco=!HW.sco;if(HW.sco&&HW.sc==='err')HW.sc=null;hwDraw();if(HW.sco)hwScope();}else if(k==='sk'){HW.sk=HW.sk===v?'':v;hwDraw();}else if(k==='ask'){const[st,ids]=v.split(':');HW.ask={step:st,ids:ids.split(',').map(Number)};svSay('');hwDraw();const c=document.querySelector('#hw .hask');if(c)c.scrollIntoView({block:'center'});}else if(k==='askx'){HW.ask=null;hwDraw();}
+ if(k==='tab'){Object.assign(HW,{tab:v,lim:30,ask:null,mv:0,open:0,non:false});svSay('');hwDraw();}else if(k==='open'){HW.open=HW.open===+v?0:+v;if(!HW.open)HW.mv=0;hwDraw();}else if(k==='non'){HW.non=!HW.non;hwDraw();}else if(k==='hbr'){HW.br=v;HW.tc='';hwDraw();}else if(k==='htc'){HW.tc=v;if(v)HW.mine=false;HW.lim=30;hwDraw();}else if(k==='sco'){HW.sco=!HW.sco;if(HW.sco&&HW.sc==='err')HW.sc=null;hwDraw();if(HW.sco)hwScope();}else if(k==='sk'){HW.sk=HW.sk===v?'':v;hwDraw();}else if(k==='ask'){const[st,ids]=v.split(':');HW.ask={step:st,ids:ids.split(',').map(Number)};svSay('');hwDraw();const c=document.querySelector('#hw .hask');if(c)c.scrollIntoView({block:'center'});}else if(k==='askx'){HW.ask=null;hwDraw();}
  else if(k==='askcp'){const K=HW.ask;await hwCopy(K.ids.map(i=>HW.D.students.find(s=>s.sid===i)).filter(s=>s&&s.pp).map(s=>hwMsg(s,K.step)).join('\n\n──────\n\n'),'보낼 글을 복사했습니다.');}
  else if(k==='send'){const K=HW.ask,R=K.ids.map(i=>HW.D.students.find(s=>s.sid===i)).filter(r=>r&&r.pp),r=await svDo(()=>rpc('gz2_hw_send',{p:{step:K.step,rows:R.map(x=>({sid:x.sid,agree:x.a.id,ref:K.step==='나올시간'?x.w.bk.id:null,body:hwMsg(x,K.step)}))}}));if(r){R.forEach(x=>{(x.log=x.log||[]).push({step:K.step,at:hwNow(),ref:x.w.bk?x.w.bk.id:null});x.w=hwSt(x,HW.D.today);});HW.ask=null;svSay(R.length+'명에게 보냈습니다.'+(K.step==='안내'?' 답이 오면 「학원에 나올 일정」에서 시간을 잡아 주십시오.':''));hwDraw();window.scrollTo(0,0);}}
  else if(k==='mv'){HW.mv=HW.mv===+v?0:+v;HW.M={d:'',t:'',ph:null};svSay('');hwDraw();}
@@ -1581,7 +1586,7 @@ function evSum(S,m,w){let a=ymA(m,1-w);if(a<EV0)a=EV0;const z=evEnd(m),z0=evEnd(
 const evR=r=>{const lo=r.base.length+r.u?Math.round(r.keep.length/(r.base.length+r.u)*100):0,hi=r.base.length?Math.round(r.r*100):0;return !(r.base.length+r.u)?'–':lo===hi?hi+'%':lo+'~'+hi+'%';},evO=r=>r.cl.length?r.ot.length+'~'+(r.ot.length+r.cl.length):r.ot.length,evP=(k,b)=>b?Math.round(k/b*100)+'%':'–',evOut=n=>!!(PY.F&&PY.F.staff&&PY.F.staff.some(x=>bzA(x.n)===n)&&!PY.F.staff.some(x=>bzA(x.n)===n&&sfOn(x)));
 function evH(){const V=PY.V,Q=PY.ev;if(!V||typeof V!=='object')return '<div class="card"><div class="msg">'+(V==='err'?'학생 기록을 불러오지 못했습니다. 화면을 다시 열어 주십시오.':'학생 기록을 불러오고 있습니다…')+'</div></div>';
  const A=V.stu.filter(x=>!PY.br||x.b===PY.br),N=[...new Set(A.flatMap(x=>x.t))].sort((a,b)=>evOut(a)-evOut(b)||a.localeCompare(b,'ko')),ME_=!!PY.me,T=ME_?Q.t:(N.includes(Q.t)?Q.t:''),S=T?A.filter(x=>x.t.includes(T)):A,m=Q.m,WK=Q.wk||null,sum=L=>WK?evWk(L,WK[0],WK[1]):evSum(L,m,Q.w),R=sum(S),nowM=m===ymN(),per=WK?'지난주 '+md(WK[0])+' ~ '+md(WK[1]):R.a===m?ymL(m):ymL(R.a)+' ~ '+ymL(m);
- let h=(ME_?'<div class="mini" style="margin:0 4px 10px">'+E(T)+' 선생님이 맡은 학생만 셉니다. 담당은 그 학생의 지금(퇴원생은 마지막) 선생님입니다.</div>':'<div class="chips" style="margin-bottom:10px"><button class="c'+(T?'':' on')+'" data-sv="et:">'+(PY.br||'학원')+' 전체</button>'+N.map(n=>'<button class="c'+(T===n?' on':'')+'" data-sv="et:'+E(n)+'">'+E(n)+(evOut(n)?' <small>퇴사</small>':'')+'</button>').join('')+'</div>')
+ let h=(ME_&&!canStat()?'<div class="mini" style="margin:0 4px 10px">'+E(T)+' 선생님이 맡은 학생만 셉니다. 담당은 그 학생의 지금(퇴원생은 마지막) 선생님입니다.</div>':'<div class="chips" style="margin-bottom:10px"><button class="c'+(T?'':' on')+'" data-sv="et:">'+(PY.br||'학원')+' 전체</button>'+N.map(n=>'<button class="c'+(T===n?' on':'')+'" data-sv="et:'+E(n)+'">'+E(n)+(evOut(n)?' <small>퇴사</small>':'')+'</button>').join('')+'</div>')
   +'<div class="wk" style="margin-bottom:8px">'+svB(0,'em:-1','◀','',m<=EV0)+'<span>'+m.slice(0,4)+'년 '+ymL(m)+'</span>'+svB(0,'em:1','▶','',nowM)+'</div><div class="chips evw">'+[[0,'지난주'],[1,'한 달'],[3,'석 달'],[6,'여섯 달']].map(x=>'<button class="c'+((WK?x[0]===0:Q.w===x[0])?' on':'')+'" data-sv="ew:'+x[0]+'">'+x[1]+'</button>').join('')+'<span>'+per+'</span></div>';
  const an=sum(A);
  h+=pyBox([['재원생',R.cur.length+'명',WK?md(WK[1])+' 일요일':nowM?'오늘':ymL(m)+' 마지막 날'],['신입생',R.nw.length+'명',R.nb.length?'지금 다니는 학생 '+R.nk.length+'명':''],['퇴원생',evO(R)+'명',R.gr.length?'졸업 · 종강 '+R.gr.length+'명 따로':''],['유지율',evR(R),T&&!ME_?'전체 '+evR(an):(WK?md(WK[0]):R.a===m?ymL(m):ymL(R.a))+' 전부터 다닌 학생 기준']].map(x=>{if(!nowM)x[2]=x[2].replace('지금 다니는','그대로 다닌');return x;})).replace(/<div class=""><small>(재원생|신입생|퇴원생)<\/small>/g,(s,n)=>{const k={'재원생':'cur','신입생':'nw','퇴원생':'ot'}[n];return '<div class="" role="button" tabindex="0" data-sv="ek:'+k+'" style="cursor:pointer'+(Q.pk===k?';border:2px solid var(--navy)':'')+'"><small>'+n+'</small>';});

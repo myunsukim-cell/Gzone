@@ -2072,7 +2072,7 @@ function gsearch(q){
 function pinIt(s){PIN=JSON.parse(s);document.getElementById('gres').style.display='none';document.getElementById('gpin').textContent='꽂힌 자료: '+PIN.title.slice(0,50)+' — 코칭 카드 2교시 자료칸에 자동으로 들어가요';}
 document.getElementById('role').value=localStorage.getItem('g2role')||'teacher';
 /* 로그인 관문(2026-09-05 계획표 9): 관문에서 주입된 __GZ_ME로 역할·본인 고정 */
-if(window.__GZ_ME&&window.__GZ_ME.teacher_id){const me=window.__GZ_ME;const rv=me.role==='원장'?'director':me.role==='데스크'?'director':'teacher';document.getElementById('role').value=rv;localStorage.setItem('g2role',rv);if(rv==='teacher'){localStorage.setItem('g2me',me.nick);TFILT=me.nick;localStorage.setItem('g2tfilt',me.nick);}else{localStorage.removeItem('g2me');}document.getElementById('role').disabled=true;document.getElementById('role').title='로그인 계정 '+me.name+' ('+me.role+') — 역할 고정';}
+if(window.__GZ_ME&&window.__GZ_ME.teacher_id){const me=window.__GZ_ME;const rv=me.role==='원장'?'director':me.role==='데스크'?'director':'teacher';document.getElementById('role').value=rv;localStorage.setItem('g2role',rv);if(rv==='teacher'){localStorage.setItem('g2me',me.nick);TFILT=me.nick;localStorage.setItem('g2tfilt',me.nick);}else{if(localStorage.getItem('g2me')){TFILT='';localStorage.removeItem('g2tfilt');}localStorage.removeItem('g2me');}document.getElementById('role').disabled=true;document.getElementById('role').title='로그인 계정 '+me.name+' ('+me.role+') — 역할 고정';}
 drawTabs();render();
 
 /* 신입 판 → 코치 카드 자동 오픈 (sessionStorage gz_open_coach) */
@@ -6137,7 +6137,7 @@ if(document.readyState==='complete')setTimeout(go1,600);else window.addEventList
    「1~7단계」를 누르면 그 강좌가 학생 화면과 같은 강좌 화면(#v13cv)으로 열린다. */
 (function(){
   if(typeof prepWeek!=='function'||!window.gzPrepLec)return;
-  var Z={ready:false,loading:false,err:'',G:'all',S:'all',st:[],lec:{},cat:{},wk:{},slot:{}};
+  var Z={ready:false,loading:false,err:'',T:'all',G:'all',S:'all',st:[],lec:{},cat:{},wk:{},slot:{}};
   var esc=function(x){return pEsc(x==null?'':String(x));};
   var GL={'중1':'예비 중2','중2':'예비 중3','중3':'예비 고1','예비고1':'예비 고1','고1':'예비 고2','고2':'예비 고3','초6':'예비 중1','예비중1':'예비 중1'};
   var GO=['예비 중1','예비 중2','예비 중3','예비 고1','예비 고2','예비 고3'],DN=['','월','화','수','목','금','토','일'];
@@ -6150,7 +6150,7 @@ if(document.readyState==='complete')setTimeout(go1,600);else window.addEventList
   function glOf(s){return GL[s.grade]||s.grade||'학년 없음';}
   async function chunk(path,ids,n){var out=[];for(var i=0;i<ids.length;i+=n){var r=await rest(path+'&id=in.('+ids.slice(i,i+n).join(',')+')');out=out.concat(r||[]);}return out;}
   async function load(){if(Z.ready||Z.loading)return;Z.loading=true;
-    try{var st=await rest('students?select=id,name,grade,school,course_codes&is_active=eq.true&merged_into=is.null&limit=2000');
+    try{var st=await rest('students?select=id,name,grade,school,course_codes,teacher_name&is_active=eq.true&merged_into=is.null&limit=2000');
       var tt=null;try{tt=(typeof TT!=='undefined'&&TT)?TT:await rpc('gz_tt_data');}catch(e){}
       var G5=window.__GZ_ME||(function(){try{return parent.__GZ_ME||top.__GZ_ME;}catch(e){}})()||{},me5=/원장|관리/.test(G5.role||'')?[]:[G5.name,G5.nick,window.TT_TEACHER].filter(Boolean),me=me5.length?1:'',isMe=function(t){return me5.indexOf(t)>=0;},mine=null,today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
       if(tt){if(me)mine={};[].concat(tt.slots||[],tt.solo||[]).forEach(function(x){if(!x.sid||!x.d||(x.eto&&x.eto<today))return;if(me&&!isMe(x.t))return;if(mine)mine[x.sid]=1;var k=DN[x.d]+' '+String(x.st||'').slice(0,5);(Z.slot[x.sid]=Z.slot[x.sid]||{})[k]=x.d*10000+(+String(x.st||'0').slice(0,2))*100+(+String(x.st||'0:0').slice(3,5));});
@@ -6169,14 +6169,17 @@ if(document.readyState==='complete')setTimeout(go1,600);else window.addEventList
   function row(l,S,chip){return '<div class="z5r"><span class="z5k">'+esc(chip)+'</span><div class="z5b"><div class="z5n">'+esc(l.title)+'</div><div class="z5g">'+groups(S)+'</div></div><span class="z5c">'+S.length+'명</span><button type="button" class="z5go" data-z5lec="'+l.id+'">1~7단계</button></div>';}
   function paint(){var box=document.getElementById('queue');if(!box)return;
     if(!Z.ready){box.innerHTML='<div id="pz5"><div class="z5card"><p class="z5e">'+(Z.err?'불러오지 못했습니다. '+esc(Z.err):'수업준비 목록 불러오는 중…')+'</p></div></div>';return;}
-    var byG={};Z.st.forEach(function(s){var g=glOf(s);(byG[g]=byG[g]||[]).push(s);});
+    var tz=function(s){return String(s.teacher_name||'').split('/').map(function(x){x=x.trim();return typeof tnorm==='function'?tnorm(x):x;}).filter(Boolean);},byT={};Z.st.forEach(function(s){tz(s).forEach(function(x){byT[x]=(byT[x]||0)+1;});});
+    var boss5=((window.__GZ_ME||{}).role||'')!=='교사'&&Object.keys(byT).length>1;if(!boss5||!byT[Z.T])Z.T='all';
+    var ST=Z.T==='all'?Z.st:Z.st.filter(function(s){return tz(s).indexOf(Z.T)>=0;});
+    var byG={};ST.forEach(function(s){var g=glOf(s);(byG[g]=byG[g]||[]).push(s);});
     var gs=Object.keys(byG).sort(function(a,b){var i=GO.indexOf(a),j=GO.indexOf(b);return (i<0?99:i)-(j<0?99:j)||a.localeCompare(b);});
     if(Z.G!=='all'&&!byG[Z.G])Z.G='all';
-    var SG=Z.G==='all'?Z.st:byG[Z.G],byS={};SG.forEach(function(s){var k=s.school||'학교 없음';(byS[k]=byS[k]||[]).push(s);});
+    var SG=Z.G==='all'?ST:byG[Z.G],byS={};SG.forEach(function(s){var k=s.school||'학교 없음';(byS[k]=byS[k]||[]).push(s);});
     if(Z.S!=='all'&&!byS[Z.S])Z.S='all';
     var SS=Z.S==='all'?SG:byS[Z.S];
     var ch=function(a,v,t,n,on){return '<button type="button" class="z5ch" data-z5'+a+'="'+esc(v)+'" aria-pressed="'+on+'">'+esc(t)+'<i>'+n+'명</i></button>';};
-    var h='<div id="pz5"><section class="z5card"><div class="z5f"><span class="z5lb">학년</span>'+ch('g','all','전체',Z.st.length,Z.G==='all')+gs.map(function(g){return ch('g',g,g,byG[g].length,Z.G===g);}).join('')+'</div>'
+    var h='<div id="pz5"><section class="z5card">'+(boss5?'<div class="z5f"><span class="z5lb">선생님</span>'+ch('t','all','전체',Z.st.length,Z.T==='all')+Object.keys(byT).sort(function(a,b){return byT[b]-byT[a]||a.localeCompare(b);}).map(function(x){return ch('t',x,x,byT[x],Z.T===x);}).join('')+'</div>':'')+'<div class="z5f"><span class="z5lb">학년</span>'+ch('g','all','전체',ST.length,Z.G==='all')+gs.map(function(g){return ch('g',g,g,byG[g].length,Z.G===g);}).join('')+'</div>'
       +'<div class="z5f"><span class="z5lb">학교</span>'+ch('s','all','전체',SG.length,Z.S==='all')+Object.keys(byS).sort(function(a,b){return byS[b].length-byS[a].length||a.localeCompare(b);}).map(function(k){return ch('s',k,k,byS[k].length,Z.S===k);}).join('')+'</div></section>';
     var d=mdNow(),se=SEA.filter(function(x){return inR(d,x[1],x[2]);})[0];
     if(se){h+='<section class="z5card"><h2 class="z5t">지금 마디 · '+se[0]+'시즌 ('+sl(se[1])+'~'+sl(se[2])+')</h2>'+(se[0]===1?'<div class="z5md">'+MD1.map(function(m){return '<div class="z5m'+(inR(d,m[0],m[1])?' on':'')+'">'+sl(m[0])+'~'+sl(m[1])+'<small>'+m[2]+'</small></div>';}).join('')+'</div>':'')+'</section>';}
@@ -6191,7 +6194,8 @@ if(document.readyState==='complete')setTimeout(go1,600);else window.addEventList
     h+='<section class="z5card"><h2 class="z5t">개인별 교재</h2><p class="z5s">학생이 따로 신청한 강좌</p>'+(K.p.length?K.p.sort(cn).map(function(l){var c=Z.cat[l.category_id];return row(l,by[l.id],c?c.l1_name:'강좌');}).join(''):'<p class="z5e">이 학생들이 따로 신청한 강좌가 없습니다.</p>')+'</section></div>';
     box.innerHTML=h;}
   prepWeek=function(){paint();load();};
-  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#pz5 [data-z5g],#pz5 [data-z5s],#pz5 [data-z5lec]');if(!b)return;
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#pz5 [data-z5t],#pz5 [data-z5g],#pz5 [data-z5s],#pz5 [data-z5lec]');if(!b)return;
+    if(b.dataset.z5t!=null){Z.T=b.dataset.z5t;Z.G='all';Z.S='all';paint();return;}
     if(b.dataset.z5g!=null){Z.G=b.dataset.z5g;Z.S='all';paint();return;}
     if(b.dataset.z5s!=null){Z.S=b.dataset.z5s;paint();return;}
     var l=Z.lec[b.dataset.z5lec];if(!l)return;var c=Z.cat[l.category_id],w=Z.wk[l.id];
@@ -6238,7 +6242,8 @@ html body #slide #gzflow.gzNot1 #gzStuTop{display:none!important}
 <script id="cc459js">/* [459번 시안 4 · 운영 DB 함수 gz2_coach_design_list · _ai · _set · _check 에 맞춤] [시안 3 · 국존 12-30 01:31 「여기서 ai 개입이 중요하고, 학생 분류 - 콩나물 등등 유형별 코칭 가이드를 ai에 의해서 추천, 접근법, 확인 포인트 등등을 제시」 · 유형 = qpa_group(칡 · 벼 · 채소 · 콩나물 · 기본), students.mbti → qpa_mbti] 시안 2 · 국존 12-30 01:20 「코칭에서 가장 큰 어려움은, 교사의 코칭이 효과가 없다는 것을 알면서도 관습적으로 그냥 하는 것임. 코칭을 설계하게 하면?」]
    「코칭 카드」 단추가 여는 첫 화면 = 담당 학생마다 지금 막힌 곳 · 지난 코칭과 그 뒤 · 이번 코칭 · 확인할 날. 읽기 gz2_coach_design_list · 쓰기 gz2_coach_design_set (둘 다 새로 필요). 학생 이름을 누르면 있던 학생 카드가 열린다. */
 (function(){
-  var C={d:null,ed:0,f:{},busy:false,msg:''};
+  var C={d:null,ed:0,f:{},busy:false,msg:'',tc:''};
+  var TS=function(r){return String(r.t||'').split('/').map(function(x){x=x.trim();return typeof tnorm==='function'?tnorm(x):x;}).filter(Boolean);},boss=function(){return ((window.__GZ_ME||{}).role||'')!=='교사';};
   var E=function(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
   function md(d){if(!d)return '';var x=new Date(String(d).slice(0,10)+'T00:00:00');return (x.getMonth()+1)+'/'+x.getDate();}
   var CSS='body.cc459 header h1{font-size:0}body.cc459 header h1:before{content:"코칭 카드";font-size:18px;font-weight:600;color:#263f64}body.cc459 header h1 .v,body.cc459 header .role{display:none}'
@@ -6259,7 +6264,10 @@ html body #slide #gzflow.gzNot1 #gzStuTop{display:none!important}
   function cell(lb,html){return '<div><div class="lb">'+lb+'</div><div class="v">'+(html||'<span class="no">아직 없음</span>')+'</div></div>';}
   function draw(box){var D=C.d;if(!D){box.innerHTML='<div class="cnt">불러오는 중…</div>';return;}
     if(!D.ok){box.innerHTML='<div class="cnt">학생 목록을 불러오지 못했어요. 화면을 다시 열어 주세요.</div>';return;}
-    var rows=D.rows||[],h='<div class="cnt">담당 학생 '+rows.length+'명 · 이번 코칭을 정하지 않은 학생 '+rows.filter(function(r){return !r.now;}).length+'명</div>'
+    var all=D.rows||[],cn={},ch='';all.forEach(function(r){TS(r).forEach(function(x){cn[x]=(cn[x]||0)+1;});});
+    if(C.tc&&!cn[C.tc])C.tc='';
+    if(boss()&&Object.keys(cn).length>1)ch='<div class="ops" style="margin:8px 0">'+[''].concat(Object.keys(cn).sort(function(a,b){return cn[b]-cn[a]||a.localeCompare(b);})).map(function(x){return '<button type="button" class="op'+(C.tc===x?' on':'')+'" data-tc="'+E(x)+'">'+(x?E(x)+' '+cn[x]+'명':'선생님 전체')+'</button>';}).join('')+'</div>';
+    var rows=C.tc?all.filter(function(r){return TS(r).indexOf(C.tc)>=0;}):all,h=ch+'<div class="cnt">'+(boss()&&!C.tc?'학생 ':'담당 학생 ')+rows.length+'명 · 이번 코칭을 정하지 않은 학생 '+rows.filter(function(r){return !r.now;}).length+'명</div>'
       +'<div class="th"><div>학생</div><div>지금 막힌 곳</div><div>지난 코칭과 그 뒤</div><div>이번 코칭</div><div>확인할 날</div></div>';
     h+=rows.map(function(r){var p=r.prev,n=r.now,ed=C.ed===r.sid;
       var pv=p?E(p.how)+'<div class="sm">'+md(p.date)+'에 정함'+(p.times>1?' · '+p.times+'번째':'')+'</div>'+(p.after?'<div class="'+(p.changed?'up':'same')+'">'+E(p.after)+'</div>':''):'';
@@ -6289,6 +6297,7 @@ html body #slide #gzflow.gzNot1 #gzStuTop{display:none!important}
     box=document.createElement('div');box.id='cc459';g.parentNode.insertBefore(box,g);
     box.addEventListener('click',async function(e){var b;
       if((b=e.target.closest('[data-card]'))){open(+b.dataset.card);return;}
+      if((b=e.target.closest('[data-tc]'))){C.tc=b.dataset.tc;C.ed=0;draw(box);return;}
       if((b=e.target.closest('[data-ed]'))){var sid=+b.dataset.ed,r=(C.d.rows||[]).filter(function(x){return x.sid===sid;})[0]||{},n=r.now||{};C.ed=sid;C.msg='';C.f={how:n.how||'',note:n.note||'',check:n.check||''};
         if(!(r.ai&&r.ai.length)&&!r.aiBusy){r.aiBusy=true;r.aiErr='';draw(box);var a=null;try{a=await rpc('gz2_coach_design_ai',{p:{sid:sid}});}catch(_){}
           r.aiBusy=false;if(a&&a.ok&&a.recs&&a.recs.length)r.ai=a.recs;else r.aiErr='AI 추천을 받지 못했습니다. 이번 코칭을 직접 적어 저장할 수 있습니다.';}
