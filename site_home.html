@@ -1,0 +1,445 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>국존 MAP 2.0 · 학원 자료</title><style>/* 국존 2.0 디자인 값 (색·글꼴·간격·모서리·그림자)
+   기준: 2026-11-27 배포 화면에서 확인한 값
+   이 파일만 고치면 부품 파일의 모양이 함께 바뀝니다. */
+
+:root {
+  /* ── Brand ── */
+  --jc-color-navy: #263f64;
+  --jc-color-navy-strong: #1c2b3a;
+  --jc-color-navy-deep: #07456b;
+  --jc-color-navy-link: #0d5b8b;
+  --jc-color-orange: #db7000;
+  --jc-color-orange-light: #f08b16;
+  --jc-color-highlight-bg: #ffe08a;
+  --jc-color-highlight-text: #4a2c00;
+
+  /* ── Text ── */
+  --jc-color-text: #1c2b3a;
+  --jc-color-text-strong: #263f64;
+  --jc-color-text-muted: #767676;
+  --jc-color-text-subtle: #a0a9b4;
+  --jc-color-text-placeholder: #b0b8c4;
+  --jc-color-text-inverse: #ffffff;
+
+  /* ── Surfaces ── */
+  --jc-color-bg: #f5f7fb;
+  --jc-color-surface: #ffffff;
+  --jc-color-surface-muted: #fafbfc;
+  --jc-color-surface-sunken: #f0f2f5;
+  --jc-color-surface-accent: #eef2f8;
+  --jc-color-surface-warm: #fff5e8;
+
+  /* ── Skeleton (loading placeholders) ── */
+  --jc-color-skeleton: #e8ecf2;
+  --jc-color-skeleton-shine: #f6f8fc;
+  --jc-skeleton-duration: 1.4s;
+
+  /* ── Borders ── */
+  --jc-color-border: #e5e8ed;
+  --jc-color-border-soft: #f0f2f6;
+  --jc-color-border-strong: #b8bec8;
+
+  /* ── Status ── */
+  --jc-color-success: #10b981;
+  --jc-color-success-bg: #ecfdf5;
+  --jc-color-info: #3b82f6;
+  --jc-color-info-bg: #ebf3ff;
+  --jc-color-warning: #db7000;
+  --jc-color-warning-bg: #fff3e8;
+  --jc-color-danger: #e53e3e;
+  --jc-color-danger-bg: #fdecec;
+  --jc-color-danger-strong: #e03535;
+
+  /* ── Typography ── */
+  --jc-font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, -apple-system, sans-serif;
+  --jc-font-family-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --jc-font-size-2xs: 11px;
+  --jc-font-size-xs: 12px;
+  --jc-font-size-sm: 13px;
+  --jc-font-size-base: 14px;
+  --jc-font-size-md: 15px;
+  --jc-font-size-lg: 16px;
+  --jc-font-size-xl: 18px;
+  --jc-font-size-2xl: 20px;
+  --jc-font-size-3xl: 24px;
+  --jc-font-size-4xl: 32px;
+  --jc-font-weight-regular: 500;
+  --jc-font-weight-medium: 600;
+  --jc-font-weight-bold: 700;
+  --jc-font-weight-black: 800;
+  --jc-line-height: 1.5;
+  --jc-line-height-tight: 1.2;   /* display / page titles */
+  --jc-line-height-snug: 1.35;   /* card + item titles */
+  --jc-line-height-control: 1;   /* single-line controls (button, input) */
+  --jc-line-height-relaxed: 1.7; /* long-form paragraphs */
+  --jc-letter-spacing: -0.025em;
+  --jc-letter-spacing-tight: -0.04em;
+
+  /* ── Spacing ── */
+  --jc-space-1: 4px;
+  --jc-space-2: 8px;
+  --jc-space-3: 12px;
+  --jc-space-4: 16px;
+  --jc-space-5: 20px;
+  --jc-space-6: 24px;
+  --jc-space-8: 32px;
+
+  /* ── Radius ── */
+  --jc-radius-xs: 6px;
+  --jc-radius-sm: 8px;
+  --jc-radius-md: 10px;
+  --jc-radius-lg: 12px;
+  --jc-radius-xl: 16px;
+  --jc-radius-pill: 50px;
+  --jc-radius-round: 50%;
+
+  /* ── Shadow ── */
+  --jc-shadow-card: 10px 10px 30px rgba(0, 0, 0, 0.06);
+  --jc-shadow-soft: 0 2px 16px rgba(20, 30, 50, 0.04);
+  --jc-shadow-popover: 0 4px 24px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.04);
+  --jc-shadow-modal: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 24px 80px rgba(0, 0, 0, 0.18);
+
+  /* ── Motion ── */
+  --jc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --jc-duration-fast: 0.17s;
+  --jc-duration: 0.2s;
+  --jc-duration-slow: 0.3s;
+
+  /* ── Control heights ── */
+  --jc-control-height-sm: 36px;
+  --jc-control-height-md: 44px;
+  --jc-control-height-lg: 46px;
+}
+
+/**
+ * Theme variants.
+ * Set `data-jc-theme="dark" | "contrast"` on <html>, <body> or any wrapper
+ * element to re-map the palette tokens below. Every component reads these
+ * variables, so nothing else needs to change.
+ */
+[data-jc-theme="dark"] {
+  /* ── Brand ── */
+  --jc-color-navy: #7ea6dc;
+  --jc-color-navy-strong: #a9c6ea;
+  --jc-color-navy-deep: #5f9ec4;
+  --jc-color-navy-link: #8ec2e8;
+  --jc-color-orange: #f59a3c;
+  --jc-color-orange-light: #ffb45f;
+  --jc-color-highlight-bg: #6a4a12;
+  --jc-color-highlight-text: #ffe8bf;
+
+  /* ── Text ── */
+  --jc-color-text: #e6ebf3;
+  --jc-color-text-strong: #ffffff;
+  --jc-color-text-muted: #a3adbd;
+  --jc-color-text-subtle: #7d879a;
+  --jc-color-text-placeholder: #6b7688;
+  --jc-color-text-inverse: #101725;
+
+  /* ── Surfaces ── */
+  --jc-color-bg: #0d1320;
+  --jc-color-surface: #151d2e;
+  --jc-color-surface-muted: #182134;
+  --jc-color-surface-sunken: #1d283c;
+  --jc-color-surface-accent: #1e2e47;
+  --jc-color-surface-warm: #33240f;
+
+  /* ── Skeleton (loading placeholders) ── */
+  --jc-color-skeleton: #2a3549;
+  --jc-color-skeleton-shine: #3a4660;
+
+  /* ── Borders ── */
+  --jc-color-border: #2a3549;
+  --jc-color-border-soft: #212b3d;
+  --jc-color-border-strong: #46536b;
+
+  /* ── Status ── */
+  --jc-color-success: #34d399;
+  --jc-color-success-bg: #10291f;
+  --jc-color-info: #60a5fa;
+  --jc-color-info-bg: #142338;
+  --jc-color-warning: #fbaa4a;
+  --jc-color-warning-bg: #33240f;
+  --jc-color-danger: #f87171;
+  --jc-color-danger-bg: #351a1a;
+  --jc-color-danger-strong: #fb8686;
+
+  /* ── Shadow (deeper, cooler on dark surfaces) ── */
+  --jc-shadow-card: 10px 10px 30px rgba(0, 0, 0, 0.45);
+  --jc-shadow-soft: 0 2px 16px rgba(0, 0, 0, 0.35);
+  --jc-shadow-popover: 0 4px 24px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --jc-shadow-modal: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 24px 80px rgba(0, 0, 0, 0.65);
+
+  color-scheme: dark;
+}
+
+[data-jc-theme="contrast"] {
+  /* ── Brand ── */
+  --jc-color-navy: #00204d;
+  --jc-color-navy-strong: #000000;
+  --jc-color-navy-deep: #00204d;
+  --jc-color-navy-link: #003ea6;
+  --jc-color-orange: #8a3b00;
+  --jc-color-orange-light: #a34600;
+  --jc-color-highlight-bg: #ffe600;
+  --jc-color-highlight-text: #000000;
+
+  /* ── Text ── */
+  --jc-color-text: #000000;
+  --jc-color-text-strong: #000000;
+  --jc-color-text-muted: #333333;
+  --jc-color-text-subtle: #4a4a4a;
+  --jc-color-text-placeholder: #595959;
+  --jc-color-text-inverse: #ffffff;
+
+  /* ── Surfaces ── */
+  --jc-color-bg: #ffffff;
+  --jc-color-surface: #ffffff;
+  --jc-color-surface-muted: #ffffff;
+  --jc-color-surface-sunken: #f0f0f0;
+  --jc-color-surface-accent: #e4ecfa;
+  --jc-color-surface-warm: #fdf0e0;
+
+  /* ── Skeleton (loading placeholders) ── */
+  --jc-color-skeleton: #d0d0d0;
+  --jc-color-skeleton-shine: #f0f0f0;
+
+  /* ── Borders ── */
+  --jc-color-border: #000000;
+  --jc-color-border-soft: #333333;
+  --jc-color-border-strong: #000000;
+
+  /* ── Status ── */
+  --jc-color-success: #005c3c;
+  --jc-color-success-bg: #e2f4ec;
+  --jc-color-info: #003ea6;
+  --jc-color-info-bg: #e4ecfa;
+  --jc-color-warning: #8a3b00;
+  --jc-color-warning-bg: #fdf0e0;
+  --jc-color-danger: #a30010;
+  --jc-color-danger-bg: #fbe6e8;
+  --jc-color-danger-strong: #8a000d;
+
+  /* ── Shadow (flat: contrast comes from borders, not elevation) ── */
+  --jc-shadow-card: 0 0 0 1px #000000;
+  --jc-shadow-soft: 0 0 0 1px #000000;
+  --jc-shadow-popover: 0 0 0 2px #000000;
+  --jc-shadow-modal: 0 0 0 2px #000000;
+
+  color-scheme: light;
+}
+
+/* ── 화면용 값: 국존 2.0 업무 화면(학생·교사·원장·관리자)에 실제 보이는 색 ── */
+:root {
+  --kz-page-bg: #f5f7fb;        /* 페이지 바탕 */
+  --kz-field-bg: #f4f6fb;       /* 입력칸·테두리 단추 바탕 */
+  --kz-line: #e4e7ec;           /* 테두리 */
+  --kz-accent-bg: #edf1f8;      /* 선택·마우스 올림 바탕 */
+  --kz-muted-bg: #f0f2f5;       /* 탭 바탕·보조 단추 바탕 */
+  --kz-muted-text: #595959;     /* 보조 글자 */
+  --kz-radius: 12px;            /* 카드·메뉴 */
+  --kz-radius-control: 10px;    /* 단추·입력칸 */
+  --kz-control-height: 40px;    /* 좁은 화면(639px 이하)에서는 44px */
+  --kz-control-height-sm: 36px;
+  --kz-shadow-flat: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --kz-sidebar-width: 256px;
+  --kz-header-height: 64px;
+}
+/* 어둡게·고대비를 골랐을 때의 화면용 값 */
+[data-jc-theme="dark"], [data-jc-theme="contrast"] {
+  --kz-page-bg: var(--jc-color-bg);
+  --kz-field-bg: var(--jc-color-surface-muted);
+  --kz-line: var(--jc-color-border);
+  --kz-accent-bg: var(--jc-color-surface-accent);
+  --kz-muted-bg: var(--jc-color-surface-sunken);
+  --kz-muted-text: var(--jc-color-text-muted);
+}
+/* 국존 2.0 부품 모양
+   kz-tokens.css 다음에 불러옵니다.
+   모든 모양은 class="kz-ui" 안쪽에만 적용되어 기존 화면 모양과 섞이지 않습니다. */
+
+.kz-ui { font-family: var(--jc-font-family); font-size: 16px; line-height: var(--jc-line-height); letter-spacing: var(--jc-letter-spacing); color: var(--jc-color-navy); background: var(--kz-page-bg); -webkit-font-smoothing: antialiased; }
+.kz-ui *, .kz-ui *::before, .kz-ui *::after { box-sizing: border-box; }
+.kz-ui :where(h1,h2,h3,h4,p,ul,ol) { margin: 0; padding: 0; }
+.kz-ui :where(h1,h2,h3,h4) { letter-spacing: var(--jc-letter-spacing-tight); line-height: var(--jc-line-height-snug); }
+.kz-ui :where(button,input,select,textarea) { font: inherit; letter-spacing: inherit; color: inherit; }
+
+/* 제목 */
+.kz-ui .kz-page-title { font-size: 24px; font-weight: 600; color: var(--jc-color-text); }
+.kz-ui .kz-page-sub { font-size: 14px; color: var(--kz-muted-text); }
+.kz-ui .kz-muted { color: var(--kz-muted-text); }
+
+/* 단추 */
+.kz-ui .kz-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--kz-control-height); padding: 8px 16px; border: 1px solid transparent; border-radius: var(--kz-radius-control); background: var(--jc-color-navy); color: var(--jc-color-text-inverse); font-size: 14px; font-weight: 500; line-height: 20px; white-space: nowrap; cursor: pointer; transition: background-color var(--jc-duration-fast), opacity var(--jc-duration-fast); }
+.kz-ui .kz-btn:hover { opacity: .9; }
+.kz-ui .kz-btn:focus-visible { outline: 2px solid var(--jc-color-navy); outline-offset: 2px; }
+.kz-ui .kz-btn:disabled { opacity: .5; pointer-events: none; }
+.kz-ui .kz-btn-outline { background: var(--kz-field-bg); border-color: var(--kz-line); color: var(--jc-color-navy); }
+.kz-ui .kz-btn-secondary { background: var(--kz-muted-bg); color: var(--jc-color-text); }
+.kz-ui .kz-btn-ghost { background: transparent; color: var(--jc-color-navy); }
+.kz-ui .kz-btn-outline:hover, .kz-ui .kz-btn-ghost:hover { background: var(--kz-accent-bg); opacity: 1; }
+.kz-ui .kz-btn-danger { background: var(--jc-color-danger); }
+[data-jc-theme="dark"] .kz-ui .kz-badge-success { color: var(--jc-color-success); }
+.kz-ui .kz-btn-link { background: transparent; color: var(--jc-color-navy); text-underline-offset: 4px; }
+.kz-ui .kz-btn-link:hover { text-decoration: underline; opacity: 1; }
+.kz-ui .kz-btn-sm { min-height: var(--kz-control-height-sm); padding: 6px 12px; }
+.kz-ui .kz-btn-pill { border-radius: 9999px; }
+.kz-ui .kz-btn-block { width: 100%; }
+
+/* 입력칸·선택 상자 */
+.kz-ui .kz-label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; }
+.kz-ui .kz-input, .kz-ui .kz-select, .kz-ui .kz-textarea { width: 100%; min-width: 0; min-height: var(--kz-control-height); padding: 8px 12px; border: 1px solid var(--kz-line); border-radius: var(--kz-radius-control); background: var(--kz-field-bg); font-size: 14px; font-weight: 400; }
+.kz-ui .kz-textarea { min-height: 96px; resize: vertical; }
+.kz-ui .kz-input::placeholder, .kz-ui .kz-textarea::placeholder { color: var(--kz-muted-text); }
+.kz-ui .kz-input:focus-visible, .kz-ui .kz-select:focus-visible, .kz-ui .kz-textarea:focus-visible { outline: 2px solid var(--jc-color-navy); outline-offset: -2px; }
+
+/* 카드 */
+.kz-ui .kz-card { min-width: 0; border: 1px solid var(--kz-line); border-radius: var(--kz-radius); background: var(--jc-color-surface); box-shadow: var(--kz-shadow-flat); }
+.kz-ui .kz-card-head { padding: 24px 24px 0; }
+.kz-ui .kz-card-title { font-size: 18px; font-weight: 600; color: var(--jc-color-text); }
+.kz-ui .kz-card-body { padding: 24px; }
+.kz-ui .kz-stat { padding: 24px; border: 1px solid rgba(228, 231, 236, .6); border-radius: var(--jc-radius-xl); background: var(--jc-color-surface); box-shadow: var(--jc-shadow-soft); transition: box-shadow var(--jc-duration), transform var(--jc-duration); }
+.kz-ui .kz-stat:hover { box-shadow: var(--jc-shadow-card); transform: translateY(-2px); }
+.kz-ui .kz-stat-value { font-size: 30px; font-weight: 700; color: var(--jc-color-text); }
+
+/* 표시 딱지 */
+.kz-ui .kz-badge { display: inline-flex; align-items: center; padding: 2px 10px; border: 1px solid transparent; border-radius: 9999px; background: var(--jc-color-navy); color: var(--jc-color-text-inverse); font-size: 12px; font-weight: 600; line-height: 16px; }
+.kz-ui .kz-badge-secondary { background: var(--kz-muted-bg); color: var(--jc-color-text); }
+.kz-ui .kz-badge-outline { background: transparent; border-color: var(--kz-line); color: var(--jc-color-text); }
+.kz-ui .kz-badge-success { background: rgba(16, 185, 129, .1); color: #047857; }
+.kz-ui .kz-badge-warning { background: var(--jc-color-warning-bg); color: #8a4600; }
+.kz-ui .kz-badge-danger { background: var(--jc-color-danger-bg); color: #b4232a; }
+
+/* 탭 */
+.kz-ui .kz-tabs { display: inline-flex; flex-wrap: wrap; gap: 2px; max-width: 100%; padding: 4px; border-radius: var(--kz-radius-control); background: var(--kz-muted-bg); }
+.kz-ui .kz-tab { min-height: 32px; padding: 6px 12px; border: 0; border-radius: var(--jc-radius-sm); background: transparent; color: var(--kz-muted-text); font-size: 14px; font-weight: 500; cursor: pointer; }
+.kz-ui .kz-tab[aria-selected="true"] { background: var(--jc-color-surface); color: var(--jc-color-text); box-shadow: var(--kz-shadow-flat); }
+
+/* 표 */
+.kz-ui .kz-table-wrap { overflow-x: auto; }
+.kz-ui .kz-table { width: 100%; border-collapse: collapse; }
+.kz-ui .kz-table th { height: 48px; padding: 12px 16px; text-align: left; font-weight: 700; border-bottom: 1px solid var(--kz-line); }
+.kz-ui .kz-table td { padding: 12px 16px; border-bottom: 1px solid var(--kz-line); }
+.kz-ui .kz-table tbody tr:hover { background: var(--jc-color-surface-muted); }
+
+/* 화면 틀: 왼쪽 메뉴 + 위 띠 + 본문 */
+.kz-ui.kz-shell { display: flex; min-height: 100vh; }
+.kz-ui .kz-sidebar { flex: 0 0 var(--kz-sidebar-width); padding: 24px 12px; border-right: 1px solid var(--kz-line); background: var(--jc-color-surface); }
+.kz-ui .kz-nav-group { padding: 16px 16px 6px; font-size: 12px; font-weight: 600; color: var(--kz-muted-text); }
+.kz-ui .kz-nav-item { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 10px 16px; border-radius: var(--kz-radius); color: var(--kz-muted-text); font-size: 14px; font-weight: 500; text-decoration: none; }
+.kz-ui .kz-nav-item:hover { background: var(--kz-muted-bg); color: var(--jc-color-text); }
+.kz-ui .kz-nav-item[aria-current="page"] { background: var(--kz-accent-bg); font-weight: 600; }
+.kz-ui .kz-content { flex: 1; min-width: 0; }
+.kz-ui .kz-header { display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-height: var(--kz-header-height); padding: 0 24px; border-bottom: 1px solid var(--kz-line); background: var(--kz-field-bg); }
+.kz-ui .kz-main { display: flex; flex-direction: column; gap: 24px; padding: 32px; overflow-wrap: anywhere; }
+@media (max-width: 899px) { .kz-ui .kz-sidebar { display: none; } .kz-ui .kz-main { padding: 16px; } }
+@media (max-width: 639px) { .kz-ui .kz-btn, .kz-ui .kz-input, .kz-ui .kz-select { min-height: 44px; } }
+
+/* ───────── 학생 「오늘」 화면 배치 ───────── */
+.kz-ui .kz-today-board { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.kz-ui .kz-today-board .kz-phase { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem; padding: .75rem 1rem; background: var(--jc-color-surface); border: 1px solid var(--kz-line); border-radius: var(--kz-radius); font-size: .875rem; }
+.kz-ui .kz-today-board .kz-phase-label { border-radius: 9999px; background: var(--jc-color-navy); color: var(--jc-color-text-inverse); padding: .125rem .625rem; font-size: .75rem; font-weight: 600; }
+.kz-ui .kz-today-board .kz-phase strong { font-weight: 600; }
+.kz-ui .kz-today-board .kz-phase-detail { color: var(--kz-muted-text); font-size: .75rem; }
+.kz-ui .kz-today-board .kz-today-section > h2 { font-size: 1rem; font-weight: 600; margin-bottom: .625rem; }
+.kz-ui .kz-today-board .kz-today-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.kz-ui .kz-today-board .kz-today-card { display: flex; flex-direction: column; gap: .375rem; padding: 1rem; border: 1px solid var(--jc-color-navy); border-radius: var(--kz-radius); background: var(--jc-color-surface); }
+.kz-ui .kz-today-board .kz-card-kicker { display: flex; align-items: center; gap: .5rem; color: var(--kz-muted-text); font-size: .75rem; }
+.kz-ui .kz-today-board .kz-number { display: inline-flex; flex: 0 0 auto; width: 1.75rem; height: 1.75rem; align-items: center; justify-content: center; background: var(--jc-color-navy); color: var(--jc-color-text-inverse); border-radius: 9999px; font-size: .875rem; font-weight: 600; line-height: 1; }
+.kz-ui .kz-today-board .kz-today-card h3 { margin: 0; font-size: 1.125rem; font-weight: 600; }
+.kz-ui .kz-today-board .kz-today-card > p { margin: 0; font-size: .875rem; color: var(--kz-muted-text); }
+.kz-ui .kz-today-board .kz-card-footer { display: flex; min-width: 0; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin-top: auto; }
+.kz-ui .kz-today-board .kz-card-footer .kz-start { margin-left: auto; }
+.kz-ui .kz-today-board .kz-status { align-self: flex-start; white-space: normal; text-align: left; }
+.kz-ui .kz-today-board .kz-map-toggle { width: 100%; }
+.kz-ui .kz-today-board .kz-map-section { display: flex; flex-direction: column; gap: .75rem; }
+.kz-ui .kz-today-board .kz-map-title { margin: 0; font-size: 1.25rem; font-weight: 600; }
+.kz-ui .kz-today-board .kz-legend { margin: 0; font-size: .75rem; color: var(--kz-muted-text); }
+.kz-ui .kz-today-board .kz-legend-done { color: var(--jc-color-success); }
+.kz-ui .kz-today-board .kz-legend-doing { color: var(--jc-color-navy); }
+.kz-ui .kz-today-board .kz-map-grid { display: grid; grid-template-columns: minmax(7rem, .7fr) repeat(3, minmax(0, 1fr)); gap: .375rem; align-items: stretch; }
+.kz-ui .kz-today-board .kz-map-head { display: flex; min-width: 0; flex-direction: column; justify-content: center; align-items: center; padding: .5rem; border-radius: var(--kz-radius); text-align: center; background: var(--kz-muted-bg); border: 1px solid var(--kz-line); }
+.kz-ui .kz-today-board .kz-map-head h3 { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .25rem; margin: 0; font-size: .875rem; font-weight: 600; }
+.kz-ui .kz-today-board .kz-map-head p { margin: 0; font-size: .75rem; color: var(--kz-muted-text); }
+.kz-ui .kz-today-board .kz-map-now { background: var(--kz-accent-bg); border-color: var(--jc-color-navy); }
+.kz-ui .kz-today-board .kz-now-pill { padding: 0 .375rem; border-radius: 9999px; background: var(--jc-color-navy); color: var(--jc-color-text-inverse); font-size: .75rem; font-weight: 600; }
+.kz-ui .kz-today-board .kz-map-row-title { display: flex; min-width: 0; flex-direction: column; padding: .5rem .625rem; border-radius: var(--kz-radius); background: var(--kz-muted-bg); border: 1px solid var(--kz-line); }
+.kz-ui .kz-today-board .kz-map-row-title h3 { margin: 0; font-size: .875rem; font-weight: 600; }
+.kz-ui .kz-today-board .kz-map-row-title p { margin: .125rem 0 0; font-size: .75rem; color: var(--kz-muted-text); }
+.kz-ui .kz-today-board .kz-map-cell { position: relative; display: flex; border: 1px solid var(--kz-line); border-radius: var(--kz-radius); background: var(--jc-color-surface); }
+.kz-ui .kz-today-board .kz-map-current { border-color: var(--jc-color-navy); background: var(--kz-accent-bg); }
+.kz-ui .kz-today-board button.kz-cell-open { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: .25rem; width: 100%; height: auto; min-width: 0; padding: .625rem 3rem .625rem .75rem; white-space: normal; text-align: left; background: transparent; font-weight: 400; }
+.kz-ui .kz-today-board .kz-cell-title { display: flex; align-items: flex-start; gap: .375rem; }
+.kz-ui .kz-today-board .kz-cell-title b { flex: 1; min-width: 0; font-size: .875rem; font-weight: 600; word-break: keep-all; overflow-wrap: anywhere; }
+.kz-ui .kz-today-board .kz-cell-number { width: 1.25rem; height: 1.25rem; font-size: .75rem; }
+.kz-ui .kz-today-board .kz-cell-desc { color: var(--kz-muted-text); font-size: .75rem; }
+.kz-ui .kz-today-board .kz-cell-open .kz-status { margin-top: auto; }
+.kz-ui .kz-today-board .kz-cell-help { position: absolute; top: .5rem; right: .5rem; border-radius: 9999px; }
+.kz-ui .kz-today-board .kz-map-cell.kz-map-disabled { background: var(--kz-muted-bg); border-color: var(--kz-line); opacity: .6; }
+.kz-ui .kz-why b { display: block; font-weight: 600; margin-bottom: .25rem; }
+.kz-ui .kz-today-board .kz-support-links { display: flex; flex-wrap: wrap; gap: 0 .25rem; }
+@media (max-width: 899px) {
+  .kz-ui .kz-today-board .kz-map-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kz-ui .kz-today-board .kz-map-corner { display: none; }
+  .kz-ui .kz-today-board .kz-map-row-title { grid-column: 1 / -1; }
+}
+@media (max-width: 599px) {
+  .kz-ui .kz-today-board .kz-today-cards, .kz-ui .kz-today-board .kz-map-grid { grid-template-columns: minmax(0, 1fr); }
+  .kz-ui .kz-today-board .kz-map-head { display: none; }
+  .kz-ui .kz-today-board .kz-map-row-title { grid-column: auto; }
+}
+body{margin:0;background:var(--kz-page-bg)}
+.kz-ui .kz-main{padding:20px 24px 32px;gap:24px;max-width:1366px;display:flex;flex-direction:column}
+.kz-ui .kz-adm-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;font-size:1.125rem}
+.kz-ui .kz-adm-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:20px;align-items:start}
+.kz-ui .kz-table th,.kz-ui .kz-table td{text-align:left;vertical-align:top;white-space:normal;word-break:keep-all}
+.kz-ui .kz-adm-kv th{width:150px;white-space:nowrap}.kz-ui .kz-adm-kv th,.kz-ui .kz-adm-kv td{padding-top:6px;padding-bottom:6px}.kz-ui .kz-table-wrap{background:var(--jc-color-surface)}
+.kz-ui .kz-table td.kz-adm-n,.kz-ui .kz-table td.kz-adm-m,.kz-ui .kz-table .kz-btn{white-space:nowrap}
+.kz-ui .kz-adm-n{font-weight:700;color:var(--jc-color-navy);white-space:nowrap}
+.kz-ui .kz-table tr.kz-adm-now td{background:var(--jc-color-surface-warm)}
+.kz-ui .kz-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+</style></head><body class="kz-ui"><main class="kz-main" id="app"><p class="kz-muted">불러오는 중</p></main><script>const URL_='https://qcnsadcpsonuxnjyrlez.supabase.co/rest/v1/';const KEY='sb_publishable_stx8spRryf_4OWMFsW29Rw_XiDNfyb0';
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=document.getElementById('app');
+async function rpc(f){const j=window.__GZ_JWT;const r=await fetch(URL_.replace(/\/?(rest\/v1\/?)?$/,'')+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+j,'Content-Type':'application/json'},body:'{}'});return r.json();}
+const D=x=>x?(+x.slice(5,7))+'월 '+(+x.slice(8,10))+'일':'',W=n=>Number(n||0).toLocaleString('ko-KR')+'원',left=(t,x)=>Math.round((new Date(x)-new Date(t))/864e5);
+const go=g=>({'초':0,'중':10,'예':19,'고':20}[String(g)[0]]||0)+(+String(g).replace(/\D/g,'')||0)*(String(g)[0]==='예'?0:1);
+const L=a=>a.map(x=>E(x[0])+' '+x[1]+'명').join(' · '),G=a=>L(a.slice().sort((x,y)=>go(x[0])-go(y[0])));
+const warn=s=>' <span class="kz-badge kz-badge-warning">'+s+'</span>',R=(a,b)=>'<tr><th scope="row">'+a+'</th><td>'+b+'</td></tr>';
+const btn=(ac,br,n)=>'<button type="button" class="kz-btn kz-btn-outline kz-btn-sm" data-ac="'+ac+'" data-br="'+E(br)+'" data-n="'+E(n)+'">학생 현황 ›</button>';
+const next=(t,c)=>{const l=[];if(c.next_on&&c.next_on>=t)l.push([c.next_on,c.next_what||'']);if(c.start&&c.start>t)l.push([c.start,'서비스 시작']);if(c.due&&c.due>=t)l.push([c.due,'초기 분석 기한']);return l.sort((a,b)=>a[0]<b[0]?-1:1);};
+const ok=x=>'<span class="kz-badge kz-badge-outline">'+x+'</span>';
+const fast=k=>E(k.course)+' <span class="kz-adm-n">'+(k.fast?k.fast+'주':'본 강의 없음')+'</span>'+(k.fast?' ('+k.dist[0][1]+'명)':'')+' · '+D(k.asof)+'까지 본 강의';
+const weeks=(c,k)=>{const up=k.weeks.filter(w=>w.w<=k.have),m=up.filter(w=>w.miss.length||!w.n),e=up.filter(w=>!w.full),ds=Object.fromEntries(k.dist||[]);
+ return '<section><div class="kz-adm-h"><h2>'+E(c.alias||c.name)+' · '+E(k.course)+'</h2></div><p style="margin:0 0 12px">신청한 '+k.have+'주까지 강의가 빠진 주는 <b>'+(m.length?m.map(w=>w.w+'주').join(' · '):'없음')+'</b>, 과제확인평가가 없는 주는 <b>'+(e.length?e.map(w=>w.w+'주').join(' · '):'없음')+'</b></p><div class="kz-table-wrap"><table class="kz-table"><thead><tr><th>주</th><th>단원</th><th>학생 진도</th><th>강의</th><th style="white-space:nowrap">과제확인평가</th></tr></thead><tbody>'
+ +k.weeks.map(w=>'<tr'+(w.w===k.fast?' class="kz-adm-now"':'')+'><td class="kz-adm-n">'+w.w+'주</td><td>'+E(String(w.t).split('— ').pop())+'</td><td class="kz-adm-m">'+(ds[w.w]?ds[w.w]+'명'+(w.w===k.fast?' · 가장 빠름':''):'')+'</td><td>'+(!w.n?warn('없음'):w.miss.length?warn(w.miss.length+'개 빠짐')+' '+w.miss.map(x=>E(x[0])+(x[1]?' ('+E(x[1])+')':'')).join(' · '):ok('모두 올림'))+'</td><td class="kz-adm-m">'+(w.full?ok('올림'):w.go?warn('고전시만 올림'):warn('없음'))+'</td></tr>').join('')+'</tbody></table></div></section>';};
+
+const V=(window.__SITE&&window.__SITE.v)||'d';
+const TB=(h,b)=>'<div class="kz-table-wrap"><table class="kz-table"><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+b.join('')+'</tbody></table></div>';
+const TD=a=>'<tr>'+a.map(x=>'<td>'+(x==null?'':x)+'</td>').join('')+'</tr>';
+const H2=(t,s)=>'<div class="kz-adm-h"><h2>'+t+'</h2>'+(s||'')+'</div>';
+const GO=(l,view,f)=>'<button type="button" class="kz-btn kz-btn-outline" data-v="'+view+'" data-f="'+(f||'gmap2_shell.html')+'">'+l+'</button>';
+const W1=s=>s.w.length?s.w[s.w.length-1]:null;
+function stu(q,L,T){return TB(['학생','수업 요일'].concat(T?['담당']:[],['학교','진도','주마다 끝까지 본 강의','마지막으로 본 날']),L.map(s=>TD(['<span class="kz-adm-n">'+E(s.name)+'</span>'+(s.name2&&s.name2!==s.name?warn('2.0에는 '+E(s.name2)):''),E(s.days)].concat(T?[E(T[s.staff]||'')]:[],[E(s.school)+' '+E(s.grade),W1(s)?'<span class="kz-adm-n">'+W1(s)[0]+'주</span>':'본 강의 없음',s.w.map(x=>x[0]+'주 '+x[1]+'/'+x[2]).join(' · '),D(s.last)]))));}
+function links(a){return '<section>'+H2('열어 볼 화면')+'<div style="display:flex;gap:10px;flex-wrap:wrap">'+a.join('')+'</div></section>';}
+(async()=>{let q;try{q=await rpc('gz2_site_home');}catch(e){q=null;}
+ if(!q||!q.ok){$.innerHTML='<p class="kz-muted">'+E((q&&q.error)||'자료를 불러오지 못했습니다. 화면을 다시 열어 주십시오.')+'</p>';return;}
+ const c=q.site||{},t=q.today,T={};q.staff.forEach(s=>T[s.seq]=s.name+(s.role.indexOf('원장')===0?' 원장':''));
+ const tch=q.staff.filter(s=>s.n>0),boss=q.staff.filter(s=>s.role==='원장')[0],asof='1.5 사이트에서 '+D(q.asof)+'까지 본 강의로 셌습니다.',no2=q.only2.length?'<p style="margin:10px 0 0">1.5 수강생 목록에 없는 2.0 학생: <b>'+q.only2.map(E).join(' · ')+'</b>'+warn('확인 필요')+'</p>':'';
+ if(V==='t'){
+  $.innerHTML='<p style="margin:0">'+asof+'</p>'+tch.map(s=>'<section>'+H2(E(T[s.seq])+' · 학생 '+s.n+'명')+stu(q,q.students.filter(x=>x.staff===s.seq))+'</section>').join('')+(no2?'<section>'+no2+'</section>':'')
+   +links([GO('전체 시간표','week:0'),GO('학생 명단','roster'),GO('과제 전체판','board'),GO('상담 노트','cns'),GO('수업준비','tab:3'),GO('코칭 카드','tab:4p')]);
+ }else{
+  const sum=q.orders.reduce((a,o)=>a+ +o.amount,0);
+  $.innerHTML='<div class="kz-adm-two"><section class="kz-card"><div class="kz-card-head"><h3 class="kz-card-title">계약</h3></div><div class="kz-card-body"><table class="kz-table kz-adm-kv"><tbody>'
+   +R('원장',boss?E(boss.name)+' · 1.5 계정 '+D(boss.joined)+' 등록':'')+R('계약',c.signed_on?D(c.signed_on)+' 계약':'')+R('시스템 연동비',W(c.setup)+' 입금 확인')+R('서비스 시작',D(c.start))+R('월 이용료',W(c.base)+' (최저 '+c.min+'명)'+(c.bills?' · 청구 '+c.bills+'번':warn('청구 기록 없음')))+R('지정 학교',(c.schools||[]).map(s=>E(s.s)).join(' · '))+R('소재지',E(c.addr||''))
+   +'</tbody></table></div></section><section class="kz-card"><div class="kz-card-head"><h3 class="kz-card-title">선생님과 학생</h3></div><div class="kz-card-body"><table class="kz-table kz-adm-kv"><tbody>'
+   +tch.map(s=>R(E(T[s.seq]),'<span class="kz-adm-n">'+s.n+'명</span> · '+q.students.filter(x=>x.staff===s.seq).map(x=>E(x.name)).join(' · '))).join('')+R('가장 빠른 진도',(c.courses||[]).map(k=>fast(k)).join('<br>'))+R('입학진단 분석지',c.diag?c.diag+'명':'없음')+R('2.0 선생님 계정',c.acct?c.acct+'개':'없음')
+   +'</tbody></table></div></section></div>'
+   +'<section>'+H2('1.5 주문내역 · '+W(sum))+TB(['주문한 날','내용','금액','결제','입금한 날'],q.orders.map(o=>TD([D(o.ordered_on),E(o.items),'<span class="kz-adm-n">'+W(o.amount)+'</span>',E(o.method),D(o.paid_on)])))+'</section>'
+   +'<section>'+H2('학생별 진도')+'<p style="margin:0 0 12px">'+asof+'</p>'+stu(q,q.students,T)+no2+'</section>'
+   +links([GO('학생 명단','roster'),GO('원생통계','stat:all:'+t.slice(0,7)+':1'),GO('리포트 확인','rpt:w'),GO('전송 관리','','parent_tab.html'),GO('공지 · 알림장','ntc'),GO('상담 노트','cns'),GO('전체 시간표','week:0')])
+   +(c.courses||[]).map(k=>weeks(c,k)).join('');
+ }
+ document.querySelectorAll('[data-f]').forEach(b=>{b.onclick=()=>{try{if(b.dataset.v)sessionStorage.setItem('gz_open_view',b.dataset.v);}catch(_){}parent.postMessage({gmap2:'open',f:b.dataset.f},'*');};});
+})();</script></body></html>

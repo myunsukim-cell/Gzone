@@ -39,14 +39,14 @@ const card=(t,c)=>'<section class="kz-card"><div class="kz-card-head"><h3 class=
  +R('월 이용료',W(c.base)+' (최저 '+c.min+'명)'+(c.start<=t?(c.bills?' · 청구 '+c.bills+'번':warn('청구 기록 없음')):''))
  +R('입학진단 분석지',c.diag?c.diag+'명':'없음')+R('2.0 선생님 계정',c.acct?c.acct+'개':'없음')
  +R('지정 학교',c.schools.length?c.schools.map(s=>E(s.s)+(s.n?' 내신 시험 '+s.n+'회':warn('내신 시험 자료 없음'))).join('<br>'):'적혀 있지 않음'+warn('확인 필요'))
- +R('소재지',E(c.addr||''))+'</tbody></table>'+(c.ac&&c.stu?'<div style="margin-top:12px">'+btn(c.ac,'',c.name)+'</div>':'')+'</div></section>';
+ +R('소재지',E(c.addr||''))+'</tbody></table>'+(c.ac&&c.stu?'<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="kz-btn kz-btn-primary kz-btn-sm" data-ac="'+c.ac+'" data-to="d" data-n="'+E(c.name)+'">원장 자료 ›</button><button type="button" class="kz-btn kz-btn-outline kz-btn-sm" data-ac="'+c.ac+'" data-to="t" data-n="'+E(c.name)+'">선생님 자료 ›</button>'+btn(c.ac,'',c.name)+'</div>':'')+'</div></section>';
 (async()=>{let q;try{q=await rpc('gz2_hq_sites');}catch(e){q=null;}
  if(!q||!q.ok){$.innerHTML='<p class="kz-muted">'+E((q&&q.error)||'현황을 불러오지 못했습니다. 화면을 다시 열어 주십시오.')+'</p>';return;}
  const t=q.today,ms=q.sites[0]?q.sites[0].months:[];
  $.innerHTML='<section><div class="kz-adm-h"><h2>각 지점</h2><button type="button" class="kz-btn kz-btn-outline kz-btn-sm" id="st">원생통계</button></div><div class="kz-table-wrap"><table class="kz-table"><thead><tr><th>지점</th><th>재원</th><th>학년</th><th>담당 선생님</th>'+ms.map(m=>'<th>'+(+m.ym.slice(5))+'월</th>').join('')+'<th></th></tr></thead><tbody>'
  +q.sites.map(x=>'<tr><td class="kz-adm-n">송도 '+E(x.b)+'</td><td class="kz-adm-n">'+x.cur+'명</td><td>'+G(x.grades)+'</td><td>'+L(x.teachers)+'</td>'+x.months.map(m=>'<td class="kz-adm-m">신입 '+m.in+'명<br>퇴원 '+m.out+'명'+(m.grad?'<br>졸업 '+m.grad+'명':'')+(m.etc?'<br>떠난 날 모름 '+m.etc+'명':'')+'</td>').join('')+'<td>'+btn(1,x.b,'송도 '+x.b)+'</td></tr>').join('')+'</tbody></table></div></section>'
  +'<section><div class="kz-adm-h"><h2>b2b 진행 학원</h2></div><div class="kz-adm-two">'+q.b2b.map(c=>card(t,c)).join('')+'</div></section>'+q.b2b.map(c=>c.courses.map(k=>weeks(c,k)).join('')).join('');
- document.querySelectorAll('[data-ac]').forEach(b=>{b.onclick=()=>parent.postMessage({gmap2:'site',ac:+b.dataset.ac,br:b.dataset.br,name:b.dataset.n},'*');});
+ document.querySelectorAll('[data-ac]').forEach(b=>{b.onclick=()=>parent.postMessage({gmap2:'site',ac:+b.dataset.ac,br:b.dataset.br||'',name:b.dataset.n,to:b.dataset.to||''},'*');});
  document.getElementById('st').onclick=()=>{try{sessionStorage.setItem('gz_open_view','stat:all:'+q.ym+':1');}catch(_){}parent.postMessage({gmap2:'open',f:'gmap2_shell.html'},'*');};
 })();'''
 open(os.path.join(R,'admin_home.html'),'w',encoding='utf-8').write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>국존 MAP 2.0 · 관리자</title><style>'+TOK+PARTS+CSS+'</style></head><body class="kz-ui"><main class="kz-main" id="app"><p class="kz-muted">불러오는 중</p></main><script>'+JS+'</script></body></html>')
