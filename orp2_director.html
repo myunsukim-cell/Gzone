@@ -1096,7 +1096,7 @@ async function hqDraw(){const el=document.getElementById('hqBox');if(!el)return;
 function hqOpen(k){const t=HQ.today,R=(a,b)=>'<tr><th style="width:170px">'+a+'</th><td>'+b+'</td></tr>',L=a=>a.map(x=>E(x[0])+' '+x[1]+'명').join(' · ');let ti,cr,h;
   if(k[0]==='s'){const x=HQ.sites[+k.slice(1)];ti='송도 '+x.b;cr='각 지점';
     h='<table>'+R('재원','<b>'+x.cur+'명</b>')+R('학년',L(hqG(x.grades)))+R('담당 선생님',L(x.teachers))+'</table><h4>달마다 신입 · 퇴원</h4><table><tr><th>달</th><th>신입</th><th>퇴원</th><th>졸업</th></tr>'+x.months.map(m=>'<tr><td>'+(+m.ym.slice(5))+'월</td><td>'+m.in+'명</td><td>'+m.out+'명</td><td>'+m.grad+'명'+(m.etc?' · 떠난 날 모름 '+m.etc+'명':'')+'</td></tr>').join('')+'</table>'
-     +'<div style="margin-top:12px"><button type="button" class="m15-b" data-go="gate:bo2_director.html">인사 · 현황 · 예결산 ›</button></div>';}
+     +'<div style="margin-top:12px"><button type="button" class="m15-b" data-go="sh:stat:all:'+HQ.ym+':1">원생통계 ›</button></div>';}
   else{const c=HQ.b2b[+k.slice(1)],n=hqNext(t,c);ti=c.name+(c.alias?' ('+c.alias+')':'');cr='b2b 진행 학원';
     h='<table>'+R('계약',(c.signed_on?hqD(c.signed_on)+' 계약':'서명한 계약서 받음 · 날짜는 적혀 있지 않음'))+R('시스템 연동비',c.setup?hqW(c.setup)+' 입금 확인'+(c.setup_on?' ('+hqD(c.setup_on)+')':''):'입금 전')+R('서비스 시작',hqD(c.start)+(c.start>t?' ('+hqLeft(t,c.start)+'일 남음)':'')+(c.start_note?' <span class="tag hot">날짜 확인 필요</span>':''))+R('월 이용료',hqW(c.base)+' (최저 '+c.min+'명)'+(c.start<=t?' · '+(c.bills?'청구 '+c.bills+'번':'<span class="tag hot">청구 기록 없음</span>'):''))
      +R('학생',c.stu?c.stu+'명 · '+L(hqG(c.grades))+(c.stu<c.min?' · 최저 인원까지 '+(c.min-c.stu)+'명':''):'등록 전')+R('입학진단 분석지',c.diag+'명')+R('2.0 선생님 계정',c.acct?c.acct+'개':'없음')
