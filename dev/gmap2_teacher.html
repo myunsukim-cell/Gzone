@@ -722,7 +722,7 @@ function drawCard(){if($('cStep')&&LS.step){lsCollect();if(LS.step===2)w2Keep();
   +'<div class="mini">'+(ex?(ex.dd>=0?ex.dd+'일 남음':(-ex.dd)+'일 지남')+' '+E(ex.name)+' ('+E(String(ex.date).slice(5))+') · <b>'+E(ex.phase)+'</b>':'등록된 다음 시험 없음 · 평시')+'</div>'
   +'<div class="mini">최근 4주 — 수업 '+(h.n||0)+'회 · 과제 해옴 '+(h.hw_ok||0)+' / 부분 '+(h.hw_part||0)+' / 안 해옴 '+(h.hw_no||0)+' · 출석 '+(a.present||0)+' 결석 '+(a.absent||0)+'</div>'+attRowH();}
  t+='</div>'+(x?sheetH(x.sheet):'')+'<div id="cLine">'+o7LineH()+'</div><div id="cHand">'+handH()+'</div><div id="cCn">'+cnCardH()+'</div><div class="focus" id="cFocus">'+focusH()+'</div>'+(x?progH()+'<div id="cAsg">'+asgH()+'</div><div id="cMore">'+moreH()+'</div>'+'<div id="cO7">'+o7H()+'</div><div id="cS4"></div>'+preH(x.pre):'')
-  +'<div class="steps">'+['① 과제 확인','② 복습 테스트','③ 심화 테스트와 질문','④ 오늘 정리와 다음 과제'].map((n,i)=>'<button data-step="'+(i+1)+'">'+n+'</button>').join('')+'</div><div id="cStep"></div>';
+  +'<div class="steps">'+['① 과제 확인','② 복습 평가','③ 심화 테스트와 질문','④ 오늘 정리와 다음 과제'].map((n,i)=>'<button data-step="'+(i+1)+'">'+n+'</button>').join('')+'</div><div id="cStep"></div>';
  c.innerHTML=t;drawStep();o7After();}
 async function openCard(sid,name){adjReset(sid);C.sid=sid;C.name=name;C.tb='';C.stage=null;C.week=null;C.ctx=null;C.pf=null;C.f=null;C.prog=null;C.weak=null;C.progErr='';C.pick=false;C.msg='';C.err='';C.ferr='';$('tt').hidden=true;$('cd').hidden=false;drawCard();window.scrollTo(0,0);
  loadFocus();loadSheet(sid);loadMore(sid);loadHand(sid);loadCn(sid);loadFirst(sid);o7Load(sid);
@@ -735,11 +735,12 @@ const LS={D:{},BASE:{},ok:false,err:'',step:0,msg:'',good:true,busy:false};
 const W2={RT:null,WORK:null,mine:[],list:{},FROG:{},FQ:null,res:null,msg:'',good:true,busy:false,open:false,hits:'',whits:''};
 const P3={mode:'unit',uq:'',uhits:'',units:[],unit:null,uitems:[],upick:new Set(),uf:{lv:'',kla:'',cond:''},hf:{src:'',gr:'',lv:''},req:null,sid:null,q:'',sug:null,works:'',work:null,items:[],grid:[],picked:new Set(),deep:null,msg:'',good:true,busy:false};
 const KLA={I:'추론',M:'일치',V:'어휘',L:'논리',B:'보기',E:'표현',C:'비판',A:'적용',MB:'일치 보기',IB:'추론 보기'};
+const KL=k=>k==='복습테스트'?'복습 평가':k;/* 12-31 국존 01:59 「복습 평가로 통일」 — 저장 값은 그대로, 보이는 글자만 */
 const ACT=['','복습테스트','메타인지','강의','문풀','첨삭','테스트','정리'];
 const CMP=['그대로 했다','일부만 했다','하지 않았다','자기 방식으로 바꿔서 했다'];
 const EXK=['복습','심화','보완','과제'];
 const ACL=[['ACL-OP','정반대로 바꿔 말하기'],['ACL-CAT','비슷한 개념을 혼동시키기'],['ACL-SUB','비슷한 말로 살짝 바꾸기'],['ACL-OV','부분을 전체로 부풀리기'],['ACL-RP','주어나 원인을 뒤바꾸기'],['ACL-MIX','여러 함정 겹치기'],['ACL-DIR','순서를 뒤집기'],['ACL-NA','지문에 없는 말 끼워넣기'],['ACL-VOC','같은 글자 다른 뜻'],['ACL-IR','관계없는 것을 연결하기'],['ACL-COND','조건을 빼먹기']];
-const STEPS=['① 과제 확인','② 복습 테스트','③ 심화 테스트와 질문','④ 오늘 정리와 다음 과제'];
+const STEPS=['① 과제 확인','② 복습 평가','③ 심화 테스트와 질문','④ 오늘 정리와 다음 과제'];
 function lsNorm(v){if(v===''||v===false||v==null)return null;if(Array.isArray(v)){const a=v.map(lsNorm);return a.every(x=>x==null||(typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).every(k=>x[k]==null)))?null:a;}if(typeof v==='object'){const o={};Object.keys(v).forEach(k=>{o[k]=lsNorm(v[k]);});return o;}return v;}
 function lsDiff(a,b){const out={};let has=false;Object.keys(b||{}).forEach(k=>{const x=a?a[k]:undefined,y=b[k];
   if(y&&typeof y==='object'&&!Array.isArray(y)&&(x==null||(typeof x==='object'&&!Array.isArray(x)))){const d=lsDiff(x||{},y);if(d){out[k]=d;has=true;}}
@@ -877,7 +878,7 @@ async function p3Save(date,clear){const d=clear?date:(($('p3date')||{}).value||l
  P3.busy=false;await p3Deep();}
 /* ① 과제 확인 — 옛 화면의 칸(오늘 시간표 계획·실제, 오늘 목표, 분량, 오늘 짚어 준 것, 지시 한 줄, 지시대로 했나요?)을 흐름 순서로 */
 function ttH(){const st=todaySlot(C.sid),h0=st?+st.slice(0,2):14,pl=lsG(['plan'],[]),ac=lsG(['actual'],[]);let h='<div class="tt10">';
- for(let i=0;i<18;i++){const hh=h0+Math.floor(i/6),mm=(i%6)*10;h+='<div class="t10'+(i%6===0?' hr':'')+'"><i>'+hh+':'+(mm<10?'0':'')+mm+'</i><span>'+E(pl[i]||'·')+'</span><select class="in" data-ls="actual" data-i="'+i+'" aria-label="'+hh+'시 '+mm+'분 실제">'+ACT.map(x=>'<option'+(x===(ac[i]||'')?' selected':'')+'>'+x+'</option>').join('')+'</select></div>';}
+ for(let i=0;i<18;i++){const hh=h0+Math.floor(i/6),mm=(i%6)*10;h+='<div class="t10'+(i%6===0?' hr':'')+'"><i>'+hh+':'+(mm<10?'0':'')+mm+'</i><span>'+E(KL(pl[i])||'·')+'</span><select class="in" data-ls="actual" data-i="'+i+'" aria-label="'+hh+'시 '+mm+'분 실제">'+ACT.map(x=>'<option value="'+x+'"'+(x===(ac[i]||'')?' selected':'')+'>'+KL(x)+'</option>').join('')+'</select></div>';}
  return h+'</div><div class="mini">'+h0+':00부터 3시간, 10분에 한 칸입니다. 칸마다 위 글자는 학생이 적은 계획, 아래 칸은 선생님이 고르는 실제입니다. 숙제를 못 해 온 날은 수업 내내 ①을 해도 실제 칸에 그대로 적습니다.</div>';}
 function flow1H(){const h=(C.ctx&&C.ctx.hist)||{},cv=lsG(['p1','comply']);
  const b1=fsH(1,'지난 과제 확인',cv?cv:'',cv?'ok':'wait','<div class="mini">최근 4주 — 과제 해옴 '+(h.hw_ok||0)+' / 부분 '+(h.hw_part||0)+' / 안 해옴 '+(h.hw_no||0)+'</div><label class="fl">지시대로 했나요?</label><div class="chips">'+CMP.map(x=>'<button class="b'+(x===cv?' pri':'')+'" data-seg="p1.comply" data-v="'+x+'">'+x+'</button>').join('')+'</div><div class="mini">과제 상태(꼭 쓸 칸)는 ④의 「카드 저장」 자리에서 고릅니다.</div>'+(cv==='하지 않았다'||cv==='일부만 했다'?handAsk():''));
@@ -922,12 +923,12 @@ function agAdd(o){p4Keep();const it=Object.assign({steps:[],open:[],days:[],minu
  if(it.kind==='강좌'&&!it.steps.length){const n=agNext(it.ref_id,it.open);it.steps=n?[n]:[];}it.days=agDefDays(it);P4.items.push(it);P4.amsg='';p4Draft();drawStep();}
 function agName(it){return E(it.label)+(it.kind==='강좌'&&it.steps&&it.steps.length?' '+it.steps.join('·')+'단계':'');}
 function agCurH(a){const by={};(a.schedule||[]).forEach(r=>{(by[r.item_id]=by[r.item_id]||[]).push(r);});
- const list='<div class="aglist">'+a.items.map(it=>{const s=by[it.id]||[],dn=s.filter(r=>r.status==='완료').length;return '<div><span class="tag">'+E(it.kind)+'</span> <b>'+agName(it)+'</b> <small>'+it.minutes+'분 · '+E((it.final_days||it.days||[]).map(d=>DW[d]).join('·'))+(it.track?' · '+E(it.track):'')+(it.own_due?' · 기한 '+mdw(it.own_due):'')+(s.length?' · '+s.length+'번 중 '+dn+'번 끝냄':'')+'</small></div>';}).join('')+'</div>';
+ const list='<div class="aglist">'+a.items.map(it=>{const s=by[it.id]||[],dn=s.filter(r=>r.status==='완료').length;return '<div><span class="tag">'+E(KL(it.kind))+'</span> <b>'+agName(it)+'</b> <small>'+it.minutes+'분 · '+E((it.final_days||it.days||[]).map(d=>DW[d]).join('·'))+(it.track?' · '+E(it.track):'')+(it.own_due?' · 기한 '+mdw(it.own_due):'')+(s.length?' · '+s.length+'번 중 '+dn+'번 끝냄':'')+'</small></div>';}).join('')+'</div>';
  if(a.status==='제안')return '<div class="mini">보낸 과제입니다. 학생의 답을 기다리고 있습니다. '+mdw(a.reply_by)+'까지 답이 없으면 보낸 대로 정해집니다. 기한 '+mdw(a.due)+'</div>'+list;
  if(a.status==='조정요청')return '<div class="mini warn">학생이 요일을 바꿔 달라고 했습니다. 이유: '+E(a.adj_reason||'')+'</div>'+list+'<div class="seg2"><button class="b pri" data-agx="accept">그대로 받기</button><button class="b" data-agx="edit">다시 제안</button></div>';
  return '<div class="mini">학생과 합의한 과제입니다. 기한 '+mdw(a.due)+(a.mid?' · 과제 중간 확인 날 '+mdw(a.mid):'')+(a.stage?' · 자율 단계 '+E(a.stage):'')+'</div>'+list;}
 function agItemH(it,i){const need=it.kind!=='강좌'&&!it.track,b=(on,at,tx)=>'<button class="b'+(on?' pri':'')+'" data-agi="'+i+':'+at+'">'+tx+'</button>';
- return '<div class="agi'+(need?' need':'')+'"><div class="picked"><b><span class="tag">'+E(it.kind)+'</span> '+agName(it)+'</b></div>'
+ return '<div class="agi'+(need?' need':'')+'"><div class="picked"><b><span class="tag">'+E(KL(it.kind))+'</span> '+agName(it)+'</b></div>'
  +'<div class="mini">'+(it.detail?E(it.detail)+' · ':'')+it.minutes+'분 · '+(agDays(it).map(mdw).join(' · ')||'기한 안에 고른 요일이 없습니다')+(it.nature?' · '+E(it.nature):'')+'</div>'
  +'<div class="agb">'+['내신','수능'].map(v=>b(it.track===v,'k:'+v,v)).join('')+b(!!it.x,'x:0',it.x?'접기':'바꾸기')+b(false,'r:0','빼기')+'</div>'+(need?'<div class="mini warn">내신과 수능 가운데 하나를 골라야 보낼 수 있습니다.</div>':'')
  +(it.x?(it.kind==='강좌'?'<div class="fl">할 단계</div><div class="chips">'+(it.open||[]).map(n=>b(it.steps.includes(n),'s:'+n,n+'단계')).join('')+'</div>':'')
@@ -966,7 +967,7 @@ function agFormH(){const d=P4.ag,Q=P4.quick||{},due=P4.due,cb=(v,t)=>v?'<button 
   if(P4.cat==='강좌'&&all.length>=6)h+='<div class="mini">강좌는 한 번에 6개까지 나옵니다. 찾는 강좌가 없으면 이름을 바꿔 다시 찾아 주십시오.</div>';}
  if(Q.ok===false)h+='<div class="mini warn">지난 과제와 배정된 강좌를 불러오지 못했습니다. '+E(Q.reason||'')+'</div>';
  const cs=(Q.courses||[]).map((x,i)=>[x,i]).filter(([x])=>!(Q.last||[]).some(l=>l.kind==='강좌'&&l.ref_id===x.id));
- if(!P4.rows&&((Q.last||[]).length||cs.length))h+='<div class="fl">검색하지 않고 바로 담을 수 있는 과제</div>'+(Q.last||[]).map((x,i)=>{const n=x.kind==='강좌'?agNext(x.ref_id,x.open):null;return agRow('l:'+i,x.kind,x.ref_id,x.label,x.label+(n?' '+n+'단계':''),'지난번에 낸 과제 · '+x.kind);}).join('')+cs.map(([x,i])=>agRow('c:'+i,'강좌',x.id,x.label,x.label+' '+x.next+'단계','이 학생에게 배정된 강좌')).join('');
+ if(!P4.rows&&((Q.last||[]).length||cs.length))h+='<div class="fl">검색하지 않고 바로 담을 수 있는 과제</div>'+(Q.last||[]).map((x,i)=>{const n=x.kind==='강좌'?agNext(x.ref_id,x.open):null;return agRow('l:'+i,x.kind,x.ref_id,x.label,x.label+(n?' '+n+'단계':''),'지난번에 낸 과제 · '+KL(x.kind));}).join('')+cs.map(([x,i])=>agRow('c:'+i,'강좌',x.id,x.label,x.label+' '+x.next+'단계','이 학생에게 배정된 강좌')).join('');
  h+='<details class="fd2" id="p4free"'+(P4.fopen?' open':'')+'><summary>검색에 없는 과제 — 프린트 · 글쓰기 · 오답 재풀이</summary><input class="in" data-ag="free" maxlength="120" value="'+E(P4.free)+'" placeholder="예: 품사 프린트 3쪽 풀기"><div class="chips">'+['자료','문항','글쓰기'].map(k=>'<button class="b" data-agw="'+k+'">'+k+'로 담기</button>').join('')+'<button class="b" data-agw="오답 재풀이">오답 재풀이 담기</button></div></details>';
  h+=agSub(2,'담은 과제 '+P4.items.length+'개','요일이나 시간을 고치려면 「바꾸기」를 누릅니다')+(P4.items.map(agItemH).join('')||'<div class="agempty">위에서 「담기」를 누르면 여기에 들어옵니다.</div>');
  if(!P4.items.length)return h;
@@ -1043,8 +1044,8 @@ function drawStep(){const box=$('cStep');if(!box)return;document.querySelectorAl
  if(!LS.step){box.innerHTML='';return;}
  if(LS.err){box.innerHTML='<div class="msg">수업 기록을 불러오지 못했습니다. 카드를 다시 열어 주십시오. 자세한 내용: '+E(LS.err)+'</div>';return;}
  if(!LS.ok){box.innerHTML='<div class="msg">수업 기록을 불러오고 있습니다…</div>';return;}
- if(LS.step===2){box.innerHTML='<div class="card">'+testH('r','② 복습 테스트')+flowH()+'<button class="b pri wide" data-next="3"'+(LS.busy?' disabled':'')+'>② 끝 — ③ 심화 테스트로</button>'+(LS.msg?'<div class="mini" style="color:'+(LS.good?'var(--navy)':'var(--orange)')+'">'+E(LS.msg)+'</div>':'')+'</div>';return;}
- if(LS.step===1){box.innerHTML='<div class="card">'+testH('x','① 과제 확인')+flow1H()+'<button class="b pri wide" data-next="2"'+(LS.busy?' disabled':'')+'>① 끝 — ② 복습 테스트로</button>'+(LS.msg?'<div class="mini" style="color:'+(LS.good?'var(--navy)':'var(--orange)')+'">'+E(LS.msg)+'</div>':'')+'</div>';return;}
+ if(LS.step===2){box.innerHTML='<div class="card">'+testH('r','② 복습 평가')+flowH()+'<button class="b pri wide" data-next="3"'+(LS.busy?' disabled':'')+'>② 끝 — ③ 심화 테스트로</button>'+(LS.msg?'<div class="mini" style="color:'+(LS.good?'var(--navy)':'var(--orange)')+'">'+E(LS.msg)+'</div>':'')+'</div>';return;}
+ if(LS.step===1){box.innerHTML='<div class="card">'+testH('x','① 과제 확인')+flow1H()+'<button class="b pri wide" data-next="2"'+(LS.busy?' disabled':'')+'>① 끝 — ② 복습 평가로</button>'+(LS.msg?'<div class="mini" style="color:'+(LS.good?'var(--navy)':'var(--orange)')+'">'+E(LS.msg)+'</div>':'')+'</div>';return;}
  if(LS.step===3){p3Init();box.innerHTML='<div class="card">'+testH('d','③ 심화 테스트와 질문')+flow3H()+'<button class="b pri wide" data-next="4"'+(LS.busy?' disabled':'')+'>③ 끝 — ④ 오늘 정리로</button>'+(LS.msg?'<div class="mini" style="color:'+(LS.good?'var(--navy)':'var(--orange)')+'">'+E(LS.msg)+'</div>':'')+'</div>';return;}
  p4Init();box.innerHTML='<div class="card">'+testH('w','④ 오늘 정리와 다음 과제')+(LS.msg?'<div class="mini">'+E(LS.msg)+'</div>':'')+flow4H()+'</div>';}
 /* 국존 12-22 01:50 「단원명을 말하면 해당 단원 저장된 시험지 리스트 나오고, 푼 학생들의 인원수, 점수 등 제시할 것. 복습테스트이기 때문에 SPARK, CLEAR로 한정할 것」 */
@@ -1321,7 +1322,7 @@ function handDays(){const st=((C.ctx||{}).student)||{},f=st.enrolled||st.enrolle
 function handH(){const r=HD.r;if(!r||HD.sid!==C.sid)return '';const L=HDK.filter(x=>hdT(x[0]));if(!L.length)return '';const ck=r.checks||{},left=L.filter(x=>!ck[x[0]]),f=handDays(),t=localDate();
  const D=f?[[0,'첫 수업','이 칸이 카드 맨 위에 나옵니다'],[7,'7일 리포트','부탁한 것이 어떻게 됐는지 적습니다'],[14,'14일 학부모 상담','처음 메모와 지금 기록을 견줍니다'],[30,'30일 재등록','목표까지 얼마나 왔는지 봅니다']].map(x=>[localDate(f,x[0])].concat(x)):[],nx=D.filter(d=>d[0]>=t)[0];
  /* 7일 · 14일 · 30일이 되면 그 뒤 첫 수업에서 다시 펼쳐진다 */if(!left.length&&!HD.open&&!D.slice(1).some(d=>d[0]<=t&&d[0]>localDate(t,-7)))return '<button class="fold" style="width:100%" data-hd="open">상담에서 넘어온 것 · 모두 확인함'+(nx?' · 다음은 '+mdw(nx[0])+' '+nx[2]:'')+' ▾</button>';
- const B={why:['ck','확인함'],hard:['find','시험지 찾기'],goal:['goal','목표로 넣기'],ask:['msg','문자 쓰기']},H={why:'첫 수업에서 학생에게 직접 물어봅니다',hard:'② 복습 테스트에서 이 낱말로 시험지를 찾습니다',goal:'① 과제 확인의 「오늘 목표」 칸에 넣습니다',ask:'과제를 안 해 온 날 이 부탁이 다시 나옵니다'};
+ const B={why:['ck','확인함'],hard:['find','시험지 찾기'],goal:['goal','목표로 넣기'],ask:['msg','문자 쓰기']},H={why:'첫 수업에서 학생에게 직접 물어봅니다',hard:'② 복습 평가에서 이 낱말로 시험지를 찾습니다',goal:'① 과제 확인의 「오늘 목표」 칸에 넣습니다',ask:'과제를 안 해 온 날 이 부탁이 다시 나옵니다'};
  return '<div class="card hand"><div class="hd"><h3>상담에서 넘어온 것 <small>'+mdw(r.date)+' '+E(r.counselor||'원장')+' 상담</small></h3>'+(Object.keys((r.decks||{})).length?'<button class="b" data-hd="deck">상담 때 본 자료 열기</button>':'')+(left.length?'':'<button class="b" data-hd="open">접기</button>')+'</div>'
  +L.map(([k,n])=>{const c=ck[k];return '<div class="hr'+(c?' ok':'')+'"><b>'+n+'</b><div>'+E(hdT(k))+'<small>'+(c?mdw(c.at)+' '+E(c.by||'')+' 확인':H[k])+'</small></div><span class="hrb">'+(k!=='why'?'<button class="b" data-hd="'+B[k][0]+'">'+B[k][1]+'</button>':'')+'<button class="b'+(c?'':' pri')+'" data-hd="ck:'+k+'">'+(c?'확인 지우기':'확인함')+'</button></span></div>'+(k==='ask'&&HD.msgO?'<div class="clsub"><textarea class="in ta" id="hdMsg">[국존] '+E(C.name)+' 학생 안내드립니다. 상담 때 부탁하신 것('+E(hdT('ask'))+')을 확인하고 있습니다. 오늘은 </textarea><button class="b pri" data-hd="copy">문구 복사</button></div>':'');}).join('')
  +(D.length?'<div class="hdl">'+D.map(d=>'<div class="'+(nx&&nx[0]===d[0]?'on':'')+'"><b>'+mdw(d[0])+'</b><span>'+d[2]+'</span><small>'+d[3]+'</small></div>').join('')+'</div>':'')+'</div>';}
@@ -1331,7 +1332,7 @@ function handAsk(){const a=HD.sid===C.sid?hdT('ask'):'';return a?'<div class="wa
 async function handClick(t){const a=t.dataset.hd,r=HD.r,sid=C.sid;if(!r)return;
  if(a==='open'){HD.open=!HD.open;drawHand();}
  else if(a.startsWith('ck:')){const k=a.slice(3),off=!!(r.checks||{})[k];t.disabled=true;let q;try{q=await rpc('gz2_consult_check',{p:{id:r.id,key:k,off}});}catch(e){q=null;}if(HD.sid!==sid)return;if(!q||!q.ok){toast('저장하지 못했습니다. 다시 눌러 주십시오.');t.disabled=false;return;}r.checks=Object.assign({},r.checks);if(off)delete r.checks[k];else r.checks[k]={at:new Date().toISOString(),by:(window.__GZ_ME||{}).name||''};HD.open=true;drawHand();}
- else if(a==='find'){const w=(((r.items||{}).hard||{}).c||[])[0]||hdT('hard').split(/[\s.,]/)[0];if(LS.step!==2){const b=document.querySelector('[data-step="2"]');b&&b.click();}setTimeout(()=>{const q=$('w2rtq');if(q){q.value=w;W2.q=w;rtLoad(w);q.scrollIntoView({block:'center'});}else toast('② 복습 테스트에서 시험지를 이미 골랐습니다. 「다른 시험지」를 누른 뒤 찾아 주십시오.');},150);}
+ else if(a==='find'){const w=(((r.items||{}).hard||{}).c||[])[0]||hdT('hard').split(/[\s.,]/)[0];if(LS.step!==2){const b=document.querySelector('[data-step="2"]');b&&b.click();}setTimeout(()=>{const q=$('w2rtq');if(q){q.value=w;W2.q=w;rtLoad(w);q.scrollIntoView({block:'center'});}else toast('② 복습 평가에서 시험지를 이미 골랐습니다. 「다른 시험지」를 누른 뒤 찾아 주십시오.');},150);}
  else if(a==='goal'){if(LS.step!==1){const b=document.querySelector('[data-step="1"]');b&&b.click();}lsCollect();lsSet('p1.goal',hdT('goal'));drawStep();toast('「오늘 목표」 칸에 넣었습니다. 「① 끝」을 누르면 저장됩니다.');const s=$('cStep');s&&s.scrollIntoView();}
  else if(a==='msg'){HD.msgO=!HD.msgO;drawHand();}
  else if(a==='copy'){t.textContent=await svCopy($('hdMsg').value)?'복사했습니다':'복사하지 못했습니다. 문구를 직접 골라 복사해 주십시오';}
@@ -1394,7 +1395,7 @@ function hwNeed(r){const w=r.w,t=HW.D.today;return w.k==='s2'||(w.k==='s1'&&w.mi
 function hwBase(){const q=HW.q.trim();return HW.D.students.filter(r=>(!HW.mine||r.mine)&&(!HW.br||r.br===HW.br)&&(!q||(r.n||'').includes(q)));}
 /* 인증 = 답안지 · 원고지 · 강의 끝까지 봄 같은 기록. 자동 체크가 남긴 근거를 그대로 보인다 */
 function hwEv(d){const r=d.r||{};return r.by||(r.total?r.ok+' / '+r.total+' 맞음':'')||(r.pages?r.pages+'쪽 읽음':'')||(r.n?r.n+'문항 다시 풂':'')||(r.line?'한 줄 씀':'')||'함';}
-function hwItem(i,a,t,end){const mid=end||a.mid||a.due;return '<div class="hq"><span><em>'+E(i.kind)+'</em> '+E(i.label)+(i.steps&&i.steps.length?' '+i.steps.join('·')+'단계':'')+' <small>'+(i.min?i.min+'분':'')+'</small></span><span class="hqd">'+((i.days||[]).map(d=>{const o=d.st==='완료',k=d.st==='건너뜀';return '<b class="'+(o?'o':k||d.d<t||(end&&d.d<=end)?'x':'')+'">'+md(d.d)+' '+(o?'✓ '+E(hwEv(d)):k?'못 함'+(d.r&&d.r.why?': '+E(d.r.why):''):d.d<t?'인증 없음':'아직')+'</b>';}).join('')||'<b>날짜 없음</b>')+'</span></div>';}
+function hwItem(i,a,t,end){const mid=end||a.mid||a.due;return '<div class="hq"><span><em>'+E(KL(i.kind))+'</em> '+E(i.label)+(i.steps&&i.steps.length?' '+i.steps.join('·')+'단계':'')+' <small>'+(i.min?i.min+'분':'')+'</small></span><span class="hqd">'+((i.days||[]).map(d=>{const o=d.st==='완료',k=d.st==='건너뜀';return '<b class="'+(o?'o':k||d.d<t||(end&&d.d<=end)?'x':'')+'">'+md(d.d)+' '+(o?'✓ '+E(hwEv(d)):k?'못 함'+(d.r&&d.r.why?': '+E(d.r.why):''):d.d<t?'인증 없음':'아직')+'</b>';}).join('')||'<b>날짜 없음</b>')+'</span></div>';}
 const hwAtS=x=>mdw(x.at.slice(0,10))+' '+hm(x.at.slice(11,16))+' 보냄',hwNx=r=>mdw(r.next.date)+(r.next.start?' '+hm(r.next.start):'');
 /* 오늘 학원에 오는 학생 — 시간표의 반 · 개별 · 과제관리 칸, 오늘로 옮겨 온 수업, 과제관리 예약. 오늘에서 다른 날로 옮긴 수업은 뺀다 */
 function hwToday(){const t=HW.D.today,dw=hwDow(t),X=HW.ex||[],B={},O=[],add=(sid,st,k,bk)=>{const r=B[sid];st=sm(st);if(!r)return;const o=O.find(z=>z.r===r&&z.st===st);if(o){if(bk){o.bk=bk;o.k='과제관리';}return;}O.push({r,st,k,bk});};
@@ -1432,7 +1433,7 @@ function hwScH(){const S=HW.sc,F=HWL.filter(x=>['late','d30','norec','noscope'].
  const c=k=>S.filter(r=>(!HW.mine||r.mine)&&(r.flags||[]).includes(k)),V=HW.sk?c(HW.sk):[];h+='<div class="chips" style="margin-top:8px">'+F.map(x=>'<button class="c'+(HW.sk===x[0]?' on':'')+'" data-sv="sk:'+x[0]+'">'+x[1]+' <span class="n" style="margin:0 0 0 5px">'+c(x[0]).length+'</span></button>').join('')+'</div>';
  return h+(V.length?'<div class="hwg" style="margin-top:8px">'+V.map(r=>svB(0,'plan:'+r.sid,'<b>'+E(r.n)+'</b><small>'+E(shortSch(r.sch))+' '+E(r.gr)+'</small>')).join('')+'</div>':'')+'<div class="mini" style="margin-top:8px">개별 수업을 하는 학생만 셉니다.</div></div>';}
 /* 보낼 글 — 단계마다 하나 */
-function hwMsg(r,step){const w=r.w,a=r.a,all=step==='전날'||step==='수업옮김'||step==='상의',L=(a.items||[]).filter(i=>(i.days||[]).some(d=>d.st!=='완료'&&(all||d.d<=w.mid))).map(i=>'· '+i.kind+' '+i.label+(i.steps&&i.steps.length?' '+i.steps.join('·')+'단계':'')).join('\n'),nx=r.next?((r.next.date===HW.D.today?'오늘':'내일')+'('+mdw(r.next.date)+')'):'',H='[국존] '+r.n+' 학생 ';
+function hwMsg(r,step){const w=r.w,a=r.a,all=step==='전날'||step==='수업옮김'||step==='상의',L=(a.items||[]).filter(i=>(i.days||[]).some(d=>d.st!=='완료'&&(all||d.d<=w.mid))).map(i=>'· '+KL(i.kind)+' '+i.label+(i.steps&&i.steps.length?' '+i.steps.join('·')+'단계':'')).join('\n'),nx=r.next?((r.next.date===HW.D.today?'오늘':'내일')+'('+mdw(r.next.date)+')'):'',H='[국존] '+r.n+' 학생 ';
  if(step==='안내')return H+'과제 안내\n\n중간 점검일('+mdw(w.mid)+')까지 하기로 한 과제가 아직 올라오지 않았습니다.\n'+L+'\n\n학원에 나와서 할 수 있게 시간을 잡겠습니다. 나올 수 있는 요일과 시간을 알려 주십시오.';
  if(step==='나올시간')return H+'과제 관리 시간 안내\n\n'+mdw(w.bk.date)+' '+hm(w.bk.start)+'에 학원에 나와서 남은 과제를 합니다.\n'+L;
  if(step==='전날')return H+'수업 전 과제 안내\n\n'+nx+' 수업 시간까지 남은 과제를 모두 해 와야 합니다.\n'+L+'\n\n다 하기 어려우면 알려 주십시오. '+nx+'에는 과제 진도를 먼저 나가고, 그날 할 수업은 다른 날로 잡겠습니다.';
@@ -1446,7 +1447,7 @@ function hwPlanH(){const J=HW.J,r0=(HW.D&&HW.D.students.find(s=>s.sid===HW.sid))
  const st=J.student||{},r=J.row||{},s=J.scope||{},a=J.agree,g=r.suggest||{},t=J.today,nm=r0.n||st.n;
  h+='<div class="hd"><h2>'+E(nm)+'<small>'+E(shortSch(st.sch))+' '+E(st.gr)+' · 담당 '+E(tnorm(st.t))+(s.exam?' · '+E(s.exam.name)+' '+md(s.exam.date)+' · '+s.dd+'일 남음':'')+'</small></h2></div><div class="hwi">'+hwFl(r.flags)+'</div></div>'+svSayH();
  h+='<div class="card">'+ajS(1,'이번 주 과제',a?E(a.status)+(a.agreed_by?' · '+E(a.agreed_by):'')+' · 기한 '+mdw(a.due)+' · 이행 '+hwPct(r.rate):'');
- if(!a)h+='<div class="agempty">합의한 할 양이 없습니다.</div>';else{const M={};(a.schedule||[]).forEach(x=>(M[x.date]=M[x.date]||[]).push(x));h+=Object.keys(M).sort().map(d=>'<div class="hwl'+(d===t?' t':'')+'"><b>'+mdw(d)+(d===t?' 오늘':'')+'</b><div>'+M[d].map(x=>'<div><span class="hwf">'+E(x.kind)+'</span> '+E(x.label)+(x.step?' '+E(x.step)+'단계':'')+(x.min?' · '+x.min+'분':'')+' <em class="'+(x.status==='완료'?'o':x.status!=='건너뜀'&&d<t?'x':'')+'">'+(x.status==='완료'?'함':x.status==='건너뜀'?'건너뜀':d<t?'안 함':'아직')+'</em>'+(x.result&&x.result.line?'<small>'+E(x.result.line)+'</small>':'')+'</div>').join('')+'</div></div>').join('');}
+ if(!a)h+='<div class="agempty">합의한 할 양이 없습니다.</div>';else{const M={};(a.schedule||[]).forEach(x=>(M[x.date]=M[x.date]||[]).push(x));h+=Object.keys(M).sort().map(d=>'<div class="hwl'+(d===t?' t':'')+'"><b>'+mdw(d)+(d===t?' 오늘':'')+'</b><div>'+M[d].map(x=>'<div><span class="hwf">'+E(KL(x.kind))+'</span> '+E(x.label)+(x.step?' '+E(x.step)+'단계':'')+(x.min?' · '+x.min+'분':'')+' <em class="'+(x.status==='완료'?'o':x.status!=='건너뜀'&&d<t?'x':'')+'">'+(x.status==='완료'?'함':x.status==='건너뜀'?'건너뜀':d<t?'안 함':'아직')+'</em>'+(x.result&&x.result.line?'<small>'+E(x.result.line)+'</small>':'')+'</div>').join('')+'</div></div>').join('');}
  if(r.hm_next)h+='<div class="mini">과제관리 예약 '+mdw(r.hm_next.date)+' '+hm(r.hm_next.start)+'</div>';
  h+=hwHmPick(J)+'</div>';
  const nx=(s.items||[]).find(x=>!x.done_on),l=J.last_lesson,c=(J.class||[]).find(x=>x.date>=t);
