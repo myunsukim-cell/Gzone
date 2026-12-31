@@ -18,7 +18,7 @@ function links(a){return '<section>'+H2('열어 볼 화면')+'<div style="displa
  const tch=q.staff.filter(s=>s.n>0),boss=q.staff.filter(s=>s.role==='원장')[0],asof='1.5 사이트에서 '+D(q.asof)+'까지 본 강의로 셌습니다.',no2=q.only2.length?'<p style="margin:10px 0 0">1.5 수강생 목록에 없는 2.0 학생: <b>'+q.only2.map(E).join(' · ')+'</b>'+warn('확인 필요')+'</p>':'';
  if(V==='t'){
   $.innerHTML='<p style="margin:0">'+asof+'</p>'+tch.map(s=>'<section>'+H2(E(T[s.seq])+' · 학생 '+s.n+'명')+stu(q,q.students.filter(x=>x.staff===s.seq))+'</section>').join('')+(no2?'<section>'+no2+'</section>':'')
-   +links([GO('전체 시간표','week:0'),GO('학생 명단','roster'),GO('과제 전체판','board'),GO('상담 노트','cns'),GO('수업준비','tab:3'),GO('코칭 카드','tab:4p')]);
+   +links([GO('학생 명단','roster'),GO('수업준비','tab:3')]);
  }else{
   const sum=q.orders.reduce((a,o)=>a+ +o.amount,0);
   $.innerHTML='<div class="kz-adm-two"><section class="kz-card"><div class="kz-card-head"><h3 class="kz-card-title">계약</h3></div><div class="kz-card-body"><table class="kz-table kz-adm-kv"><tbody>'
@@ -28,7 +28,7 @@ function links(a){return '<section>'+H2('열어 볼 화면')+'<div style="displa
    +'</tbody></table></div></section></div>'
    +'<section>'+H2('1.5 주문내역 · '+W(sum))+TB(['주문한 날','내용','금액','결제','입금한 날'],q.orders.map(o=>TD([D(o.ordered_on),E(o.items),'<span class="kz-adm-n">'+W(o.amount)+'</span>',E(o.method),D(o.paid_on)])))+'</section>'
    +'<section>'+H2('학생별 진도')+'<p style="margin:0 0 12px">'+asof+'</p>'+stu(q,q.students,T)+no2+'</section>'
-   +links([GO('학생 명단','roster'),GO('원생통계','stat:all:'+t.slice(0,7)+':1'),GO('리포트 확인','rpt:w'),GO('전송 관리','','parent_tab.html'),GO('공지 · 알림장','ntc'),GO('상담 노트','cns'),GO('전체 시간표','week:0')])
+   +links([GO('학생 명단','roster'),GO('원생통계','stat:all:'+t.slice(0,7)+':1'),GO('전송 관리','','parent_tab.html')])
    +(c.courses||[]).map(k=>weeks(c,k)).join('');
  }
  document.querySelectorAll('[data-f]').forEach(b=>{b.onclick=()=>{try{if(b.dataset.v)sessionStorage.setItem('gz_open_view',b.dataset.v);}catch(_){}parent.postMessage({gmap2:'open',f:b.dataset.f},'*');};});

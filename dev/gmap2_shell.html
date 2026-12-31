@@ -6150,7 +6150,7 @@ if(document.readyState==='complete')setTimeout(go1,600);else window.addEventList
   function glOf(s){return GL[s.grade]||s.grade||'학년 없음';}
   async function chunk(path,ids,n){var out=[];for(var i=0;i<ids.length;i+=n){var r=await rest(path+'&id=in.('+ids.slice(i,i+n).join(',')+')');out=out.concat(r||[]);}return out;}
   async function load(){if(Z.ready||Z.loading)return;Z.loading=true;
-    try{var st=await rest('students?select=id,name,grade,school,course_codes,teacher_name&is_active=eq.true&merged_into=is.null&limit=2000');
+    try{var st=await rest('students?select=id,name,grade,school,course_codes,teacher_name&is_active=eq.true&merged_into=is.null&limit=2000&academy_id=eq.'+(function(){try{return +(window.__SITE||parent.__SITE).ac||1;}catch(e){return 1;}})())/* [국존 2026-12-31 17:32] 고른 학원의 학생만. 고르지 않으면 송도 */;
       var tt=null;try{tt=(typeof TT!=='undefined'&&TT)?TT:await rpc('gz_tt_data');}catch(e){}
       var G5=window.__GZ_ME||(function(){try{return parent.__GZ_ME||top.__GZ_ME;}catch(e){}})()||{},me5=/원장|관리/.test(G5.role||'')?[]:[G5.name,G5.nick,window.TT_TEACHER].filter(Boolean),me=me5.length?1:'',isMe=function(t){return me5.indexOf(t)>=0;},mine=null,today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
       if(tt){if(me)mine={};[].concat(tt.slots||[],tt.solo||[]).forEach(function(x){if(!x.sid||!x.d||(x.eto&&x.eto<today))return;if(me&&!isMe(x.t))return;if(mine)mine[x.sid]=1;var k=DN[x.d]+' '+String(x.st||'').slice(0,5);(Z.slot[x.sid]=Z.slot[x.sid]||{})[k]=x.d*10000+(+String(x.st||'0').slice(0,2))*100+(+String(x.st||'0:0').slice(3,5));});
