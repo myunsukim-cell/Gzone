@@ -4432,7 +4432,7 @@ body.gzcls #cbody .ccard{column-count:1!important}
       /* 글자색 */
       if(hasText(e)&&tag!=='BUTTON'){var c=rgb(cs.color),bg=bgOf(e);var mx=Math.max(c[0],c[1],c[2]),mn=Math.min(c[0],c[1],c[2]);
         if(mx-mn<40){var L=(c[0]+c[1]+c[2])/3;var t=L<60?INK[0]:L<100?INK[1]:INK[2];if(cr(rgb(t),bg)<4.5)t=INK[1];if(cr(rgb(t),bg)<4.5)t=INK[0];if(lum(bg)<.18)t='rgb(255, 255, 255)';if(cs.color!==t)e.style.setProperty('color',t,'important');}
-        else{var P=[[30,77,59],[138,90,18],[47,122,79],[154,106,0],[180,35,24],[47,93,138]],best=P[0],bd=1e9;P.forEach(function(q){var d=Math.pow(q[0]-c[0],2)+Math.pow(q[1]-c[1],2)+Math.pow(q[2]-c[2],2);if(d<bd){bd=d;best=q;}});var k=best.slice(),g=0;while(cr(k,bg)<4.5&&g<20){k=k.map(function(x){return Math.round(x*.85);});g++;}var ks='rgb('+k.join(', ')+')';if(cs.color!==ks)e.style.setProperty('color',ks,'important');}}
+        else{var P=[(function(){/* 2027-01-02 계획표 442번: 남색 글자가 옛 초록으로 바뀌던 것 — 첫 기준색을 공통규격의 남색(--jc-color-navy)에서 읽음 */var v='';try{v=getComputedStyle(document.getElementById('slide')||document.body).getPropertyValue('--jc-color-navy').trim();}catch(_){}var m=/^#([0-9a-f]{6})$/i.exec(v);return m?[parseInt(m[1].substr(0,2),16),parseInt(m[1].substr(2,2),16),parseInt(m[1].substr(4,2),16)]:[38,63,100];})(),[138,90,18],[47,122,79],[154,106,0],[180,35,24],[47,93,138]],best=P[0],bd=1e9;P.forEach(function(q){var d=Math.pow(q[0]-c[0],2)+Math.pow(q[1]-c[1],2)+Math.pow(q[2]-c[2],2);if(d<bd){bd=d;best=q;}});var k=best.slice(),g=0;while(cr(k,bg)<4.5&&g<20){k=k.map(function(x){return Math.round(x*.85);});g++;}var ks='rgb('+k.join(', ')+')';if(cs.color!==ks)e.style.setProperty('color',ks,'important');}}
       /* 단추 역할 */
       if(tag==='BUTTON'&&!e.classList.contains('fnext')){e.classList.remove('gzSel','gzSec','gzPri');
         var sel=e.classList.contains('on')||e.classList.contains('sel')||e.getAttribute('aria-pressed')==='true'||/✓/.test(e.textContent);
@@ -6377,7 +6377,7 @@ html body #slide #gzflow.gzNot1 #gzStuTop{display:none!important}
     var h='<div id="c442" style="border-top:1px dashed #CFD5D1;margin-top:10px;padding-top:4px">'
       +'<div id="c442a"><label>과정 · 강의 번호</label><div style="display:flex;gap:6px;align-items:center;font-size:13.5px">전체 <input data-lsf="p1.lec_total" inputmode="numeric" value="'+E(p1.lec_total||'')+'" style="width:64px;text-align:center" aria-label="전체 몇 강"> 강 중 <input data-lsf="p1.lec_no" inputmode="numeric" value="'+E(p1.lec_no||'')+'" style="width:64px;text-align:center" aria-label="오늘 몇 강"> 강</div></div>';
     h+='<div id="c442b"><label style="font-weight:700;color:#1d2024;font-size:13.5px;margin-top:12px">지난 과제 — 다음 시간 확인</label>';
-    if(prev&&prev.hw){var L=String(prev.hw).split(/\n+/).map(function(x){return x.trim();}).filter(Boolean).slice(0,6);
+    if(prev&&prev.hw){var L=String(prev.hw).replace(/^이번 주 할 양:\s*/,'').split(/\n+|\s\/\s/).map(function(x){return x.trim();}).filter(Boolean).slice(0,6);
       h+='<input type="hidden" data-lsf="p1.prev_hw_date" value="'+E(prev.log_date||'')+'"><table><tr><th style="width:28px"></th><th>'+E(md(prev.log_date))+'에 낸 과제</th><th style="width:230px">다음 시간 확인</th></tr>'
         +L.map(function(t,i){var v=(p1.prev_hw_date===prev.log_date)?pc[i]:'';return '<tr><td>'+(i+1)+'</td><td>'+E(t)+'</td><td><div class="seg" data-lsseg="p1.prev_check.'+i+'">'+CHK.map(function(x){return '<button type="button" class="'+(x===v?'on':'')+'" data-v="'+x+'">'+x+'</button>';}).join('')+'</div></td></tr>';}).join('')+'</table>';
     }else h+='<div class="src">지난 시간에 낸 과제 기록이 없어요.</div>';
@@ -6397,6 +6397,8 @@ html body #slide #gzflow.gzNot1 #gzStuTop{display:none!important}
   document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-c442q]');if(!b||b.disabled)return;var id=+b.dataset.c442q,on=b.classList.contains('on'),m=document.querySelector('[data-c442m="'+id+'"]');b.disabled=true;
     Promise.resolve(rpc('gz2_q_retold',{p:{id:id,undo:on}})).then(function(r){b.disabled=false;if(!r||!r.ok){if(m)m.textContent='저장하지 못했어요. '+((r&&r.reason)||'다시 눌러 주세요.');return;}
       b.classList.toggle('on',!!r.retold);if(m)m.textContent=r.retold?('확인했어요'+(r.status==='해결'?' · 해결':' · 학생이 「내 말로」 한 줄을 쓰면 해결')):'확인을 지웠어요';}).catch(function(){b.disabled=false;if(m)m.textContent='저장하지 못했어요. 다시 눌러 주세요.';});});
+  /* [국존 2027-01-02 00:16 카드 「겹침 부분 빼고 올림」 · 계획표 442번] ① 맨 위 단추 높이를 공통규격 값 파일의 단추 높이 --jc-control-height-md(44)로. 점검표 G1의 44px 이상과도 맞음. 좁은 폭에서는 단추 줄이 다음 줄로 내려가 화면 밖으로 나가지 않음 ② 크림색 상자 → 공통규격의 선택된 바탕 · 테두리 */
+  if(!document.getElementById('c442css')){var st=document.createElement('style');st.id='c442css';st.textContent='#slide{--jc-color-navy:#263f64;--kz-accent-bg:#edf1f8;--kz-line:#e4e7ec;--jc-control-height-md:44px}#slide .close{flex-wrap:wrap!important;row-gap:8px!important;column-gap:8px!important;justify-content:flex-end!important}#slide .close span:empty{display:none!important}@media (max-width:899px){#slide .close #crumb{flex:1 1 100%!important}}#slide .close button{min-height:var(--jc-control-height-md)!important;margin-right:0!important;padding:0 11px!important;white-space:nowrap!important;font-size:14px!important}#slide #cmethod,#v8frame details.v8more{background:var(--kz-accent-bg)!important;border-color:var(--kz-line)!important}';document.head.appendChild(st);}
   setInterval(tick,500);
 })();
 </script>
