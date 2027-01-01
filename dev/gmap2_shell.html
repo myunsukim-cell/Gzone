@@ -6340,5 +6340,26 @@ html body #slide #gzflow.gzNot1 #gzStuTop{display:none!important}
   setInterval(tick,400);
 })();
 </script>
-</body>
+<script id="cc496js">/* [2027-01-01 채팅 627 · 계획표 496번 · 국존 12-29 14:29 「상담-원장의 초기 상담내용이 그대로 교사 수업페이지에 전달」 · 01-01 17:06 카드 「관찰 · 진단 · 학생 유형」] 학생 카드 맨 위에 그 학생의 가장 최근 상담 기록에서 관찰 · 진단 · 학생 유형만 보인다. 읽기 gz2_consult_brief(새로 필요). 상담 메모 · 전화번호 · 등록 가능성은 받지 않는다. 상담 기록이 없는 학생에게는 아무것도 그리지 않는다. */
+(function(){
+  var cur=0,E=function(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  var CSS='#cc496{margin:0 0 10px;border:1px solid #c9d1dc;border-left:4px solid #263f64;border-radius:12px;background:#fff;padding:12px 16px;font-family:Pretendard,"Malgun Gothic",sans-serif;color:#1f2937;font-size:14px;line-height:1.5}#cc496 .hd{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin-bottom:6px}#cc496 .hd b{font-size:15px;font-weight:600;color:#263f64}#cc496 .hd span{font-size:13px;color:#6b7280}#cc496 .r{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;padding:3px 0}#cc496 .r i{font-style:normal;font-size:13px;font-weight:600;color:#db7000}#cc496 .ty{display:inline-block;font-size:13px;font-weight:600;color:#263f64;background:#e9eef6;border-radius:8px;padding:1px 8px}#cc496 .ft{font-size:12px;color:#6b7280;margin-top:6px}';
+  function md(d){if(!d)return '';var x=new Date(String(d).slice(0,10)+'T00:00:00');return x.getFullYear()+'년 '+(x.getMonth()+1)+'월 '+x.getDate()+'일';}
+  function put(sid,j){var card=document.querySelector('#cbody .ccard');if(!card||cur!==sid)return;var old=document.getElementById('cc496');if(old)old.remove();var w=j&&j.ok&&j.row;if(!w)return;
+    if(!(w.observation||w.diagnosis||w.type))return;
+    if(!document.getElementById('cc496css')){var s=document.createElement('style');s.id='cc496css';s.textContent=CSS;document.head.appendChild(s);}
+    var b=document.createElement('div');b.id='cc496';b.dataset.sid=sid;
+    b.innerHTML='<div class="hd"><b>상담에서 넘어온 것</b><span>'+E(md(w.date))+(w.counselor?' · 상담 '+E(w.counselor):'')+'</span></div>'
+      +(w.observation?'<div class="r"><i>관찰</i><div>'+E(w.observation)+'</div></div>':'')+(w.diagnosis?'<div class="r"><i>진단</i><div>'+E(w.diagnosis)+'</div></div>':'')
+      +(w.type?'<div class="r"><i>학생 유형</i><div><span class="ty">'+E(w.type)+'</span>'+(w.type_line?' '+E(w.type_line):'')+'</div></div>':'')
+      +'<div class="ft">원장이 입학 상담에서 적은 내용입니다. 담당 선생님에게만 보입니다.</div>';
+    var cs=getComputedStyle(card);b.style.maxWidth=cs.maxWidth;b.style.marginLeft=cs.marginLeft;b.style.marginRight=cs.marginRight;b.style.boxSizing='border-box';card.parentNode.insertBefore(b,card);}
+  function tick(){var sid=(typeof COACH_SID!=='undefined'&&COACH_SID)?+COACH_SID:0,card=document.querySelector('#cbody .ccard'),box=document.getElementById('cc496');
+    if(!sid||!card){cur=0;if(box)box.remove();return;}
+    if(cur===sid&&(box?box.isConnected:card.dataset.cc496==='1'))return;
+    cur=sid;card.dataset.cc496='1';if(box)box.remove();
+    Promise.resolve(rpc('gz2_consult_brief',{p:{sid:sid}})).catch(function(){return null;}).then(function(j){put(sid,j);});}
+  setInterval(tick,500);
+})();
+</script></body>
 </html>
