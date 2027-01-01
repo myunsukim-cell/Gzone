@@ -308,13 +308,13 @@ function go(t,arg){ST.tab=t;document.querySelectorAll("#tabs button").forEach(b=
 /* ---------- 학생이 올린 원고 (2026-12-21 MAP 채팅 540 · 국존 02:18 「사진을 첨삭 화면으로 잇는 방법 정리 진행」 · 02:27 「승인 진행」 · 02:36 「선생님 화면 시안 진행」 · 시안) ----------
    학생이 「글쓰기」 화면에서 올린 원고지 사진이 여기에 쌓인다. 선생님이 어느 책 글인지 고르고 「첨삭 시작」을 누르면 기존 gz_save_essay_photo로 넘어간다.
    DB gz_es_stu_uploads · gz_es_stu_upload_pass · gz_es_stu_upload_redo (표 gz2_essay_upload) */
-async function loadStuUp(){try{const r=await rpc("gz_es_stu_uploads",{p_days:30});if(!r||!r.ok)throw new Error((r&&r.error)||"학생이 올린 원고를 불러오지 못했어요");ST.su=r.rows||[];ST.suErr="";}catch(e){ST.su=ST.su||[];ST.suErr=e.message;}
+async function loadStuUp(){/* [2027-01-01 채팅 627 · 계획표 583번 · 국존 18:12 「서논술형 엔진 붙여서 답안지 사진 찍어서 결과물 나오게」] 첨삭이 한 번도 없던 새 과제도 고를 수 있게 등록된 과제(gz_es_rounds)를 함께 읽는다 */try{const q=await rpc("gz_es_rounds",{});ST.rounds=(q&&q.ok&&q.rounds)||[];}catch(_){ST.rounds=ST.rounds||[];}try{const r=await rpc("gz_es_stu_uploads",{p_days:30});if(!r||!r.ok)throw new Error((r&&r.error)||"학생이 올린 원고를 불러오지 못했어요");ST.su=r.rows||[];ST.suErr="";}catch(e){ST.su=ST.su||[];ST.suErr=e.message;}
   const n=(ST.su||[]).filter(x=>x.status==="올림").length,b=$("#nStu");if(b)b.textContent=n?n:"";drawStuUp();}
 function suWhen(t){const d=new Date(t);return (d.getMonth()+1)+"/"+d.getDate()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
 function drawStuUp(){const el=$("#stuUp");if(!el)return;const L=ST.su,metas=((ST.inbox&&ST.inbox.metas)||[]).filter(m=>m.book);
   if(!L){el.innerHTML=`<p class="t19">학생이 올린 원고</p><p class="t13 soft">불러오는 중…</p>`;return;}
   const fresh=L.filter(x=>x.status==="올림"),rest=L.filter(x=>x.status!=="올림");
-  const opt=`<option value="">어느 책 글인가요?</option>`+metas.map(m=>`<option value="${m.meta_id}">${esc(m.book)}${m.grade?" · "+esc(m.grade):""}${m.week?" · "+esc(m.week):""}</option>`).join("");
+  const inIds=new Set(metas.map(m=>+m.meta_id)),more=(ST.rounds||[]).filter(x=>x.book&&x.status!=="archived"&&!inIds.has(+x.id));const opt=`<option value="">어느 책 글인가요?</option>`+metas.map(m=>`<option value="${m.meta_id}">${esc(m.book)}${m.grade?" · "+esc(m.grade):""}${m.week?" · "+esc(m.week):""}</option>`).join("")+(more.length?`<optgroup label="아직 첨삭이 없는 과제">`+more.map(x=>`<option value="${x.id}">${esc(x.book)}${x.grade?" · "+esc(x.grade):""}${x.label?" · "+esc(x.label):""}</option>`).join("")+`</optgroup>`:"");
   const thumbs=x=>`<div class="thumbs">${(x.pages||[]).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener" title="${i+1}쪽 크게 보기"><img src="${esc(u)}" alt="${esc(x.name)} 원고 ${i+1}쪽" style="width:64px;height:84px;object-fit:cover;border:1px solid var(--line);border-radius:6px;display:block"></a>`).join("")}</div>`;
   el.innerHTML=`<div class="row"><p class="t19" style="flex:1">학생이 올린 원고</p><span class="t13" style="color:${fresh.length?"var(--amber)":"var(--soft)"};font-weight:700">새로 올라온 것 ${fresh.length}건</span></div>`
    +(ST.suErr?`<p class="err">${esc(ST.suErr)}</p>`:"")
