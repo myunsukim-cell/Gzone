@@ -6241,8 +6241,9 @@ html body #slide #gzflow.gzNot1 #gzStuTop{display:none!important}
 </script>
 <script id="cc459js">/* [459번 시안 4 · 운영 DB 함수 gz2_coach_design_list · _ai · _set · _check 에 맞춤] [시안 3 · 국존 12-30 01:31 「여기서 ai 개입이 중요하고, 학생 분류 - 콩나물 등등 유형별 코칭 가이드를 ai에 의해서 추천, 접근법, 확인 포인트 등등을 제시」 · 유형 = qpa_group(칡 · 벼 · 채소 · 콩나물 · 기본), students.mbti → qpa_mbti] 시안 2 · 국존 12-30 01:20 「코칭에서 가장 큰 어려움은, 교사의 코칭이 효과가 없다는 것을 알면서도 관습적으로 그냥 하는 것임. 코칭을 설계하게 하면?」]
    「코칭 카드」 단추가 여는 첫 화면 = 담당 학생마다 지금 막힌 곳 · 지난 코칭과 그 뒤 · 이번 코칭 · 확인할 날. 읽기 gz2_coach_design_list · 쓰기 gz2_coach_design_set (둘 다 새로 필요). 학생 이름을 누르면 있던 학생 카드가 열린다. */
+/* [2027-01-01 채팅 627 · 계획표 459번 · 국존 16:26 「여기까지 교사가 들어왔다는 것은 더 많은 코칭의 선택, 가이드가 필요하기 때문임」 · 16:40 「위의 것을 반영, 단, 위 증상 외에 다른 증상을 교사가 추가, 입력할 수 있는 코너를 만들어서 정보를 계속 수집, 대안을 쌓아갈 수 있도록 할 것」] 「정하기」를 누르면 그 학생 유형의 증상과 증상마다 고를 대안이 나오고, 선생님이 증상 · 대안을 더 적는다. 읽기 gz2_coach_lib · 쓰기 gz2_coach_lib_add, 저장 때 gz2_coach_design_set에 symptom_id · alt_id. */
 (function(){
-  var C={d:null,ed:0,f:{},busy:false,msg:'',tc:''};
+  var C={d:null,ed:0,f:{},busy:false,msg:'',tc:'',lib:null,ns:0,na:0,lm:''};
   var TS=function(r){return String(r.t||'').split('/').map(function(x){x=x.trim();return typeof tnorm==='function'?tnorm(x):x;}).filter(Boolean);},boss=function(){return ((window.__GZ_ME||{}).role||'')!=='교사';};
   var E=function(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
   function md(d){if(!d)return '';var x=new Date(String(d).slice(0,10)+'T00:00:00');return (x.getMonth()+1)+'/'+x.getDate();}
@@ -6260,8 +6261,23 @@ html body #slide #gzflow.gzNot1 #gzStuTop{display:none!important}
    +'#cc459 .ed input{height:40px;border:1px solid #c9d1dc;border-radius:10px;padding:0 12px;font:inherit;width:100%}#cc459 .ed .r2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#cc459 .ed input[type=date]{width:170px}#cc459 .wr{font-size:13px;color:#b45309}'
    +'#cc459 .rs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}#cc459 .rs .bt{white-space:nowrap;font-size:13px;padding:0 8px;height:32px}#cc459 .ty{display:inline-block;margin-top:4px;font-size:12px;font-weight:600;color:#263f64;background:#e9eef6;border-radius:8px;padding:2px 8px}#cc459 .gd{font-size:14px;line-height:1.5;color:#374151;background:#f6f8fb;border-radius:10px;padding:10px 12px}#cc459 .ais{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}'
    +'#cc459 .ai{display:grid;gap:6px;text-align:left;font:inherit;font-size:14px;line-height:1.45;color:#1f2937;background:#fff;border:1px solid #c9d1dc;border-radius:12px;padding:12px;cursor:pointer}#cc459 .ai b{font-weight:600;color:#263f64;font-size:15px}#cc459 .ai i{display:block;font-style:normal;font-size:12px;font-weight:600;color:#db7000}#cc459 .ai.on{border:2px solid #263f64;background:#f6f8fb;padding:11px}'
+   +'#cc459 .lbx{display:grid;gap:10px;background:#f6f8fb;border-radius:12px;padding:12px}#cc459 .lbx .hint{font-size:13px;color:#6b7280}#cc459 .sy{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}#cc459 .sy .op{min-height:48px;line-height:1.4}#cc459 .sy .op small{display:block;font-size:12px;color:#db7000;font-weight:600}#cc459 .sy .op.on small{color:#fff}'
+   +'#cc459 .kd{font-size:12px;font-weight:600;color:#db7000;margin:6px 0 2px}#cc459 .al{display:grid;gap:6px}#cc459 .al .ai{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}#cc459 .al .ai em{font-style:normal;font-size:12px;color:#6b7280;white-space:nowrap}#cc459 .al .ai .sm{grid-column:1/-1;margin:0}#cc459 .addr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#cc459 .addr input{flex:1 1 260px;width:auto}'
    +'@media(max-width:760px){#cc459 .th{display:none}#cc459 .rw{grid-template-columns:minmax(0,1fr);gap:10px}#cc459 .lb{display:block}}';
   function cell(lb,html){return '<div><div class="lb">'+lb+'</div><div class="v">'+(html||'<span class="no">아직 없음</span>')+'</div></div>';}
+  function libHtml(r){var L=C.lib,f=C.f;if(!r.type)return '';if(!L)return '<div class="lbx"><div class="hint">증상과 대안을 불러오는 중…</div></div>';
+    if(!L.ok||!L.grp)return '<div class="lbx"><div class="hint">'+E((L&&L.reason)||'증상과 대안을 불러오지 못했습니다. 아래에서 이번 코칭을 정할 수 있습니다.')+'</div></div>';
+    var ss=L.symptoms||[],cur=ss.filter(function(x){return x.id===f.sym;})[0],h='<div class="lbx"><div class="q">1. 오늘 무엇이 보였습니까</div><div class="hint">유형은 짐작을 돕는 것입니다. 오늘 본 것을 누르세요. 없으면 「+ 다른 증상 적기」로 적습니다.</div><div class="sy">'
+      +ss.map(function(x){return '<button type="button" class="op'+(f.sym===x.id?' on':'')+'" data-sym="'+x.id+'">'+E(x.txt)+(x.src==='선생님'?'<small>'+E(x.by||'선생님')+' 선생님이 추가</small>':'')+'</button>';}).join('')
+      +'<button type="button" class="op x" data-ns="1">+ 다른 증상 적기</button></div>'
+      +(C.ns?'<div class="addr"><input id="cc459ns" maxlength="80" placeholder="오늘 본 증상을 한 줄로 적어 주세요"><button type="button" class="bt f" data-addsym="'+r.sid+'">증상 추가</button></div>':'');
+    if(cur){var last='';h+='<div class="q">2. 이럴 때 고를 수 있는 대안</div><div class="al">'+(cur.alts||[]).map(function(a){var k=a.kind!==last?'<div class="kd">'+E(a.kind)+'</div>':'';last=a.kind;
+        return k+'<button type="button" class="ai'+(f.alt===a.id?' on':'')+'" data-alt="'+a.id+'"><span>'+E(a.txt)+'</span><em>써 본 기록: '+(a.used?'달라짐 '+a.good+' / '+a.used:'아직 없음')+'</em>'+(a.note||a.by?'<span class="sm">'+E(a.note?'근거: '+a.note:a.by+' 선생님이 추가')+'</span>':'')+'</button>';}).join('')
+        +((cur.alts||[]).length?'':'<div class="hint">아직 적힌 대안이 없습니다. 「+ 대안 적기」로 적어 주세요.</div>')+'</div>'
+        +'<div class="addr">'+(C.na?'<input id="cc459na" maxlength="120" placeholder="이 증상에 써 본 대안을 한 줄로 적어 주세요"><button type="button" class="bt f" data-addalt="'+r.sid+'">대안 추가</button>':'<button type="button" class="op x" data-na="1">+ 대안 적기</button>')+'</div>'
+        +'<div class="hint">새로 적은 증상과 대안은 같은 유형 학생의 코칭 카드에도 나옵니다. 「달라짐」 · 「달라지지 않음」을 누르면 대안마다 기록이 쌓입니다.</div>';}
+    return h+(C.lm?'<div class="wr">'+E(C.lm)+'</div>':'')+'</div>';}
+  function loadLib(box,sid,keep){return Promise.resolve(rpc('gz2_coach_lib',{p:{sid:sid}})).catch(function(){return {ok:false};}).then(function(j){if(C.ed!==sid)return;C.lib=j||{ok:false};if(!keep){C.ns=0;C.na=0;}draw(box);});}
   function draw(box){var D=C.d;if(!D){box.innerHTML='<div class="cnt">불러오는 중…</div>';return;}
     if(!D.ok){box.innerHTML='<div class="cnt">학생 목록을 불러오지 못했어요. 화면을 다시 열어 주세요.</div>';return;}
     var all=D.rows||[],cn={},ch='';all.forEach(function(r){TS(r).forEach(function(x){cn[x]=(cn[x]||0)+1;});});
@@ -6277,7 +6293,7 @@ html body #slide #gzflow.gzNot1 #gzStuTop{display:none!important}
         +cell('이번 코칭',(nw?nw+'<div style="margin-top:6px">':'<div>')+(ed?'':'<button type="button" class="bt'+(n?'':' f')+'" data-ed="'+r.sid+'">'+(n?'고치기':'정하기')+'</button>')+'</div>')
         +cell('확인할 날',n&&n.check?md(n.check)+(n.due?'<div class="sm">확인할 날이 됐습니다</div><div class="rs"><button type="button" class="bt" data-res="달라짐" data-sid="'+r.sid+'">달라짐</button><button type="button" class="bt" data-res="달라지지 않음" data-sid="'+r.sid+'">달라지지 않음</button></div>':''):'');
       if(ed){var f=C.f,same=p&&!p.changed&&f.how===p.how;
-        row+='<div class="ed"><div class="q">AI 추천 · '+E(r.type?r.type+' 코칭 가이드':'유형을 모를 때의 기본 추천')+'</div>'+(r.guide?'<div class="gd">'+E(r.guide)+'</div>':'')
+        row+='<div class="ed">'+libHtml(r)+(r.type?'<div class="q">3. 이번 코칭</div>'+(f.how?'<div class="gd">'+E(f.how)+'</div>':'<div class="sm">위에서 대안을 고르거나 아래 AI 추천에서 고르세요.</div>'):'')+'<div class="q">AI 추천 · '+E(r.type?r.type+' 코칭 가이드':'유형을 모를 때의 기본 추천')+'</div>'+(r.guide&&!(C.lib&&C.lib.ok&&C.lib.grp)?'<div class="gd">'+E(r.guide)+'</div>':'')
           +(r.aiBusy?'<div class="gd">AI가 추천을 만드는 중입니다…</div>':'')+(r.aiErr?'<div class="wr">'+E(r.aiErr)+'</div><div class="q">이번 코칭을 직접 적기</div><input data-f="how" maxlength="60" value="'+E(f.how||'')+'">':'')
           +'<div class="ais">'+(r.ai||[]).map(function(o,ix){return '<button type="button" class="ai'+(f.how===o.how?' on':'')+'" data-ai="'+ix+'"><b>'+E(o.how)+'</b><span><i>접근법</i>'+E(o.approach)+'</span><span><i>확인 포인트</i>'+E(o.check)+'</span>'+(o.src?'<span class="sm">근거: '+E(o.src)+'</span>':'')+'</button>';}).join('')+'</div>'
           +(p&&!p.changed?'<div class="q">지난번에 한 코칭</div><div class="ops"><button type="button" class="op x'+(f.how===p.how?' on':'')+'" data-op="'+E(p.how)+'">'+E(p.how)+' · 지난번에 달라지지 않음</button></div>':'')
@@ -6298,15 +6314,22 @@ html body #slide #gzflow.gzNot1 #gzStuTop{display:none!important}
     box.addEventListener('click',async function(e){var b;
       if((b=e.target.closest('[data-card]'))){open(+b.dataset.card);return;}
       if((b=e.target.closest('[data-tc]'))){C.tc=b.dataset.tc;C.ed=0;draw(box);return;}
-      if((b=e.target.closest('[data-ed]'))){var sid=+b.dataset.ed,r=(C.d.rows||[]).filter(function(x){return x.sid===sid;})[0]||{},n=r.now||{};C.ed=sid;C.msg='';C.f={how:n.how||'',note:n.note||'',check:n.check||''};
+      if((b=e.target.closest('[data-ed]'))){var sid=+b.dataset.ed,r=(C.d.rows||[]).filter(function(x){return x.sid===sid;})[0]||{},n=r.now||{};C.ed=sid;C.msg='';C.lm='';C.lib=null;C.ns=0;C.na=0;C.f={how:n.how||'',note:n.note||'',check:n.check||'',sym:0,alt:0};if(r.type)loadLib(box,sid);
         if(!(r.ai&&r.ai.length)&&!r.aiBusy){r.aiBusy=true;r.aiErr='';draw(box);var a=null;try{a=await rpc('gz2_coach_design_ai',{p:{sid:sid}});}catch(_){}
           r.aiBusy=false;if(a&&a.ok&&a.recs&&a.recs.length)r.ai=a.recs;else r.aiErr='AI 추천을 받지 못했습니다. 이번 코칭을 직접 적어 저장할 수 있습니다.';}
         draw(box);return;}
+      if((b=e.target.closest('[data-sym]'))){C.f.sym=+b.dataset.sym;C.f.alt=0;C.na=0;C.lm='';draw(box);return;}
+      if(e.target.closest('[data-ns]')){C.ns=1;draw(box);var i1=document.getElementById('cc459ns');if(i1)i1.focus();return;}
+      if(e.target.closest('[data-na]')){C.na=1;draw(box);var i2=document.getElementById('cc459na');if(i2)i2.focus();return;}
+      if((b=e.target.closest('[data-alt]'))){var cs=((C.lib&&C.lib.symptoms)||[]).filter(function(x){return x.id===C.f.sym;})[0],al=cs&&(cs.alts||[]).filter(function(x){return x.id===+b.dataset.alt;})[0];if(al){C.f.alt=al.id;C.f.how=al.txt;}draw(box);return;}
+      if((b=e.target.closest('[data-addsym],[data-addalt]'))){if(C.busy)return;var isS=b.hasAttribute('data-addsym'),inp=document.getElementById(isS?'cc459ns':'cc459na'),tx=inp?inp.value.trim():'',sd=+(b.dataset.addsym||b.dataset.addalt);
+        if(tx.length<4){C.lm='한 줄로 적어 주세요.';draw(box);return;}C.busy=true;b.disabled=true;var w=null;try{w=await rpc('gz2_coach_lib_add',{p:isS?{sid:sd,kind:'symptom',txt:tx}:{sid:sd,kind:'alt',symptom_id:C.f.sym,txt:tx}});}catch(_){}
+        C.busy=false;if(w&&w.ok){C.lm='';if(isS){C.f.sym=w.id;C.f.alt=0;C.ns=0;C.na=1;}else{C.f.alt=w.id;C.f.how=tx;C.na=0;}loadLib(box,sd,true);}else{C.lm=(w&&w.reason)||'적지 못했어요. 다시 눌러 주세요.';draw(box);}return;}
       if((b=e.target.closest('[data-res]'))){if(C.busy)return;C.busy=true;var z=null;try{z=await rpc('gz2_coach_design_check',{p:{sid:+b.dataset.sid,result:b.dataset.res}});}catch(_){}C.busy=false;if(z&&z.ok)load(box);return;}
-      if((b=e.target.closest('[data-op]'))){C.f.how=b.dataset.op;draw(box);return;}
-      if((b=e.target.closest('[data-ai]'))){var rr=(C.d.rows||[]).filter(function(x){return x.sid===C.ed;})[0]||{},o=(rr.ai||[])[+b.dataset.ai];if(o){C.f.how=o.how;C.f.note=o.check;if(!C.f.check&&o.day)C.f.check=o.day;}draw(box);return;}
+      if((b=e.target.closest('[data-op]'))){C.f.how=b.dataset.op;C.f.alt=0;draw(box);return;}
+      if((b=e.target.closest('[data-ai]'))){var rr=(C.d.rows||[]).filter(function(x){return x.sid===C.ed;})[0]||{},o=(rr.ai||[])[+b.dataset.ai];if(o){C.f.how=o.how;C.f.alt=0;C.f.note=o.check;if(!C.f.check&&o.day)C.f.check=o.day;}draw(box);return;}
       if(e.target.closest('[data-cancel]')){C.ed=0;draw(box);return;}
-      if((b=e.target.closest('[data-save]'))){if(C.busy)return;C.busy=true;b.disabled=true;var q=null;try{q=await rpc('gz2_coach_design_set',{p:{sid:+b.dataset.save,how:C.f.how,note:C.f.note,check:C.f.check}});}catch(_){}
+      if((b=e.target.closest('[data-save]'))){if(C.busy)return;C.busy=true;b.disabled=true;var q=null;try{q=await rpc('gz2_coach_design_set',{p:{sid:+b.dataset.save,how:C.f.how,note:C.f.note,check:C.f.check,symptom_id:C.f.sym||undefined,alt_id:(C.f.sym&&C.f.alt)||undefined}});}catch(_){}
         C.busy=false;if(q&&q.ok){C.ed=0;load(box);}else{C.msg=(q&&q.reason)||'저장하지 못했어요. 다시 눌러 주세요.';draw(box);}return;}});
     var upd=function(e){var k=e.target.dataset&&e.target.dataset.f;if(!k)return;C.f[k]=e.target.value;var s=box.querySelector('[data-save]');if(!s)return;
       var r=(C.d.rows||[]).filter(function(x){return x.sid===C.ed;})[0]||{},p=r.prev,same=p&&!p.changed&&C.f.how===p.how;s.disabled=!(C.f.how&&C.f.check&&(!same||C.f.note));};
