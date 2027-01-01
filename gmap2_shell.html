@@ -6361,5 +6361,44 @@ html body #slide #gzflow.gzNot1 #gzStuTop{display:none!important}
     Promise.resolve(rpc('gz2_consult_brief',{p:{sid:sid}})).catch(function(){return null;}).then(function(j){put(sid,j);});}
   setInterval(tick,500);
 })();
-</script></body>
+</script><script id="c442js">
+/* [seq 442 · 2027-01-01 MAP 채팅 627 · 국존 19:29 「442번 못찾았음은 어떻게 할 것인가?」] 종이 3판에 있고 화면에 없던 칸을 「① 과제 확인」에 더함
+   · 과정 · 강의 번호(전체 몇 강 중 몇 강) → p1.lec_total · p1.lec_no
+   · 지난 과제의 「다음 시간 확인」(했음 · 반쯤 · 못 함) → p1.prev_check{줄 번호:값} · p1.prev_hw_date
+   앞의 둘은 수업 기록지 모듈이 「카드 저장」 때 함께 저장(gz2_lesson_sheet_save 칸 단위 합치기).
+   · 지난 질문의 「다시 설명했다 · 선생님 확인」 → gz2_q_recent로 읽고 gz2_q_retold로 바로 적음(마이그레이션 540, 국존 19:57 카드 「세 칸 모두, 함수도 고침」). */
+(function(){
+  var CHK=['했음','반쯤','못 함'],cur=0;
+  function E(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function md(d){var m=String(d||'').match(/^\d{4}-(\d{2})-(\d{2})/);return m?(+m[1])+'월 '+(+m[2])+'일':'';}
+  function draw(sid,box,sheet,pf,qr){
+    if(sid!==+COACH_SID||!box.isConnected||document.getElementById('c442'))return;
+    var p1=(sheet&&sheet.p1)||{},pc=p1.prev_check||{},prev=pf&&pf.prev;
+    var h='<div id="c442" style="border-top:1px dashed #CFD5D1;margin-top:10px;padding-top:4px">'
+      +'<div id="c442a"><label>과정 · 강의 번호</label><div style="display:flex;gap:6px;align-items:center;font-size:13.5px">전체 <input data-lsf="p1.lec_total" inputmode="numeric" value="'+E(p1.lec_total||'')+'" style="width:64px;text-align:center" aria-label="전체 몇 강"> 강 중 <input data-lsf="p1.lec_no" inputmode="numeric" value="'+E(p1.lec_no||'')+'" style="width:64px;text-align:center" aria-label="오늘 몇 강"> 강</div></div>';
+    h+='<div id="c442b"><label style="font-weight:700;color:#1d2024;font-size:13.5px;margin-top:12px">지난 과제 — 다음 시간 확인</label>';
+    if(prev&&prev.hw){var L=String(prev.hw).split(/\n+/).map(function(x){return x.trim();}).filter(Boolean).slice(0,6);
+      h+='<input type="hidden" data-lsf="p1.prev_hw_date" value="'+E(prev.log_date||'')+'"><table><tr><th style="width:28px"></th><th>'+E(md(prev.log_date))+'에 낸 과제</th><th style="width:230px">다음 시간 확인</th></tr>'
+        +L.map(function(t,i){var v=(p1.prev_hw_date===prev.log_date)?pc[i]:'';return '<tr><td>'+(i+1)+'</td><td>'+E(t)+'</td><td><div class="seg" data-lsseg="p1.prev_check.'+i+'">'+CHK.map(function(x){return '<button type="button" class="'+(x===v?'on':'')+'" data-v="'+x+'">'+x+'</button>';}).join('')+'</div></td></tr>';}).join('')+'</table>';
+    }else h+='<div class="src">지난 시간에 낸 과제 기록이 없어요.</div>';
+    h+='</div>';var Q=(qr&&qr.ok&&qr.rows)||[];
+    if(Q.length){h+='<div id="c442c"><label style="font-weight:700;color:#1d2024;font-size:13.5px;margin-top:12px">지난 질문 — 선생님 앞에서 다시 설명했나요</label><table><tr><th style="width:70px">날짜</th><th>막힌 곳</th><th>설명 듣고 내 말로</th><th style="width:170px">선생님 확인</th></tr>'
+        +Q.map(function(q){return '<tr><td>'+E(q.at)+'</td><td>'+E(q.q)+'</td><td>'+E(q.summary||'—')+'</td><td><div class="seg"><button type="button" data-c442q="'+E(q.id)+'">다시 설명함 · 확인</button></div><div class="src" data-c442m="'+E(q.id)+'"></div></td></tr>';}).join('')+'</table><div class="src">학생이 다시 설명하면 눌러 주세요. 「내 말로」 한 줄을 써 둔 질문은 「해결」이 됩니다. 한 번 더 누르면 확인이 지워집니다.</div></div>';}
+    box.insertAdjacentHTML('beforeend',h+'</div>');
+    var src=box.querySelector('.src[style*="margin-top:6px"]');if(src)box.appendChild(src);
+  }
+  function tick(){var sid=(typeof COACH_SID!=='undefined'&&COACH_SID)?+COACH_SID:0,box=document.getElementById('gzLs1');
+    if(!sid||!box){cur=0;return;}
+    if(document.getElementById('c442')||cur===sid&&box.dataset.c442==='1')return;
+    cur=sid;box.dataset.c442='1';
+    var d=(typeof localDate==='function')?localDate():new Date().toISOString().slice(0,10);
+    Promise.all([Promise.resolve(rpc('gz2_lesson_sheet_get',{p_sid:sid,p_date:d})).catch(function(){return null;}),Promise.resolve(rpc('gz_coach_prefill',{p_sid:sid})).catch(function(){return null;}),Promise.resolve(rpc('gz2_q_recent',{p:{sid:sid}})).catch(function(){return null;})])
+      .then(function(a){draw(sid,box,(a[0]&&a[0].ok&&a[0].data)||{},a[1]||{},a[2]);});}
+  document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-c442q]');if(!b||b.disabled)return;var id=+b.dataset.c442q,on=b.classList.contains('on'),m=document.querySelector('[data-c442m="'+id+'"]');b.disabled=true;
+    Promise.resolve(rpc('gz2_q_retold',{p:{id:id,undo:on}})).then(function(r){b.disabled=false;if(!r||!r.ok){if(m)m.textContent='저장하지 못했어요. '+((r&&r.reason)||'다시 눌러 주세요.');return;}
+      b.classList.toggle('on',!!r.retold);if(m)m.textContent=r.retold?('확인했어요'+(r.status==='해결'?' · 해결':' · 학생이 「내 말로」 한 줄을 쓰면 해결')):'확인을 지웠어요';}).catch(function(){b.disabled=false;if(m)m.textContent='저장하지 못했어요. 다시 눌러 주세요.';});});
+  setInterval(tick,500);
+})();
+</script>
+</body>
 </html>
