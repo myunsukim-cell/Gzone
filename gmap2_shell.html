@@ -2111,6 +2111,8 @@ drawTabs();render();
   $('naBtn').onclick=()=>{open=!open;$('naPanel').hidden=!open;$('naBtn').setAttribute('aria-expanded',open);if(open)load();};
   $('naX').onclick=()=>{open=false;$('naPanel').hidden=true;$('naBtn').setAttribute('aria-expanded','false');};
   $('naRe').onclick=load;$('naT').onchange=draw;
+  /* [2027-01-01 채팅 627 · 계획표 432번] 출결 모드 등 어디서든 출결을 저장한 직후 「아직 안 온 학생」을 한 번 다시 센다(타이머를 더 두지 않음) */
+  (function(){var o=window.rpc,t=0;if(typeof o!=='function'||o.__na)return;var w=function(fn){var r=o.apply(this,arguments);if(fn==='gz_att_set')Promise.resolve(r).then(function(x){if(x&&x.ok===false)return;clearTimeout(t);t=setTimeout(load,400);}).catch(function(){});return r;};w.__na=1;window.rpc=w;})();
   setTimeout(load,1500);setInterval(()=>{if(document.visibilityState==='visible')load();},180000);
 })();
 
@@ -4871,7 +4873,7 @@ body.gz74 #slide #gzflow #gzOut>details[open]>summary{font-weight:700!important;
     var M=model(),wd=dates(),date=M.date;
     if(TTG.tab==='pay'&&payOn()){var h='<div class="crumb">수업 › 전체 시간표 › 수납</div><h3>수납</h3><div class="sub">학원사랑 「월별 수납 현황」과 같은 기록 · 원장·데스크만 보여요</div>';}else{
     var h=TTG.embed?'':'<div class="crumb">수업 › 전체 시간표 › '+TTG.br+'</div><h3>'+(TTG.br==='국존'?'국존 개인 시간표':'시원 전체 시간표')+'</h3>'
-      +'<div class="sub">'+(isWeek()?'한 주 전체 · 원장 구글 시트 모양 · 이름을 누르면 코칭 카드 · 옮기기·출결은 요일을 눌러 하루 보기에서':TTG.att?'출결 모드: 이름을 누르면 출석 → 결석 → 지움 · 오른쪽 「›」는 코칭 카드':'이름이나 오른쪽 「›」를 누르면 코칭 카드'+(canDrag()?' · 이름을 다른 칸으로 끌면 '+(TTG.br==='국존'?'반 이동 · 1회 변경을 고르는 창':'반 이동 창')+'이 열려요':'')+(payOn()?' · 「›」는 오른쪽 학생 칸(반·출결·수납)':''))+'</div>';}
+      +'<div class="sub">'+(isWeek()?'한 주 전체 · 원장 구글 시트 모양 · 이름을 누르면 코칭 카드 · 옮기기·출결은 요일을 눌러 하루 보기에서':TTG.att?'출결 모드: 이름을 누르면 출석 → 결석 → 지움 · 오른쪽 「›」는 '+(payOn()?'오른쪽 학생 칸(반·출결·수납)':'코칭 카드')/* [2027-01-01 채팅 627 · 계획표 433번] 글을 보는 사람에 맞춤 */:'이름이나 오른쪽 「›」를 누르면 코칭 카드'+(canDrag()?' · 이름을 다른 칸으로 끌면 '+(TTG.br==='국존'?'반 이동 · 1회 변경을 고르는 창':'반 이동 창')+'이 열려요':'')+(payOn()?' · 「›」는 오른쪽 학생 칸(반·출결·수납)':''))+'</div>';}
     if(payOn()){var P0=TTG.pay[ymNow()];if(!P0)loadPay(ymNow());var unN=P0&&P0.ok?unpaidCount():'';
       h+='<div class="tabs2"><button type="button" data-tab="tt" class="'+(TTG.tab==='tt'?'on':'')+'">시간표</button><button type="button" data-tab="pay" class="'+(TTG.tab==='pay'?'on':'')+'">수납'+(unN?'<span class="cnt">'+unN+'</span>':'')+'</button></div>';
       if(TTG.tab==='pay'){h+=TTG.side?'<div class="wrap2"><div>'+payTabHtml()+'</div>'+sideHtml()+'</div>':payTabHtml();p.innerHTML=h;keepFocus();return;}}
@@ -4880,7 +4882,7 @@ body.gz74 #slide #gzflow #gzOut>details[open]>summary{font-weight:700!important;
       +['국존','시원'].map(function(b){return '<button type="button" data-br="'+b+'" class="'+(TTG.br===b?'on':'')+'">'+b+'</button>';}).join('')+'<span style="width:8px"></span>'
       +(TTG.br==='국존'?'<button type="button" data-wkv="1" class="'+(isWeek()?'on':'')+'">주 전체</button>':'')+DN.map(function(d,i){return '<button type="button" data-day="'+(i+1)+'" class="'+(!isWeek()&&TTG.day===i+1?'on':'')+'">'+d+'</button>';}).join('')
       +'<button type="button" class="mode'+(TTG.att?' on':'')+'" data-att="1"'+(isTodayView()||(isWeek()&&WEEK_OFF===0)?'':' disabled title="출결 모드는 이번 주 오늘 요일만"')+'>'+(TTG.att?'출결 모드 켜짐':'출결 모드')+'</button>'+(TTG.embed?'':'<button type="button" data-close="1">시간표로</button>')+'</div>';
-    if(TTG.att)h+='<div class="modebar"><b>출결 모드</b><span>이름을 누르면 출석 ↔ 지움 · 바로 저장 · 결석은 「결석…」을 눌러 일정 조정에서 다른 날을 잡아요 · 끌어서 옮기기는 꺼짐</span><span><i style="background:#e4e8ef"></i>출석</span><span><i style="background:#f7e3da"></i>결석</span><span><i style="background:#fff"></i>아직</span><span><b style="font-size:16px">›</b> 코칭 카드</span></div>';
+    if(TTG.att)h+='<div class="modebar"><b>출결 모드</b><span>이름을 누르면 출석 ↔ 지움 · 바로 저장 · 결석은 「결석…」을 눌러 일정 조정에서 다른 날을 잡아요 · 끌어서 옮기기는 꺼짐</span><span><i style="background:#e4e8ef"></i>출석</span><span><i style="background:#f7e3da"></i>결석</span><span><i style="background:#fff"></i>아직</span><span><b style="font-size:16px">›</b> '+(payOn()?'학생 칸(반·출결·수납)':'코칭 카드')+'</span></div>';
     if(TTG.side)h+='<div class="wrap2"><div>';
     if(isWeek())h+=weekHtml();
     else if(!M.B.length){/* [2026-11-19 MAP 채팅 188 · 계획 398 · 국존 23:01 「여기서 반으로 어떻게 들어가냐」] 수업 없는 요일에도 이 선생님 반 목록을 보여 주고 바로 연다 */
