@@ -863,13 +863,13 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('.nvwc');if(t&&
    if(b.dataset.ax){const ax=b.dataset.ax,v=b.dataset.v,set=F[ax];GRADE=null;if(ax==='t'||ax==='d')AUTO=false;if(v===''){set.clear();}else{const k=(ax==='d')?+v:v;set.has(k)?set.delete(k):set.add(k);if(ax==='st'&&k==='jd'&&set.has('jd')){F.d.clear();F.t.clear();}}draw();}});
   box.addEventListener('keydown',ev=>{if(ev.target.id==='rvq'&&ev.key==='Enter'){const b=box.querySelector('[data-rvq]');if(b)b.click();}});
   box.addEventListener('change',ev=>{if(ev.target.id==='pvT'){T=ev.target.value?+ev.target.value:null;D=null;GRADE=null;draw();load();}});}
- function setView(v){try{localStorage.setItem('gz_prep_view',v);}catch(_){}
+ function setView(v,once){if(!once)try{localStorage.setItem('gz_prep_view',v);}catch(_){}
   document.querySelectorAll('#vsw button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   const app=document.querySelector('#nv .v3app'),old=document.querySelector('#nv .nvold');if(app)app.style.display=v==='exam'?'':'none';if(old)old.style.display=v==='exam'?'':'none';
   $('pv').style.display=v==='prog'?'block':'none';if(v==='prog'&&!D&&!ERR)load();}
  function mount(){const nv=$('nv');if(!nv||$('vsw'))return;const sw=document.createElement('div');sw.id='vsw';sw.innerHTML='<button data-v="prog">학생별 진도·채점 <small style="font-weight:400">— 오늘 수업 학생</small></button><button data-v="exam">수업 교안 확인 <small style="font-weight:400">— 시험별 범위·교안·마감</small></button>';
   nv.insertBefore(sw,nv.firstChild);const pv=document.createElement('div');pv.id='pv';sw.after(pv);bind();sw.onclick=ev=>{const b=ev.target.closest('button');if(b)setView(b.dataset.v);};
-  let v='prog';try{v=localStorage.getItem('gz_prep_view')||'prog';}catch(_){}if(v!=='exam')v='prog';setView(v);}
+  let v='prog';try{v=localStorage.getItem('gz_prep_view')||'prog';}catch(_){}if(v!=='exam')v='prog';let once=null;try{once=sessionStorage.getItem('gz_prep_once');if(once)sessionStorage.removeItem('gz_prep_once');}catch(_){}if(once==='exam')setView('exam',true);else setView(v);}
  window.pvSetView=setView;window.pvReload=()=>{D=null;load();};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();
