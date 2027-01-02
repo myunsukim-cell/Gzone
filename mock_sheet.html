@@ -430,6 +430,49 @@ body{margin:0;background:var(--kz-page-bg);font-family:Pretendard,sans-serif}
 .kz-mock-gap{height:10px}
 .kz-ui [hidden]{display:none!important}
 .kz-mock-list .kz-btn[aria-pressed="true"] .kz-muted{color:inherit;opacity:.8}
+
+/* 567번(2027-01-02): 지문 독해 난이도 표 · 단락별 색. 색은 공통규격 이름으로 쓰고, 규격에 없는 단락 색 넷은 kz- 이름으로 여기서 정의한다 */
+.kz-ui{--kz-para-1-bg:#dff3e4;--kz-para-1-line:#2e9e57;--kz-para-2-bg:#fff4bf;--kz-para-2-line:#d9a900;--kz-para-3-bg:#ffdcb8;--kz-para-3-line:#ee7d11;--kz-para-4-bg:#ffc9c9;--kz-para-4-line:#dc2f2f}
+.kz-mock-head{padding:12px 16px 4px}
+.kz-mock-head p{margin:0 0 8px;font-size:14px;line-height:1.6;color:var(--kz-muted-text)}
+.kz-mock-head p.big{font-size:20px;font-weight:700;color:var(--jc-color-navy);line-height:1.45}
+.kz-mock-sqc .gs{display:flex;flex-wrap:wrap;gap:4px;min-height:28px}
+.kz-mock-sqc i{font-style:normal;width:36px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.kz-mock-sqc i.o,.lg.o{background:var(--jc-color-info-bg);color:var(--jc-color-navy)}
+.kz-mock-sqc i.x,.lg.x{background:var(--jc-color-navy);color:var(--jc-color-text-inverse)}
+.kz-ui .kz-mock-t td.kz-mock-sqc.hard{background:var(--kz-muted-bg)}
+.kz-ui .kz-mock-t th.kz-mock-ax{text-align:center}
+.kz-ui .kz-mock-t th.kz-mock-sw{width:9%}.kz-ui .kz-mock-t th.kz-mock-pw{width:27%}
+.kz-mock-ax span{font-weight:400;font-size:12px;color:var(--kz-muted-text)}
+.kz-mock-ax span:first-child{float:left}.kz-mock-ax span:last-child{float:right}
+.lg{display:inline-block;width:14px;height:12px;border-radius:3px;vertical-align:-1px;margin-left:8px}
+.kz-ui .kz-mock-t td.kz-mock-kc{font-size:15px}
+.kz-ui .kz-mock-t td.kz-mock-kc small{display:block;font-size:12px;font-weight:400;color:var(--kz-muted-text)}
+.kz-ui .kz-mock-t td.kz-mock-kc.b{background:var(--jc-color-warning-bg);color:var(--jc-color-text)}
+.kz-ui .kz-mock-t td.kz-mock-kc.b small{color:var(--jc-color-text);font-weight:700}
+.kz-ui .kz-mock-t td.kz-mock-kc.none{color:var(--kz-muted-text);font-size:13px}
+.kz-ui .kz-mock-mx td{padding:8px 12px;vertical-align:middle}
+.kz-ui .kz-mock-mx{min-width:760px}
+.kz-ui .kz-mock-t td.kz-mock-sqc.nos{background:repeating-linear-gradient(135deg,transparent 0 6px,var(--kz-muted-bg) 6px 12px)}
+.kz-ui .kz-mock-mx td:first-child{white-space:nowrap}
+.kz-ui .kz-mock-sqc.nos i.o{background:var(--jc-color-surface);border:1px solid var(--kz-line);color:var(--kz-muted-text)}
+.kz-mock-t .rk{font-size:12px}
+.kz-mock-lg2{display:flex;gap:16px;flex-wrap:wrap;padding:4px 16px 8px;font-size:13px}
+.kz-mock-lg2 i{display:inline-block;width:16px;height:16px;border:2px solid;border-radius:4px;vertical-align:-3px;margin-right:4px}
+.kz-para-c1{background:var(--kz-para-1-bg);border-color:var(--kz-para-1-line)}.kz-para-c2{background:var(--kz-para-2-bg);border-color:var(--kz-para-2-line)}.kz-para-c3{background:var(--kz-para-3-bg);border-color:var(--kz-para-3-line)}.kz-para-c4{background:var(--kz-para-4-bg);border-color:var(--kz-para-4-line)}
+.kz-mock-bd{padding:0 16px 16px}
+.kz-mock-pt{margin:16px 0 8px;font-size:15px}.kz-mock-pt span{font-size:12px;color:var(--kz-muted-text)}
+.kz-mock-pp{display:flex;gap:12px;border-left-width:6px;border-left-style:solid;border-radius:6px;padding:8px 12px;margin-bottom:4px;font-size:13.5px;line-height:1.65;break-inside:avoid;color:var(--jc-color-text)}
+.kz-mock-pp p{margin:0;flex:1}
+.kz-mock-pp em{font-style:normal;font-weight:700;min-width:52px}.kz-mock-pp em small{display:block;font-size:12px;font-weight:600}
+.kz-mock-wrap .kz-table-wrap{overflow-x:auto}
+.kz-ui .kz-mock-t .kz-badge{white-space:nowrap}
+.kz-mock-pick .kz-mock-row>label{width:100%}
+.kz-mock-wrap .kz-btn,.kz-mock-list .kz-btn{min-height:44px}.kz-mock-row input[type=text]{height:44px}.kz-mock-ans label{min-height:44px}
+@media (max-width:639px){.kz-mock-wrap{padding:12px}.kz-mock-info{grid-template-columns:1fr 1fr}.kz-mock-info div{border-right:0;border-bottom:1px solid var(--kz-line)}.kz-mock-row input[type=text]{min-width:0;flex:1;height:44px}.kz-mock-list .kz-btn{min-height:44px}.kz-mock-ans label{min-height:44px}.kz-mock-ans select{height:44px}.kz-mock-pp{flex-direction:column;gap:2px}.kz-mock-pp em small{display:inline;margin-left:6px}.kz-mock-rx dl{grid-template-columns:1fr}.kz-mock-head p.big{font-size:17px}.kz-mock-wrap .kz-card{overflow-x:auto}.kz-ui .kz-mock-mx{min-width:0;display:block}.kz-ui .kz-mock-mx thead{display:none}.kz-ui .kz-mock-mx tbody{display:block}.kz-ui .kz-mock-t:not(.kz-mock-mx){min-width:640px}.kz-ui .kz-mock-t:not(.kz-mock-mx) td,.kz-ui .kz-mock-t:not(.kz-mock-mx) th{word-break:keep-all}.kz-ui .kz-mock-t:not(.kz-mock-mx) td:first-child,.kz-ui .kz-mock-t:not(.kz-mock-mx) td.num{white-space:nowrap}.kz-ui .kz-mock-mx tr{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--kz-line);padding:8px 0}.kz-ui .kz-mock-mx td{display:block;border:0;padding:4px 2px;text-align:center;flex:1 1 0;min-width:0}.kz-ui .kz-mock-mx td:first-child,.kz-ui .kz-mock-mx td.psg{flex:0 0 100%;max-width:none;box-sizing:border-box;text-align:left;padding:2px 12px;white-space:normal}.kz-ui .kz-mock-mx td[data-l]::before{content:attr(data-l);display:block;font-size:12px;font-weight:400;color:var(--kz-muted-text);margin-bottom:4px}.kz-mock-sqc .gs{justify-content:center}.kz-ui .kz-mock-t td.kz-mock-kc{font-size:13px}}
+@media print{#print,#back{display:none!important}.kz-ui .kz-mock-t:not(.kz-mock-mx) td{word-break:keep-all}.kz-table-wrap .kz-mock-t:not(.kz-mock-mx) td:nth-child(2),.kz-ui .kz-mock-t td.num{white-space:nowrap}.kz-card-head{break-after:avoid;page-break-after:avoid}.kz-card-head+.kz-mock-rx{break-before:avoid;page-break-before:avoid}.kz-ui,.kz-ui *{font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","NanumGothic","Noto Sans KR",sans-serif!important}.kz-ui .kz-mock-mx{min-width:0}.kz-mock-head{padding:6px 10px 2px}.kz-mock-head p{font-size:10px}.kz-mock-head p.big{font-size:13px}.kz-mock-sqc i{width:20px;height:16px;font-size:9px;border-radius:3px}.kz-mock-sqc .gs{gap:2px;min-height:16px}.kz-ui .kz-mock-mx td{padding:3px 5px}.kz-ui .kz-mock-t td.kz-mock-kc{font-size:10px}.kz-ui .kz-mock-t td.kz-mock-kc small,.kz-mock-t .rk,.kz-mock-ax span{font-size:8.5px}
+ /* 인쇄판: 단락 글은 빼고 단락 번호와 색만(국존 2027-01-02 01:59 「이 색깔만」) */
+ .kz-mock-pp p{display:none}.kz-mock-ppw{display:flex;flex-wrap:wrap;gap:4px}.kz-mock-pp{margin:0;padding:3px 10px;font-size:10px;border-left-width:5px}.kz-mock-pp em{min-width:0}.kz-mock-pp em small{display:inline;margin-left:5px;font-size:9px}.kz-mock-pt{margin:6px 0 3px;font-size:10.5px}.kz-mock-pt span{font-size:9px}.kz-mock-lg2{font-size:9.5px;padding:0 10px 4px}.kz-mock-bd{padding:0 10px 8px}.kz-mock-note,.kz-mock-leg{font-size:9px;padding:4px 10px}}
 </style></head><body>
 <div class="kz-ui"><div class="kz-mock-wrap">
 <div class="kz-mock-top"><div><h1 class="kz-page-title" style="margin:0">모의고사 분석지</h1><p class="kz-page-sub" style="margin:4px 0 0">영역별 성취, 오답 사고 패턴, 틀린 문항 클리닉, 종합 진단을 차례로 봅니다.</p></div>
@@ -458,14 +501,14 @@ const pct=(a,b)=>b?Math.round(a*100/b):0;
 const GB={'최상':'kz-badge-danger','상':'kz-badge-warning','중':'kz-badge-secondary','하':'kz-badge-outline'};
 const short=s=>String(s||'').replace(/\(\d{4}-\d{1,2}[^)]*\)\s*$/,'');
 function render(d){
- D=d;const I=d.items||[],PW={};(d.passages||[]).forEach(p=>PW[p.w]=p);
+ D=d;const I=d.items||[],PW={};(d.passages||[]).forEach(p=>PW[p.w]=p);I.forEach(x=>{const p=x.w&&PW[x.w];x.st=p&&p.stage!=null?+p.stage:null;});
  const any=I.some(x=>x.pick!=null||true)&&d.answered>0;
  if(!any){$('out').innerHTML='<p class="kz-mock-note">아직 이 학생의 답이 들어 있지 않습니다.</p>';$('print').hidden=true;return;}
  const mul=I.some(x=>x.rate>1||(x.o||[]).some(v=>v>1))?1:100,R=v=>v==null?null:Math.round(v*mul);
  I.forEach(x=>{x.ok=x.pick!=null&&String(x.pick)===String(x.ans);x.sc=x.score||0;});
  const wrong=I.filter(x=>!x.ok),tot=I.reduce((a,x)=>a+x.sc,0),got=I.reduce((a,x)=>a+(x.ok?x.sc:0),0);
  /* 지문 묶음 */
- const G=[],GM={};I.forEach(x=>{const k=x.w?('w'+x.w):('p'+(x.passage||x.q));let g=GM[k];if(!g){g=GM[k]={area:x.area,name:short(x.passage)||'-',p:x.w?PW[x.w]:null,n:0,ok:0,s:0,gs:0,wr:[]};G.push(g);}g.n++;g.s+=x.sc;if(x.ok){g.ok++;g.gs+=x.sc;}else g.wr.push(x.q);});
+ const G=[],GM={};I.forEach(x=>{const k=x.w?('w'+x.w):('p'+(x.passage||x.q));let g=GM[k];if(!g){g=GM[k]={area:x.area,name:short(x.passage)||'-',p:x.w?PW[x.w]:null,n:0,ok:0,s:0,gs:0,wr:[]};G.push(g);}x.g=g;g.n++;g.s+=x.sc;if(x.ok){g.ok++;g.gs+=x.sc;}else g.wr.push(x.q);});
  const hasKar=G.some(g=>g.p&&g.p.grid),hasToc=G.some(g=>g.p&&g.p.toc);
  const tocLine=g=>!(g.p&&g.p.toc)?'<span class="psg">'+(g.p?'독본 지도에 아직 자리 없음':'')+'</span>':g.p.toc.map(t=>E(t.area)+' · '+E(t.major)+(t.minor?' '+E(t.minor):'')+' · '+(t.stage==null?'-':t.stage)+'단계 · 학습 순번 '+(t.order==null?'-':t.order)).join('<br>');
  let h='';
@@ -474,14 +517,32 @@ function render(d){
  /* [국존 2026-12-31 20:15 「모의고사마다 kar 난이도가 다름 … 영역별 성취도만 가지고는 정말 거기가 약한지 알 수 없음」] 약한지는 득점률이 아니라 전국 평균(전국 정답률대로 맞혔을 때의 점수)과의 차이로 본다 */
  const hasEx=AR.every(a=>a.rn===a.n),df=v=>(v>0?'+':'')+(Math.round(v*10)/10),dcell=v=>'<td class="num '+(v<0?'lost':'')+'"><b>'+df(v)+'</b></td>';
  let t1=tbl(['영역','문항 수','맞힌 문항','득점','성취도',''].concat(hasEx?['전국 평균','전국 평균과의 차이']:[]),AR.map(a=>'<tr><td><b>'+E(a.k)+'</b></td><td class="num">'+a.n+'</td><td class="num">'+a.ok+'</td><td class="num">'+a.gs+' / '+a.s+'</td><td class="num"><b>'+pct(a.gs,a.s)+'%</b></td>'+bar(pct(a.gs,a.s))+(hasEx?'<td class="num">'+(Math.round(a.ex*10)/10)+'</td>'+dcell(a.gs-a.ex):'')+'</tr>').join(''));
- t1+='<div class="kz-mock-gap"></div>'+tbl(['영역','지문'].concat(hasKar?['KAR 등급','Lv']:[]).concat(['맞힌 문항','득점','틀린 번호']).concat(hasKar||hasToc?['독본 지도 자리']:[]),G.map(g=>'<tr><td>'+E(g.area)+'</td><td class="psg" style="max-width:300px">'+E(g.name)+'</td>'+(hasKar?'<td class="num">'+(g.p&&g.p.grid?'<span class="kz-badge '+(GB[g.p.grid]||'')+'">'+E(g.p.grid)+'</span>':'')+'</td><td class="num">'+(g.p&&g.p.lv!=null?'Lv '+g.p.lv:'')+'</td>':'')+'<td class="num">'+g.ok+' / '+g.n+'</td><td class="num">'+g.gs+' / '+g.s+'</td><td class="num '+(g.wr.length?'lost':'')+'">'+g.wr.join(' · ')+'</td>'+(hasKar||hasToc?'<td style="font-size:12px">'+tocLine(g)+'</td>':'')+'</tr>').join(''));
- const GR={};let grRows='';
- if(hasKar){I.forEach(x=>{const p=x.w&&PW[x.w];if(!(p&&p.grid))return;const r=GR[p.grid]=GR[p.grid]||[0,0];r[0]++;if(x.ok)r[1]++;});
-  grRows=['하','중','상','최상'].filter(k=>GR[k]).map(k=>'<tr><td><b>'+k+'</b></td><td class="num">'+GR[k][0]+'</td><td class="num">'+GR[k][1]+'</td><td class="num"><b>'+pct(GR[k][1],GR[k][0])+'%</b></td>'+bar(pct(GR[k][1],GR[k][0]))+'</tr>').join('');
-  t1+='<div class="kz-mock-gap"></div>'+tbl(['지문 KAR 등급','문항 수','맞힌 문항','성취도',''],grRows);}
+ const ST5=[1,2,3,4,5],sq=a=>'<div class="gs">'+a.map(x=>'<i class="'+(x.ok?'o':'x')+'">'+(x.ok?'':'×')+x.q+'</i>').join('')+'</div>',cnt=a=>[a.filter(x=>x.ok).length,a.length];
+ const axH=(c1,w,nt)=>'<thead><tr><th rowspan="2">'+c1+'</th>'+(w?'<th rowspan="2" class="kz-mock-pw">지문</th>':'')+'<th class="kz-mock-ax" colspan="5"><span>쉬운 지문</span><b>지문 독해 난이도 — 단계가 높을수록 읽기 어려운 지문</b><span>어려운 지문</span></th><th rowspan="2">단계가 아직<br>없는 지문</th>'+(nt?'':'<th rowspan="2">맞힌 문항</th>')+'</tr><tr>'+ST5.map(k=>'<th class="kz-mock-sw">'+k+'단계</th>').join('')+'</tr></thead>';
+ const mxRow=(head,mid,a,nt)=>'<tr><td><b>'+head+'</b></td>'+(mid==null?'':'<td class="psg">'+mid+'</td>')+ST5.map(k=>'<td data-l="'+k+'단계" class="kz-mock-sqc'+(k>=4?' hard':'')+'">'+sq(a.filter(x=>x.st===k))+'</td>').join('')+'<td data-l="단계 없음" class="kz-mock-sqc nos">'+sq(a.filter(x=>x.st==null))+'</td>'+(nt?'':'<td data-l="맞힌 문항" class="num"><b>'+cnt(a).join(' / ')+'</b></td>')+'</tr>';
+ const pool=((d.passages||[]).find(p=>p.pool)||{}).pool||0;
+ const pName=g=>{const p=g.p;if(!(p&&p.stage!=null))return E(g.name);let s=E(g.name)+' <b>'+p.stage+'단계</b>';if(p.src==='para'&&p.rank&&p.pool)s+='<br><span class="rk">'+(p.rank*2<=p.pool?'어려운 쪽 '+Math.max(1,Math.round(p.rank*100/p.pool)):'쉬운 쪽 '+Math.max(1,Math.round((p.pool-p.rank+1)*100/p.pool)))+'% · 독서 지문 '+p.pool+'편 가운데 '+p.rank+'번째</span>';return s;};
+ const staged=I.filter(x=>x.st!=null),hiI=staged.filter(x=>x.st>=4),loI=staged.filter(x=>x.st<4),hiC=cnt(hiI),loC=cnt(loI);
+ let mxHead='<div class="kz-mock-head">';
+ if(!staged.length)mxHead+='<p>이 시험에는 지문 독해 난이도가 정해진 지문이 아직 없습니다. 지문의 단락 값이 매겨지면 이 표가 저절로 채워집니다.</p>';
+ else{if(hiC[1])mxHead+='<p class="big">4 ~ 5단계의 어려운 지문에서 '+hiC[1]+'문항 가운데 '+hiC[0]+'문항을 맞혔습니다.'+(hiC[0]/hiC[1]>=.6?' 어려운 지문도 읽어 냅니다.':' 어려운 지문에서 약합니다.')+'</p>';
+  mxHead+='<p>지문 독해 난이도가 정해진 지문은 '+staged.length+'문항입니다.'+(loC[1]?' 1 ~ 3단계 지문 '+loC[1]+'문항 가운데 '+loC[0]+'문항':'')+(loC[1]&&hiC[1]?',':'')+(hiC[1]?' 4 ~ 5단계 지문 '+hiC[1]+'문항 가운데 '+hiC[0]+'문항':'')+'을 맞혔습니다.</p>';}
+ mxHead+='</div><div class="kz-mock-leg">네모 하나가 한 문항이고 숫자는 문항 번호입니다. <i class="lg o"></i> 맞힘 <i class="lg x"></i> 틀림(번호 앞에 ×) · 지문 독해 난이도(KAR)는 문항이 아니라 그 지문을 읽는 난이도입니다. 1단계가 가장 쉽고 5단계가 가장 어렵습니다. 4단계와 5단계 칸에 틀린 문항이 많으면 고난도 독해력이 필요하다는 뜻입니다.</div>';
+ t1+='<div class="kz-mock-gap"></div>'+mxHead+'<div class="kz-table-wrap"><table class="kz-table kz-mock-t kz-mock-mx">'+axH('영역',true,true)+'<tbody>'+AR.map(a=>mxRow(E(a.k),G.filter(g=>I.some(x=>x.g===g&&(x.area||'-')===a.k)).map(pName).join('<br>'),I.filter(x=>(x.area||'-')===a.k),true)).join('')+'</tbody></table></div>';
+ const GR={};
+
+
+
  const KL=[],KM={};I.forEach(x=>{if(!x.kla)return;let k=KM[x.kla];if(!k){k=KM[x.kla]={k:x.kla,tip:x.kla_tip,o:x.kla_o||99,n:0,ok:0,r:0,rn:0};KL.push(k);}k.n++;if(x.ok)k.ok++;if(x.rate!=null){k.r+=R(x.rate);k.rn++;}});KL.sort((a,b)=>a.o-b.o);
- if(KL.length)t1+='<div class="kz-mock-gap"></div>'+tbl(['문항 유형','무엇을 묻는 문항인가','맞힌 문항','성취도','','전국 평균 정답률'],KL.map(k=>'<tr><td><b>'+E(k.k)+'</b></td><td class="psg">'+E(k.tip)+'</td><td class="num">'+k.ok+' / '+k.n+'</td><td class="num"><b>'+pct(k.ok,k.n)+'%</b></td>'+bar(pct(k.ok,k.n))+'<td class="num">'+(k.rn?Math.round(k.r/k.rn)+'%':'')+'</td></tr>').join(''));
- h+=card('영역별 성취',t1,(hasEx?'「전국 평균」은 전국 정답률대로 맞혔을 때 그 영역에서 받는 점수입니다. 시험마다 난이도가 달라서, 약한 영역은 성취도가 아니라 「전국 평균과의 차이」로 봅니다. ':'이 시험은 전국 정답률이 없어 성취도만 나옵니다. 성취도만으로는 약한 영역을 판정하지 않습니다. ')+(hasKar?'KAR 등급과 Lv는 지문이 읽기에 얼마나 어려운지를 잰 값입니다.':''));
+
+ h+=card('영역별 성취',t1,(hasEx?'「전국 평균」은 전국 정답률대로 맞혔을 때 그 영역에서 받는 점수입니다. 시험마다 난이도가 달라서, 약한 영역은 성취도가 아니라 「전국 평균과의 차이」로 봅니다. ':'이 시험은 전국 정답률이 없어 성취도만 나옵니다. 성취도만으로는 약한 영역을 판정하지 않습니다. ')+(pool?'독서 지문의 단계는 가장 어려운 단락의 값으로 독서 지문 '+pool+'편을 다섯으로 나눈 것이고, 「어려운 쪽 몇 %」와 「쉬운 쪽 몇 %」는 그 안에서의 자리입니다. ':'')+'시의 단계는 독본 지도의 단계라 독서 지문의 단계와 다른 자로 잰 값입니다. 작품이 둘 이상인 지문은 가장 높은 단계의 칸에 놓았습니다. 단락 값이 아직 없는 독서 지문, 소설, 화법과 작문 같은 지문은 「단계가 아직 없는 지문」 칸에 놓았습니다.');
+ /* [국존 2027-01-02 01:59 「모의고사 분석지에는 독서 지문의 경우 이 색깔만, 단락별로 표현하면 됨.」] 독서 지문 단락별 색. 화면에는 단락 글과 색, 인쇄에는 단락 번호와 색만 */
+ const CL=['','쉬움','보통','어려움','매우 어려움'],PG=G.filter(g=>g.p&&g.p.paras&&g.p.paras.length);
+ if(PG.length){const qs=g=>{const a=I.filter(x=>x.w===g.p.w).map(x=>x.q);return a.length?Math.min.apply(null,a)+'~'+Math.max.apply(null,a)+'번':'';};
+  h+=card('독서 지문 — 단락별 읽기 난이도(KAR)','<div class="kz-mock-note">그 단락의 글이 읽기에 얼마나 어려운지를 색으로 보입니다.</div><div class="kz-mock-lg2">'+[1,2,3,4].map(c=>'<span><i class="kz-para-c'+c+'"></i>'+CL[c]+'</span>').join('')+'</div><div class="kz-mock-bd">'+PG.map(g=>'<div class="kz-mock-pt"><b>'+E(g.name)+'</b> <span>'+E(g.area)+' · '+qs(g)+'</span></div><div class="kz-mock-ppw">'+g.p.paras.map(p=>'<div class="kz-mock-pp kz-para-c'+p.c+'"><em>'+E(p.k)+'<small>'+(CL[p.c]||'')+'</small></em><p>'+E(p.t||'')+'</p></div>').join('')+'</div>').join('')+'</div>');}
+ /* [국존 2026-12-31 21:23 「여기에 질문 유형을 더해야 함」] 질문 유형 × 지문 독해 난이도 */
+ if(KL.length){const kw2=KL.map(k=>({k:k.k,w:I.filter(x=>x.kla===k.k&&!x.ok).length})).sort((a,b)=>b.w-a.w)[0];
+  h+=card('질문 유형 — 질문 유형과 지문 독해 난이도','<div class="kz-mock-head"><p>'+(kw2&&kw2.w?'틀린 문항이 가장 많은 질문 유형은 「'+E(kw2.k)+'」입니다('+kw2.w+'문항).':'틀린 문항이 없습니다.')+'</p></div><div class="kz-table-wrap"><table class="kz-table kz-mock-t kz-mock-mx">'+axH('질문 유형',false)+'<tbody>'+KL.map(k=>mxRow(E(k.k)+(k.tip?'</b><br><span class="rk">'+E(k.tip)+'</span><b>':''),null,I.filter(x=>x.kla===k.k))).join('')+'</tbody></table></div>');}
  /* [국존 2026-12-31 20:03 「그 이전에 본 모의고사 성적과 비교」] 이 학생의 답이 들어 있는 모의고사를 시행 순으로 */
  const TR=d.trend||[],big=k=>/독서/.test(k)?'독서':/화작|언매|화법|작문|문법|매체/.test(k)?'화작 · 언매':'문학',BG=['독서','문학','화작 · 언매'];
  const trB=t=>{const o={};(t.areas||[]).forEach(a=>{const g=big(a.k||'');o[g]=o[g]||[0,0,0,true];o[g][0]+=a.gs;o[g][1]+=a.s;if(a.ex==null)o[g][3]=false;else o[g][2]+=a.ex;});return o;};
@@ -489,15 +550,19 @@ function render(d){
  if(TR.length>=2){const tn=t=>short(t.name).replace(/\((화법과 작문|언어와 매체)\)/,'').trim(),lab=t=>t.y+'년 '+t.m+'월';
   const W=560,Hh=130,X=i=>50+i*(W-100)/(TR.length-1),Y=v=>Hh-26-(v/100)*(Hh-56);
   const exPts=TR.map((t,i)=>t.ex==null?null:X(i)+','+Y(t.ex*100/(t.total||100))).filter(Boolean);
-  const svg='<svg viewBox="0 0 '+W+' '+Hh+'" style="width:100%;max-width:'+W+'px;display:block;margin:8px 16px">'+(exPts.length>1?'<polyline fill="none" stroke="var(--kz-muted-text)" stroke-width="1.5" stroke-dasharray="5 4" points="'+exPts.join(' ')+'"/>':'')+'<polyline fill="none" stroke="var(--jc-color-navy)" stroke-width="2.5" points="'+TR.map((t,i)=>X(i)+','+Y(t.score*100/(t.total||100))).join(' ')+'"/>'+TR.map((t,i)=>(t.ex==null?'':'<circle cx="'+X(i)+'" cy="'+Y(t.ex*100/(t.total||100))+'" r="3" fill="var(--kz-muted-text)"/><text x="'+X(i)+'" y="'+(Y(t.ex*100/(t.total||100))+16)+'" text-anchor="middle" font-size="11" fill="var(--kz-muted-text)">전국 평균 '+t.ex+'</text>')+'<circle cx="'+X(i)+'" cy="'+Y(t.score*100/(t.total||100))+'" r="'+(t.cur?6:4)+'" fill="'+(t.cur?'var(--jc-color-orange)':'var(--jc-color-navy)')+'"/><text x="'+X(i)+'" y="'+(Y(t.score*100/(t.total||100))-10)+'" text-anchor="middle" font-size="13" font-weight="700" fill="var(--jc-color-navy)">'+t.score+'</text><text x="'+X(i)+'" y="'+(Hh-4)+'" text-anchor="middle" font-size="11" fill="var(--kz-muted-text)">'+lab(t)+'</text>').join('')+'</svg>';
+  const svg='<svg viewBox="0 0 '+W+' '+Hh+'" style="width:100%;max-width:'+W+'px;display:block;margin:8px 16px">'+(exPts.length>1?'<polyline fill="none" stroke="var(--kz-muted-text)" stroke-width="1.5" stroke-dasharray="5 4" points="'+exPts.join(' ')+'"/>':'')+'<polyline fill="none" stroke="var(--jc-color-navy)" stroke-width="2.5" points="'+TR.map((t,i)=>X(i)+','+Y(t.score*100/(t.total||100))).join(' ')+'"/>'+TR.map((t,i)=>(t.ex==null?'':'<circle cx="'+X(i)+'" cy="'+Y(t.ex*100/(t.total||100))+'" r="3" fill="var(--kz-muted-text)"/><text x="'+X(i)+'" y="'+(Y(t.ex*100/(t.total||100))+16)+'" text-anchor="middle" font-size="12" fill="var(--kz-muted-text)">전국 평균 '+t.ex+'</text>')+'<circle cx="'+X(i)+'" cy="'+Y(t.score*100/(t.total||100))+'" r="'+(t.cur?6:4)+'" fill="'+(t.cur?'var(--jc-color-orange)':'var(--jc-color-navy)')+'"/><text x="'+X(i)+'" y="'+(Y(t.score*100/(t.total||100))-10)+'" text-anchor="middle" font-size="13" font-weight="700" fill="var(--jc-color-navy)">'+t.score+'</text><text x="'+X(i)+'" y="'+(Hh-4)+'" text-anchor="middle" font-size="12" fill="var(--kz-muted-text)">'+lab(t)+'</text>').join('')+'</svg>';
   const gc=(o,g)=>!o[g]?'<td class="num">–</td>':o[g][3]?'<td class="num '+(o[g][0]-o[g][2]<0?'lost':'')+'">'+o[g][0]+' / '+o[g][1]+' · <b>'+df(o[g][0]-o[g][2])+'</b></td>':'<td class="num">'+o[g][0]+' / '+o[g][1]+' · <span class="psg">정답률 없음</span></td>';
   const rowsT=TR.map(t=>{const o=trB(t);return '<tr><td'+(t.cur?' class="cur"':'')+'>'+E(tn(t))+(t.cur?' (이번)':'')+'</td><td class="num"><b>'+t.score+'</b> / '+t.total+'</td><td class="num">'+(t.ex==null?'<span class="psg">정답률 없음</span>':t.ex)+'</td>'+(t.ex==null?'<td class="num">–</td>':dcell(t.score-t.ex))+BG.map(g=>gc(o,g)).join('')+'</tr>';}).join('');
   const cur=TR.find(t=>t.cur)||TR[TR.length-1],ak=(cur.areas||[]).map(a=>a.k),ord=AR.map(a=>a.k).filter(k=>ak.indexOf(k)>=0);
   const rowsA=ord.map(k=>'<tr><td><b>'+E(k)+'</b></td>'+TR.map(t=>{const a=(t.areas||[]).find(x=>x.k===k);return '<td class="num'+(t.cur?' cur':'')+(a&&a.ex!=null&&a.gs-a.ex<0?' lost':'')+'">'+(a?a.gs+' / '+a.s+(a.ex!=null?' · '+df(a.gs-a.ex):''):'–')+'</td>';}).join('')+'</tr>').join('');
-  const GRD=['하','중','상','최상'].filter(g=>TR.some(t=>(t.kar||[]).some(k=>k.g===g)));
-  const rowsK=GRD.map(g=>'<tr><td><b>'+g+'</b></td>'+TR.map(t=>{const k=(t.kar||[]).find(x=>x.g===g);return '<td class="num'+(t.cur?' cur':'')+'">'+(!t.kar_n?'<span class="psg">지문 KAR 없음</span>':k?k.ok+' / '+k.n+'문항 · '+pct(k.ok,k.n)+'%'+(k.ex!=null?' · 전국 평균과 '+df(k.gs-k.ex):''):'–')+'</td>';}).join('')+'</tr>').join('');
+  const ci=TR.indexOf(cur),two=(ci>0?[TR[ci-1],cur]:[cur]).filter(t=>t&&t.st);let rowsK='',weak=[];
+  if(two.length===2){const M={},ord2=[];two.forEach(t=>t.st.forEach(s=>{let m=M[s.k];if(!m){m=M[s.k]={};ord2.push(s.k);}const key=s.stage==null?'n':s.stage,c=m[key]=m[key]||[0,0];c[0]+=s.ok;c[1]+=s.n;}));
+   const ks=AR.map(a=>a.k).filter(k=>M[k]).concat(ord2.filter(k=>!AM[k]));
+   rowsK=ks.map(k=>{const m=M[k];let o=0,n=0;const tds=[1,2,3,4,5].map(s=>{const c=m[s];if(!c)return '<td data-l="'+s+'단계" class="num kz-mock-kc none">-</td>';o+=c[0];n+=c[1];const f=c[1]>=3&&c[0]/c[1]<.6;if(f)weak.push(k+' '+s+'단계 지문');return '<td data-l="'+s+'단계" class="num kz-mock-kc'+(f?' b':'')+'"><b>'+c[0]+' / '+c[1]+'</b><small>'+pct(c[0],c[1])+'%'+(f?' · 약함':'')+'</small></td>';}).join('');const u=m.n;if(u){o+=u[0];n+=u[1];}
+    return '<tr><td><b>'+E(k)+'</b></td>'+tds+'<td data-l="단계 없음" class="num kz-mock-kc none">'+(u?u[0]+' / '+u[1]:'-')+'</td><td data-l="맞힌 문항" class="num"><b>'+o+' / '+n+'</b></td></tr>';}).join('');}
+
   const noK=TR.filter(t=>!t.kar_n).map(lab),noR=TR.filter(t=>t.ex==null).map(lab);
-  h+=card('지난 모의고사와 비교',svg+tbl(['시험','점수','전국 평균','전국 평균과의 차이'].concat(BG.map(g=>g+' (득점 · 차이)')),rowsT)+'<div class="kz-mock-gap"></div>'+tbl(['영역 (득점 · 전국 평균과의 차이)'].concat(TR.map(lab)),rowsA)+(GRD.length?'<div class="kz-mock-gap"></div>'+tbl(['지문 KAR 등급'].concat(TR.map(lab)),rowsK):''),'시험마다 난이도가 달라 점수와 성취도를 그대로 견주지 않습니다. 「전국 평균」은 전국 정답률대로 맞혔을 때의 점수이고, 시험끼리는 「전국 평균과의 차이」로 견줍니다. 지문의 난이도는 KAR 등급별로 따로 봅니다.'+(noR.length?' 전국 정답률이 없는 시험: '+noR.join(' · ')+'.':'')+(noK.length?' 지문 KAR이 없어 등급별로 견주지 못하는 시험: '+noK.join(' · ')+'.':'')+' 영역 칸의 「–」는 그 시험에 그 이름의 영역이 없다는 뜻입니다.');
+  h+=card('지난 모의고사와 비교',svg+tbl(['시험','점수','전국 평균','전국 평균과의 차이'].concat(BG.map(g=>g+' (득점 · 차이)')),rowsT)+'<div class="kz-mock-gap"></div>'+tbl(['영역 (득점 · 전국 평균과의 차이)'].concat(TR.map(lab)),rowsA)+(rowsK?'<div class="kz-mock-gap"></div><div class="kz-mock-head"><p><b>최근 두 시험을 합쳐 본 표</b> — '+E(tn(two[0]))+'와 '+E(tn(two[1]))+'. '+(weak.length?'두 시험을 합쳐 약한 곳은 '+weak.join(', ')+'입니다.':'두 시험을 합쳐 약하다고 판정한 곳은 없습니다.')+'</p></div><div class="kz-table-wrap"><table class="kz-table kz-mock-t kz-mock-mx">'+axH('영역',false)+'<tbody>'+rowsK+'</tbody></table></div>':''),'시험마다 난이도가 달라 점수와 성취도를 그대로 견주지 않습니다. 「전국 평균」은 전국 정답률대로 맞혔을 때의 점수이고, 시험끼리는 「전국 평균과의 차이」로 견줍니다. 합쳐 본 표의 칸은 맞힌 문항 / 문항이고, 두 시험을 합쳐 문항이 3개 이상인 칸에서 60%보다 낮으면 「약함」으로 적습니다. 지문 독해 난이도는 시험이 달라도 같은 자로 잰 값이라 합쳐서 볼 수 있습니다.'+(noR.length?' 전국 정답률이 없는 시험: '+noR.join(' · ')+'.':'')+' 영역 칸의 「–」는 그 시험에 그 이름의 영역이 없다는 뜻입니다.');
   const RT=TR.filter(t=>t.ex!=null);
   flow=TR.map(t=>lab(t)+' '+t.score+'점'+(t.ex!=null?'(전국 평균과 '+df(t.score-t.ex)+')':'(정답률 없음)')).join(' → ')+'.';
   if(RT.length>=2){const a=RT[0],z=RT[RT.length-1],d1=Math.round(((z.score-z.ex)-(a.score-a.ex))*10)/10;flow+=' 점수는 '+df(z.score-a.score)+'점이지만 전국 평균과의 차이로 보면 '+df(d1)+'점입니다.';
@@ -505,40 +570,40 @@ function render(d){
    weakNote=wk.length?'정답률이 있는 '+RT.length+'번의 시험 모두에서 전국 평균보다 낮은 묶음은 '+wk.join(' · ')+'입니다.':'정답률이 있는 '+RT.length+'번의 시험 모두에서 전국 평균보다 낮은 묶음은 없습니다.'+(lowest?' 전국 평균과의 차이가 가장 작은 묶음은 '+lowest[0]+'입니다.':'');
    flow+=' '+weakNote;}
   else flow+=' 전국 정답률이 있는 시험이 두 번이 안 되어, 시험끼리 난이도를 걸러 견주지 못합니다.';
-  if(TR.filter(t=>t.kar_n).length<2)flow+=' 지문 KAR이 있는 시험이 한 번뿐이라 KAR 등급별 흐름은 아직 판정하지 않습니다.';}
+  }
  /* 오답 사고 패턴 — 한 지문 문항을 모두(2문항 이상) 틀리면 그 지문을 읽지 못한 것 하나로 본다(국존 2026-12-14 19:50) */
  const allw=G.filter(g=>g.n>=2&&g.ok===0),AC=[],AMc={};I.forEach(x=>{if(!x.acl)return;let a=AMc[x.acl];if(!a){a=AMc[x.acl]={k:x.acl,nm:x.acl_name,n:0,w:0};AC.push(a);}a.n++;if(!x.ok)a.w++;});AC.sort((a,b)=>b.w-a.w||b.n-a.n);
  if(wrong.length){const inAll=q=>allw.some(g=>g.wr.indexOf(q)>=0);
   let chips=allw.map(g=>'<span class="kz-badge kz-badge-danger">지문을 읽지 못함 · '+E(g.name)+' '+g.wr.join(' · ')+'번</span>').join('')+wrong.filter(x=>!inAll(x.q)&&x.acl).map(x=>'<span class="kz-badge kz-badge-danger">'+E(x.acl)+' · '+x.q+'번</span>').join('')+(allw.length?'':'<span class="kz-badge kz-badge-outline">지문 묶음 오답 없음</span>');
   h+=card('오답 사고 패턴','<div class="kz-mock-chips">'+chips+'</div>'+(AC.length?tbl(['선지가 틀리게 만드는 방식','이름','이 시험의 문항 수','이 학생이 틀린 문항'],AC.map(a=>'<tr><td><b>'+E(a.k)+'</b></td><td class="psg">'+E(a.nm)+'</td><td class="num">'+a.n+'</td><td class="num '+(a.w?'lost':'')+'">'+a.w+'</td></tr>').join('')):'<p class="kz-mock-note">이 시험은 선지 분석이 아직 들어 있지 않아 틀린 번호만 보입니다.</p>'));
   /* 틀린 문항 클리닉 */
-  const cl=wrong.map(x=>{const p=x.w&&PW[x.w];return '<div class="kz-mock-rx"><div class="hd"><b>'+x.q+'번</b> '+(x.kla?'<span class="kz-badge kz-badge-secondary">'+E(x.kla)+'</span> ':'')+(x.acl?'<span class="kz-badge kz-badge-secondary">'+E(x.acl)+'</span> ':'')+(p&&p.grid?'<span class="kz-badge kz-badge-outline">지문 KAR '+E(p.grid)+' · Lv '+p.lv+'</span> ':'')+(x.rate!=null?'<span class="kz-badge kz-badge-outline">정답률 '+R(x.rate)+'%</span>':'')+'<span class="pn">'+E(short(x.passage))+'</span></div><dl><dt>나의 답</dt><dd><b style="color:var(--jc-color-danger-strong)">'+(x.pick?x.pick+'번':'확인 못 함')+'</b> &nbsp; 정답 <b>'+x.ans+'번</b></dd>'+(x.intent||x.concept?'<dt>묻는 것</dt><dd>'+E([x.intent,x.concept].filter(Boolean).join(' — '))+'</dd>':'')+(x.cause?'<dt>정답 풀이</dt><dd>'+E(x.cause)+'</dd>':'')+(x.clinic?'<dt>처방</dt><dd><b>'+E(x.clinic)+'</b></dd>':'')+'</dl></div>';}).join('');
+  const cl=wrong.map(x=>{const p=x.w&&PW[x.w];return '<div class="kz-mock-rx"><div class="hd"><b>'+x.q+'번</b> '+(x.kla?'<span class="kz-badge kz-badge-secondary">'+E(x.kla)+'</span> ':'')+(x.acl?'<span class="kz-badge kz-badge-secondary">'+E(x.acl)+'</span> ':'')+(x.st!=null?'<span class="kz-badge kz-badge-outline">지문 독해 난이도 '+x.st+'단계</span> ':'')+(x.rate!=null?'<span class="kz-badge kz-badge-outline">정답률 '+R(x.rate)+'%</span>':'')+'<span class="pn">'+E(short(x.passage))+'</span></div><dl><dt>나의 답</dt><dd><b style="color:var(--jc-color-danger-strong)">'+(x.pick?x.pick+'번':'확인 못 함')+'</b> &nbsp; 정답 <b>'+x.ans+'번</b></dd>'+(x.intent||x.concept?'<dt>묻는 것</dt><dd>'+E([x.intent,x.concept].filter(Boolean).join(' — '))+'</dd>':'')+(x.cause?'<dt>정답 풀이</dt><dd>'+E(x.cause)+'</dd>':'')+(x.clinic?'<dt>처방</dt><dd><b>'+E(x.clinic)+'</b></dd>':'')+'</dl></div>';}).join('');
   h+=card('틀린 문항 클리닉',cl);}
  /* 종합 진단 */
  const full=AR.filter(a=>a.ok===a.n).map(a=>a.k),low=AR.filter(a=>a.ok<a.n).sort((a,b)=>pct(a.gs,a.s)-pct(b.gs,b.s))[0];
  const s1=[],s2=[];
  if(!wrong.length)s1.push('모든 문항을 맞혔습니다.');else if(full.length)s1.push(full.join(' · ')+' 영역을 모두 맞혔습니다.');
  if(hasEx&&wrong.length){const top=AR.filter(a=>a.gs-a.ex>0).sort((a,b)=>(b.gs-b.ex)-(a.gs-a.ex))[0];if(top)s1.push('전국 평균보다 가장 많이 앞선 영역은 「'+top.k+'」('+df(top.gs-top.ex)+'점)입니다.');}
- if(hasKar){const e=['하','중'].filter(k=>GR[k]&&GR[k][0]===GR[k][1]);if(e.length&&wrong.length)s1.push('KAR 등급 '+e.join(' · ')+' 지문 '+e.reduce((a,k)=>a+GR[k][0],0)+'문항을 모두 맞혔습니다.');}
+ if(hiC[1]&&hiC[0]===hiC[1]&&wrong.length)s1.push('4 ~ 5단계의 어려운 지문 '+hiC[1]+'문항을 모두 맞혔습니다.');
  if(hasEx){const neg=AR.filter(a=>a.gs-a.ex<0).sort((a,b)=>(a.gs-a.ex)/a.s-(b.gs-b.ex)/b.s);if(neg.length)s2.push('전국 평균보다 낮은 영역은 '+neg.map(a=>'「'+a.k+'」('+df(a.gs-a.ex)+'점)').join(' · ')+'입니다.');else if(wrong.length)s2.push('전국 평균보다 낮은 영역은 없습니다.');}
  else if(low)s2.push('「'+low.k+'」 영역이 '+low.gs+' / '+low.s+'점으로 가장 낮지만, 이 시험은 전국 정답률이 없어 약한 영역으로 판정하지 않습니다.');
- if(hasKar&&wrong.length){const top=['최상','상','중','하'].find(k=>GR[k]&&GR[k][1]<GR[k][0]);const wk=wrong.filter(x=>x.w&&PW[x.w]&&PW[x.w].grid===top).length;if(top&&wk===wrong.length)s2.push('틀린 '+wrong.length+'문항이 모두 KAR 등급 '+top+' 지문에서 나왔습니다.');else if(top)s2.push('틀린 '+wrong.length+'문항 가운데 '+wk+'문항이 KAR 등급 '+top+' 지문에서 나왔습니다.');}
+ if(wrong.length&&staged.length){const wk=wrong.filter(x=>x.st!=null&&x.st>=4).length;if(wk)s2.push('틀린 '+wrong.length+'문항 가운데 '+wk+'문항이 4 ~ 5단계의 어려운 지문에서 나왔습니다.');}
  const kw=KL.filter(k=>k.n>=3&&k.ok<k.n).sort((a,b)=>pct(a.ok,a.n)-pct(b.ok,b.n))[0];if(kw)s2.push('문항 유형으로는 「'+kw.k+'」의 성취도가 '+pct(kw.ok,kw.n)+'%로 가장 낮습니다.');
  if(AC.length&&AC[0].w)s2.push('선지 함정으로는 「'+AC[0].k+'」에 '+AC[0].w+'번 걸렸습니다.');
  const s3=!wrong.length?'':allw.length?'문항을 모두 틀린 지문이 있습니다('+allw.map(g=>g.name).join(' · ')+'). 문항마다 따지지 않고 그 지문을 읽지 못한 것으로 봅니다.':'한 지문의 문항을 모두 틀린 묶음은 없습니다. 오답이 여러 지문에 흩어져 있어 문항마다 따로 봅니다.';
  h+=card('종합 진단','<div class="kz-mock-rx" style="border-top:0"><dl>'+(s1.length?'<dt>강점</dt><dd>'+E(s1.join(' '))+'</dd>':'')+(s2.length?'<dt>보강</dt><dd>'+E(s2.join(' '))+'</dd>':'')+(s3?'<dt>지문 묶음</dt><dd>'+E(s3)+'</dd>':'')+(flow?'<dt>시험 흐름</dt><dd>'+E(flow)+'</dd>':'')+'</dl></div>');
  /* 독본 지도 자리 — 틀린 지문을 먼저 */
- if(hasToc){const rows=[];G.slice().sort((a,b)=>(b.wr.length?1:0)-(a.wr.length?1:0)).forEach(g=>{(g.p&&g.p.toc||[]).forEach(t=>rows.push('<tr'+(g.wr.length?' class="wr"':'')+'><td>'+E(t.area)+'</td><td class="psg">'+E(short(t.title))+'</td><td>'+E(t.major)+(t.minor?' · '+E(t.minor):'')+'</td><td class="num">'+(t.stage==null?'-':t.stage+'단계')+'</td><td class="num">'+(t.kar==null?'-':t.kar)+'</td><td class="num">'+(t.order==null?'-':t.order)+'</td><td style="font-size:12px">'+E((t.core||[]).join(' · ')||'–')+'</td><td style="font-size:12px">'+E((t.pre||[]).join(' · ')||'–')+'</td><td style="font-size:12px">'+E((t.before||[]).map(short).join(' · ')||'–')+'</td></tr>'));});
-  h+=card('독본 지도 자리',tbl(['영역','지문','장','단계','KAR','학습 순번','중심 개념','전제 개념','앞서 읽을 지문'],rows.join('')),'이 시험의 지문 가운데 독본 지도에 자리가 있는 것만 나옵니다. 붉은 줄은 틀린 문항이 있는 지문입니다. 전제 개념은 이 지문을 읽기 전에 알아야 하는 개념입니다.');}
+ if(hasToc){const rows=[];G.slice().sort((a,b)=>(b.wr.length?1:0)-(a.wr.length?1:0)).forEach(g=>{(g.p&&g.p.toc||[]).forEach(t=>rows.push('<tr'+(g.wr.length?' class="wr"':'')+'><td>'+E(t.area)+'</td><td class="psg">'+E(short(t.title))+'</td><td>'+E(t.major)+(t.minor?' · '+E(t.minor):'')+'</td><td class="num">'+(t.rd?(g.p.src==='para'&&g.p.stage!=null?g.p.stage+'단계':'–'):(t.stage==null?'-':t.stage+'단계'))+'</td><td class="num">'+(t.order==null?'-':t.order)+'</td><td style="font-size:12px">'+E((t.core||[]).join(' · ')||'–')+'</td><td style="font-size:12px">'+E((t.pre||[]).join(' · ')||'–')+'</td><td style="font-size:12px">'+E((t.before||[]).map(short).join(' · ')||'–')+'</td></tr>'));});
+  h+=card('독본 지도 자리',tbl(['영역','지문','장','단계','학습 순번','중심 개념','전제 개념','앞서 읽을 지문'],rows.join('')),'이 시험의 지문 가운데 독본 지도에 자리가 있는 것만 나옵니다. 붉은 줄은 틀린 문항이 있는 지문입니다. 전제 개념은 이 지문을 읽기 전에 알아야 하는 개념입니다. 독서 지문의 단계는 위 표의 지문 독해 난이도와 같은 값이고, 값이 아직 없으면 「–」로 둡니다. 시의 단계는 독본 지도의 단계입니다.');}
  /* [국존 2026-12-31 20:03 「추천 커리 제시」] 공통 커리큘럼(그 학년 과정의 주차 글자 그대로) + 1:1 커리큘럼(틀린 지문의 독본 지도 자리에서 같은 장 · 한 단계 아래 지문을 학습 순번대로) */
- if(wrong.length){const TG=[],NO=[];G.filter(g=>g.wr.length).sort((a,b)=>(b.s-b.gs)-(a.s-a.gs)).forEach(g=>{const ts=(g.p&&g.p.toc||[]).filter(t=>t.next&&t.next.length);if(ts.length)ts.forEach(t=>TG.push({g:g,t:t,i:0}));else NO.push(g);});
+ if(wrong.length){const TG=[],NO=[];G.filter(g=>g.wr.length).sort((a,b)=>(b.s-b.gs)-(a.s-a.gs)).forEach(g=>{const ts=(g.p&&g.p.toc||[]).filter(t=>{t.L=t.rd?(t.prev||[]):(t.next||[]);return t.L.length;});if(ts.length)ts.forEach(t=>TG.push({g:g,t:t,i:0}));else NO.push(g);});
   const C=d.course,WK=C&&C.weeks?C.weeks:(TG.length?Array.from({length:Math.min(10,TG.length*4)},(_,i)=>({no:i+1})):[]);
-  const one=i=>{if(!TG.length)return '<span class="psg">선생님이 정합니다</span>';const x=TG[i%TG.length],L=x.t.next,pick=L.slice(x.i,x.i+2);x.i+=2;const hd='<b>'+E(x.t.area)+' · '+E(x.t.major)+(x.t.minor?' '+E(x.t.minor):'')+'</b> ';return pick.length?hd+pick.map(n=>E(short(n.title))+' <span class="psg">('+n.stage+'단계)</span>').join(' · '):hd+'틀린 지문 다시 읽기: '+E(short(x.t.title))+' <span class="psg">('+x.t.stage+'단계)</span>';};
+  const one=i=>{if(!TG.length)return '<span class="psg">선생님이 정합니다</span>';const x=TG[i%TG.length],L=x.t.L,pick=L.slice(x.i,x.i+2);x.i+=2;const hd='<b>'+E(x.t.area)+' · '+E(x.t.major)+(x.t.minor?' '+E(x.t.minor):'')+'</b> ';return pick.length?hd+pick.map(n=>E(short(n.title))+(x.t.rd?'':' <span class="psg">('+n.stage+'단계)</span>')).join(' · '):hd+'틀린 지문 다시 읽기: '+E(short(x.t.title))+(x.t.rd?'':' <span class="psg">('+x.t.stage+'단계)</span>');};
   const body=WK.map((w,i)=>'<tr><td class="num">'+w.no+'주</td><td class="num">'+(w.from?w.from+' ~ '+w.to:'')+'</td>'+(C?'<td style="font-size:12px">'+E(String(w.title||'').replace(/^.*?주 — /,''))+'</td>':'')+'<td style="font-size:12px">'+one(i)+'</td></tr>').join('');
-  const lead='<div class="kz-mock-rx" style="border-top:0"><dl>'+(C?'<dt>공통</dt><dd>'+E(C.name)+'. 이 학년 모두가 같이 하는 과정입니다.</dd>':'')+'<dt>1:1</dt><dd>이번 시험에서 틀린 지문에 맞춰 이 학생에게 더하는 독본 지문입니다. 틀린 지문과 같은 장에서 한 단계 아래 지문을 학습 순번대로 한 주에 두 편씩 읽습니다.'+(TG.length?' 대상: '+TG.map(x=>E(short(x.t.title))+'('+x.t.stage+'단계 → '+Math.max(x.t.stage-1,1)+'단계부터)').join(' · ')+'.':'')+'</dd>'+(NO.length?'<dt>정하지 못함</dt><dd>'+NO.map(g=>E(g.name)+' ('+g.wr.join(' · ')+'번)').join(' / ')+' — 독본 지도에 자리가 없어 단계를 알 수 없습니다. 선생님이 정합니다.</dd>':'')+'</dl></div>';
+  const lead='<div class="kz-mock-rx" style="border-top:0"><dl>'+(C?'<dt>공통</dt><dd>'+E(C.name)+'. 이 학년 모두가 같이 하는 과정입니다.</dd>':'')+'<dt>1:1</dt><dd>이번 시험에서 틀린 지문에 맞춰 이 학생에게 더하는 독본 지문입니다. 시는 틀린 지문과 같은 장에서 한 단계 아래 지문을, 독서는 같은 장에서 학습 순번이 앞선 지문을 한 주에 두 편씩 읽습니다.'+(TG.length?' 대상: '+TG.map(x=>E(short(x.t.title))+(x.t.rd?'':'('+x.t.stage+'단계 → '+Math.max(x.t.stage-1,1)+'단계부터)')).join(' · ')+'.':'')+'</dd>'+(NO.length?'<dt>정하지 못함</dt><dd>'+NO.map(g=>E(g.name)+' ('+g.wr.join(' · ')+'번)').join(' / ')+' — 독본 지도에 자리가 없어 단계를 알 수 없습니다. 선생님이 정합니다.</dd>':'')+'</dl></div>';
   if(WK.length)h+=card('추천 커리큘럼 — 공통 커리큘럼 + 1:1 커리큘럼',lead+tbl(['주차','날짜'].concat(C?['공통 커리큘럼']:[]).concat(['1:1 커리큘럼']),body),'1:1 커리큘럼은 이 시험 한 번으로 정한 것입니다. 선생님이 학생과 확인해 고칩니다.');}
  /* 문항별 분석표 */
- const hk=I.some(x=>x.kla),ha=I.some(x=>x.acl),hq=I.some(x=>x.qkar!=null);
+ const hk=I.some(x=>x.kla),ha=I.some(x=>x.acl),hq=false;
  h+=card('문항별 분석표','<div class="kz-table-wrap">'+tbl(['번호','영역','지문'].concat(hk?['문항 유형']:[]).concat(ha?['선지 함정']:[]).concat(hq?['문항 KAR']:[]).concat(['제출','정답','배점','정답률','1번','2번','3번','4번','5번','결과']),I.map(x=>'<tr class="'+(x.ok?'':'wr')+'"><td class="num">'+x.q+'</td><td>'+E(x.area)+'</td><td class="psg">'+E(short(x.passage))+'</td>'+(hk?'<td>'+E(x.kla)+'</td>':'')+(ha?'<td>'+E(x.acl)+'</td>':'')+(hq?'<td class="num">'+(x.qkar==null?'':x.qkar)+'</td>':'')+'<td class="num sub">'+(x.pick||'?')+'</td><td class="num">'+x.ans+'</td><td class="num">'+x.sc+'</td><td class="num">'+(x.rate==null?'':R(x.rate))+'</td>'+[0,1,2,3,4].map(i=>{const v=x.o&&x.o[i];return '<td class="num '+((i+1)===+x.ans?'ra':'')+(!x.ok&&(i+1)===+x.pick?' pick':'')+'">'+(v==null?'–':R(v))+'</td>';}).join('')+'<td><span class="kz-badge '+(x.ok?'kz-badge-success">맞음':'kz-badge-danger">틀림')+'</span></td></tr>').join(''))+'</div>');
  const s=d.student||{},info=[['응시일','<b>'+E(d.date||'-')+'</b>'],['시험명','<b>'+E(d.exam&&d.exam.name)+'</b>'],['학교','<b>'+E(s.school||'-')+'</b>'],['학년','<b>'+E(s.grade||'-')+'</b>'],['이름','<b>'+E(s.name||'-')+'</b>'],['점수','<b>'+got+'</b> / '+tot+'점<small style="margin-top:4px">맞음 '+(I.length-wrong.length)+' · 틀림 '+wrong.length+'</small>']];
  $('out').innerHTML='<div class="kz-card"><div class="kz-mock-info">'+info.map((x,i)=>'<div'+(i===5?' class="sc"':'')+'><small>'+x[0]+'</small>'+x[1]+'</div>').join('')+'</div></div>'+h;$('print').hidden=false;
